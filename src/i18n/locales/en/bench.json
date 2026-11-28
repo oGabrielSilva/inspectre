@@ -1,0 +1,83 @@
+{
+  "title": "Bench",
+  "description": "Measures processor performance with three different workloads.",
+  "sections": {
+    "config": "Settings",
+    "running": "Running",
+    "results": "Results",
+    "empty": "No results yet. Run the bench to start."
+  },
+  "fields": {
+    "duration": "Duration per phase",
+    "totalDuration": "Total duration",
+    "singleThread": "1 thread",
+    "multiThread": "Multi-thread",
+    "scaling": "Scaling",
+    "threads": "{n} threads"
+  },
+  "workloads": {
+    "sha256": "SHA-256",
+    "aes256": "AES-256",
+    "prime": "Prime sieve"
+  },
+  "units": {
+    "BytesPerSec": "B/s",
+    "NumbersPerSec": "num/s"
+  },
+  "phases": {
+    "sha256-single": "SHA-256, 1 thread",
+    "sha256-multi": "SHA-256, multi-thread",
+    "aes256-single": "AES-256, 1 thread",
+    "aes256-multi": "AES-256, multi-thread",
+    "prime-single": "Prime sieve, 1 thread",
+    "prime-multi": "Prime sieve, multi-thread",
+    "done": "Done"
+  },
+  "actions": {
+    "run": "Run bench",
+    "running": "Running…"
+  },
+  "history": {
+    "title": "History",
+    "description": "Stored only on this machine, up to {max} runs.",
+    "empty": "No runs recorded yet.",
+    "date": "Date",
+    "cpu": "Processor",
+    "version": "Version",
+    "delete": "Delete run",
+    "clear": "Clear history",
+    "confirmClear": "Confirm clearing"
+  },
+  "compare": {
+    "title": "Comparison",
+    "run": "Run",
+    "baseline": "Compare with",
+    "groups": {
+      "history": "History",
+      "reference": "Reference CPUs"
+    },
+    "workload": "Workload",
+    "current": "Run",
+    "base": "Baseline",
+    "delta": "Difference",
+    "overall": "Overall (geometric mean)",
+    "needRun": "Run the bench to have something to compare.",
+    "needBaseline": "Run the bench once more or pick a reference CPU to compare.",
+    "incompatible": {
+      "title": "Different bench versions",
+      "description": "The run uses workload version {a} and the baseline uses {b}. The numbers do not measure the same thing."
+    }
+  },
+  "reference": {
+    "title": "Reference CPUs",
+    "description": "Real measurements sent through issues or PRs, each with its source.",
+    "empty": "The table is still empty. Send your measurement to help fill it.",
+    "contribute": "Send my measurement",
+    "source": "Source",
+    "measuredAt": "Measured at",
+    "kinds": {
+      "maintainer": "Maintainer",
+      "contribution": "Contribution"
+    }
+  }
+}

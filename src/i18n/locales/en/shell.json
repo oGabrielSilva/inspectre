@@ -1,0 +1,23 @@
+{
+  "sections": {
+    "cpu": "CPU",
+    "mainboard": "Mainboard",
+    "memory": "Memory",
+    "graphics": "Graphics",
+    "bench": "Bench",
+    "lab": "Lab"
+  },
+  "search": {
+    "placeholder": "Search"
+  },
+  "toggleSidebar": "Toggle menu",
+  "capture": {
+    "trigger": "Capture screen",
+    "open": "Open",
+    "success": {
+      "title": "Screen saved",
+      "description": "File saved to {path}."
+    }
+  },
+  "language": "Language"
+}

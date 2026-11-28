@@ -1,0 +1,48 @@
+{
+  "title": "Memory",
+  "sections": {
+    "usage": "Usage",
+    "overview": "Overview",
+    "modules": "Slots and modules"
+  },
+  "fields": {
+    "total": "Total installed",
+    "used": "In use",
+    "available": "Available",
+    "free": "Free",
+    "swap": "Swap",
+    "swapUsed": "Swap in use",
+    "swapTotal": "Swap total",
+    "maxSupported": "Maximum capacity",
+    "slots": "Populated slots",
+    "channels": "Channel configuration",
+    "type": "Main type",
+    "ecc": "ECC",
+    "module": {
+      "slot": "Slot",
+      "bank": "Bank",
+      "size": "Size",
+      "type": "Type",
+      "formFactor": "Form factor",
+      "speed": "Rated speed",
+      "configuredSpeed": "Configured speed",
+      "manufacturer": "Manufacturer",
+      "partNumber": "Part number",
+      "serial": "Serial number",
+      "voltage": "Voltage",
+      "width": "Data width"
+    }
+  },
+  "states": {
+    "single": "Single channel",
+    "dual": "Dual channel",
+    "triple": "Triple channel",
+    "quad": "Quad channel",
+    "unknown": "Unknown",
+    "supported": "Supported",
+    "unsupported": "Not supported"
+  },
+  "actions": {
+    "refresh": "Refresh"
+  }
+}

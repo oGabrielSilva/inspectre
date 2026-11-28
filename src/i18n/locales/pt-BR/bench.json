@@ -12,7 +12,8 @@
     "totalDuration": "Duração total",
     "singleThread": "1 thread",
     "multiThread": "Multi-thread",
-    "scaling": "Escala"
+    "scaling": "Escala",
+    "threads": "{n} threads"
   },
   "workloads": {
     "sha256": "SHA-256",
@@ -35,5 +36,48 @@
   "actions": {
     "run": "Rodar bench",
     "running": "Rodando…"
+  },
+  "history": {
+    "title": "Histórico",
+    "description": "Guardado só nesta máquina, até {max} execuções.",
+    "empty": "Nenhuma execução gravada ainda.",
+    "date": "Data",
+    "cpu": "Processador",
+    "version": "Versão",
+    "delete": "Apagar execução",
+    "clear": "Limpar histórico",
+    "confirmClear": "Confirmar limpeza"
+  },
+  "compare": {
+    "title": "Comparação",
+    "run": "Execução",
+    "baseline": "Comparar com",
+    "groups": {
+      "history": "Histórico",
+      "reference": "CPUs de referência"
+    },
+    "workload": "Carga",
+    "current": "Execução",
+    "base": "Base",
+    "delta": "Diferença",
+    "overall": "Geral (média geométrica)",
+    "needRun": "Rode o bench para ter o que comparar.",
+    "needBaseline": "Rode o bench mais uma vez ou escolha uma CPU de referência para comparar.",
+    "incompatible": {
+      "title": "Versões diferentes do bench",
+      "description": "A execução usa a versão {a} das cargas e a base usa a {b}. Os números não medem a mesma coisa."
+    }
+  },
+  "reference": {
+    "title": "CPUs de referência",
+    "description": "Medições reais enviadas por issue ou PR, com a origem de cada uma.",
+    "empty": "A tabela ainda está vazia. Envie a sua medição para ajudar a preenchê-la.",
+    "contribute": "Enviar minha medição",
+    "source": "Origem",
+    "measuredAt": "Medido em",
+    "kinds": {
+      "maintainer": "Mantenedor",
+      "contribution": "Contribuição"
+    }
   }
 }
