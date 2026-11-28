@@ -452,6 +452,11 @@ mod tests {
             assert!(tick.available_bytes <= tick.total_bytes);
         }
     }
+}
+
+#[cfg(test)]
+mod snapshot_tests {
+    use super::*;
 
     #[test]
     #[ignore = "lê o hardware da máquina; rode com --ignored --nocapture"]
