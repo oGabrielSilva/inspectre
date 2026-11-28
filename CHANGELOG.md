@@ -1,0 +1,44 @@
+# Changelog
+
+Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
+
+## [0.2.0] - 2026-11-28
+
+### Segurança
+
+- A captura de tela não aceita mais caminhos vindos do webview. O diálogo de salvar roda no Rust e o PNG é gravado direto no destino escolhido. O comando `save_capture`, que copiava qualquer arquivo para qualquer caminho, foi removido.
+- O nome da seção é sanitizado antes de virar nome de arquivo, o que fecha um path traversal.
+- O webview perdeu as permissões `opener:allow-open-path` com escopo `**`, `opener:default` e `dialog:default`. O botão "Abrir" chama `open_last_capture`, que só abre o último arquivo salvo.
+- Content Security Policy definida no `tauri.conf.json`.
+- O comando de desenvolvimento `save_icon_source` recusa chamadas em build de release.
+- `yarn audit` zerado, com vue-i18n 11.4.24, vite 6.4.6, vitest 5 e vue-tsc 3. `cargo update` aplicado nas dependências Rust.
+
+### Corrigido
+
+- TPM aparecia como ausente para usuário sem admin. Presença e versão agora vêm do TBS (`Tbsi_GetDeviceInfo`).
+- Configuração de canais de memória: o canal agora também é lido do `BankLabel` (MSI, por exemplo, usa "P0 CHANNEL A"). Sem rótulo, quatro pentes não viram mais "quad channel"; o resultado fica como desconhecido.
+- Tipo de memória SMBIOS segue a especificação (0x12 DDR, 0x13 DDR2, 0x14 DDR2 FB-DIMM). ECC não conta mais paridade.
+- APUs AMD (Radeon 780M, Vega, "Radeon Graphics") são classificadas como integradas. Duas GPUs do mesmo modelo não herdam mais o driver e a resolução da primeira.
+- Corrida nos streams ao vivo de CPU e memória: trocar de aba rápido podia deixar o stream rodando para sempre ou vazar o listener.
+- Erros do bench aparecem na tela, e não dá mais para rodar dois benches em paralelo saindo e voltando da aba.
+- O bench usa `black_box` para o otimizador não descartar o trabalho medido.
+
+### Alterado
+
+- Os streams ao vivo reaproveitam o `System` do sysinfo e a conexão WMI entre ticks. A memória não enumera mais todos os processos a cada segundo, e a temperatura deixa de ser consultada a cada tick quando o sensor não existe.
+- A tabela de módulos de memória mostra o banco abaixo do slot.
+- Cada aba é carregada sob demanda, e a aba Lab sai do bundle de release.
+- README com os pré-requisitos reais (Rust 1.95+, Node 22.13+) e os nomes reais dos instaladores Linux.
+
+### Infra
+
+- Novo workflow `CI` com Prettier, ESLint, vitest, build com vue-tsc, rustfmt, clippy, `cargo test` e checagem de sincronia dos tipos do ts-rs.
+- `.gitattributes` com `eol=lf`, para os tipos gerados não mudarem de fim de linha a cada `cargo test` no Windows.
+- Testes unitários para canais de memória, SMBIOS, ECC, TPM, GPU, captura, streams e bench.
+
+## [0.1.0] - 2026-05-16
+
+Primeira versão pública: abas CPU, placa-mãe, memória, gráficos e bench, captura de tela integrada e instaladores para Windows x64, Windows ARM64 e Linux.
+
+[0.2.0]: https://github.com/oGabrielSilva/inspectre/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/oGabrielSilva/inspectre/releases/tag/v0.1.0
