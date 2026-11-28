@@ -29,7 +29,7 @@ The UI rules follow the Caixa-Preta landing page (square corners, Nuxt UI, Mater
 - Honest copy, in the owner's voice (first person, direct): the limits section and the FAQ say what the app does not do (temperature and voltages N/A, Linux probes missing, unsigned installer, Portuguese-only app). Screenshots are real captures; the motherboard one hides the board serial number.
 - Everything stays in the same tab: release notes and the release history are pages of this site, downloads go straight to the file, and no link uses `target="_blank"` (a test checks the home page).
 - Icons named outside `.vue` files (e.g. `app/utils/platforms.ts`) must be listed in `icon.clientBundle.icons`: the scan reads components only (a test checks it).
-- The CPU-Z trademark note stays in the footer and in `llms.txt`.
+- Inspectre is presented on its own terms, as a free, open-source hardware inspector: no other program is named or compared (the locale and llms.txt tests and the repository CI check it). The CPUID instruction of x86 is fine to mention.
 - The author appears only as "Gabriel Silva" with the GitHub profile; never an e-mail address.
 
 ## Commands (Node 22.13+, pnpm)

@@ -1,7 +1,7 @@
 // The questions of the FAQ, in the order shown. The single source for the visible FAQ and the FAQPage JSON-LD.
 export const FAQ_IDS = [
   'what',
-  'cpuz',
+  'driver',
   'free',
   'smartscreen',
   'temperature',

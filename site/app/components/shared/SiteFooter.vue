@@ -49,9 +49,6 @@ const links = computed(() => [
           </li>
         </ul>
       </div>
-      <p class="text-xs text-dimmed">
-        {{ t('footer.trademark') }}
-      </p>
     </div>
   </footer>
 </template>

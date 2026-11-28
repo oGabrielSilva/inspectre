@@ -6,9 +6,9 @@ import { RELEASES_PAGE, REPO_URL, SITE_URL } from './site'
 export function llmsTxt(download: string, version: string | null): string {
   return `# Inspectre
 
-> Inspectre is a free, open-source (MIT) system information tool for Windows 11, inspired by CPU-Z, built with Tauri 2, Rust and Vue 3 by Gabriel Silva as a study project. It reads the CPU, motherboard, memory and graphics card directly from Windows (CPUID, WMI, DXGI), without simulated data, and includes a small CPU benchmark.
+> Inspectre is a free, open-source (MIT) hardware inspector for Windows 11, built with Tauri 2, Rust and Vue 3 by Gabriel Silva as a study project. It reads the CPU, motherboard, memory and graphics card directly from Windows (CPUID, WMI, DXGI), without simulated data, and includes a small CPU benchmark.
 
-Inspectre is an independent project with no affiliation to CPUID Inc., which owns the CPU-Z trademark.${version ? ` Latest version: ${version}.` : ''}
+${version ? `Latest version: ${version}.` : 'See the releases page for the latest version.'}
 
 ## Facts
 

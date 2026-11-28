@@ -4,6 +4,9 @@ import { dottedKeys, localeKeys, localeValues } from '~~/shared/utils/locale-key
 
 const languages = ['pt-BR', 'en'] as const
 
+/** The instruction CPUID stays allowed; the program name and its company do not. */
+const OTHER_PROGRAM = /cpu-?z|cpuid\s+inc|reimplementa|inspired by|inspirado/i
+
 describe('site texts', () => {
   it('exist in English for every Portuguese key, and the other way round', () => {
     const [portuguese, english] = languages.map(code => localeKeys(siteMessages(code)).sort())
@@ -22,7 +25,7 @@ describe('site texts', () => {
     expect(localeValues(siteMessages(code)).filter(text => /[←-⇿➔-➿•▶►]/.test(text))).toEqual([])
   })
 
-  it.each(languages)('%s keeps the CPU-Z trademark note', (code) => {
-    expect(siteMessages(code).footer).toMatchObject({ trademark: expect.stringContaining('CPUID Inc.') })
+  it.each(languages)('%s presents Inspectre on its own, without naming or comparing to another program', (code) => {
+    expect(localeValues(siteMessages(code)).filter(text => OTHER_PROGRAM.test(text))).toEqual([])
   })
 })

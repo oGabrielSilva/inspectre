@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Renders a text where hyphenated words (placa-mãe, CPU-Z) never break at the hyphen. The characters stay the
+// Renders a text where hyphenated words (placa-mãe, Wi-Fi) never break at the hyphen. The characters stay the
 // same, so search engines and screen readers read the plain text.
 const props = defineProps<{ text: string }>()
 const parts = computed(() => props.text.split(/(\S*\S-\S\S*)/).filter(Boolean))

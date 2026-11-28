@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Inspectre: your PC's CPU, motherboard, memory and GPU, for free",
-    "description": "Free, open-source app that shows the PC's hardware on Windows 11: processor, motherboard, BIOS, TPM, memory per slot and graphics card, with a CPU benchmark. Inspired by CPU-Z.",
+    "description": "Free, open-source app that shows the PC's hardware on Windows 11: processor, motherboard, BIOS, TPM, memory per slot and graphics card, with a CPU benchmark.",
     "releases": {
       "title": "Inspectre releases: notes, downloads and SHA-256",
       "description": "Every Inspectre release with its date, what changed in each one and the installers for Windows x64, Windows ARM64 and Linux, with the SHA-256 of each file."
@@ -23,7 +23,7 @@
   "hero": {
     "eyebrow": "Free, open source, MIT licence",
     "title": "See your PC's CPU, motherboard, memory and graphics card.",
-    "lead": "I wrote Inspectre to learn Tauri and Rust, missing CPU-Z. It reads the hardware from the same sources Windows uses (the CPUID instruction, WMI and DXGI) and never makes up a number: whatever the system does not provide shows as N/A.",
+    "lead": "I wrote Inspectre to learn Tauri and Rust. It reads the hardware from the same sources Windows uses (the CPUID instruction, WMI and DXGI) and never makes up a number: whatever the system does not provide shows as N/A.",
     "download": "Download for Windows",
     "downloadMeta": "Version {version}, {size}, .exe installer for x64",
     "fallback": "See the releases on GitHub",
@@ -55,7 +55,7 @@
   },
   "features": {
     "title": "What it shows",
-    "lead": "One tab per component, like CPU-Z. Everything is read on the spot, on your machine.",
+    "lead": "One tab per component. Everything is read on the spot, on your machine.",
     "items": {
       "cpu": {
         "title": "CPU",
@@ -174,11 +174,11 @@
     "items": {
       "what": {
         "q": "What is Inspectre?",
-        "a": "A free, open-source app that shows the PC's hardware: processor, motherboard and BIOS, memory per slot and graphics card, with a CPU benchmark. I built it to learn Tauri 2, Rust and Vue 3, inspired by CPU-Z."
+        "a": "A free, open-source hardware inspector: it shows the processor, motherboard and BIOS, memory per slot and graphics card, and has a CPU benchmark. I built it to learn Tauri 2, Rust and Vue 3."
       },
-      "cpuz": {
-        "q": "Does it replace CPU-Z?",
-        "a": "Not yet. CPU-Z uses a kernel driver and reads things Inspectre does not, such as voltages, memory timings and SPD. Inspectre shows what Windows provides without a driver, and its code is open. CPU-Z is a registered trademark of CPUID Inc.; Inspectre is an independent project with no affiliation."
+      "driver": {
+        "q": "Does it install a driver?",
+        "a": "No. Inspectre runs in user mode only, without a kernel driver, so it does not touch the system. The cost is not reading what only a driver reaches, such as voltages, memory timings and SPD."
       },
       "free": {
         "q": "Is it free?",
@@ -190,7 +190,7 @@
       },
       "temperature": {
         "q": "Why does the temperature show N/A?",
-        "a": "Inspectre runs without a kernel driver and only reads the temperature Windows exposes through WMI, which almost no desktop does. Apps like CPU-Z, HWiNFO and AIDA64 install a driver to read the sensors straight from the hardware."
+        "a": "Inspectre runs without a kernel driver and only reads the temperature Windows exposes through WMI, which almost no desktop does. Reading the sensor straight from the hardware needs a driver, which it does not install."
       },
       "tpm": {
         "q": "Does it show whether the PC has a TPM for Windows 11?",
@@ -215,8 +215,7 @@
     "license": "MIT licence",
     "issues": "Report a problem",
     "changelog": "Changelog",
-    "source": "Code on GitHub",
-    "trademark": "CPU-Z is a registered trademark of CPUID Inc. Inspectre is an independent project with no affiliation."
+    "source": "Code on GitHub"
   },
   "releases": {
     "title": "Releases",

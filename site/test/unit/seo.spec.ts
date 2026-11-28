@@ -87,10 +87,10 @@ describe('sitemap, robots and llms.txt', () => {
     expect(robotsTxt()).toContain(`Sitemap: ${base}sitemap.xml`)
   })
 
-  it('llms.txt states the limits and the trademark', () => {
+  it('llms.txt states the limits and names no other program', () => {
     const text = llmsTxt('https://example.test/setup.exe', '0.2.0')
     expect(text).toContain('Latest version: 0.2.0.')
-    expect(text).toContain('CPUID Inc.')
+    expect(text).not.toMatch(/cpu-?z|cpuid\s+inc|inspired/i)
     expect(text).toContain('N/A')
     expect(text).not.toMatch(/\S+@\S+\.\S+/)
   })

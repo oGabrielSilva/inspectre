@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Inspectre: CPU, placa-mãe, memória e GPU do seu PC, de graça",
-    "description": "Programa gratuito e de código aberto que mostra o hardware do PC no Windows 11: processador, placa-mãe, BIOS, TPM, memória por slot e placa de vídeo, com um bench de CPU. Inspirado no CPU-Z.",
+    "description": "Programa gratuito e de código aberto que mostra o hardware do PC no Windows 11: processador, placa-mãe, BIOS, TPM, memória por slot e placa de vídeo, com um bench de CPU.",
     "releases": {
       "title": "Versões do Inspectre: notas, downloads e SHA-256",
       "description": "Todas as versões do Inspectre com data, o que mudou em cada uma e os instaladores para Windows x64, Windows ARM64 e Linux, com o SHA-256 de cada arquivo."
@@ -23,7 +23,7 @@
   "hero": {
     "eyebrow": "Gratuito, código aberto, licença MIT",
     "title": "Veja a CPU, a placa-mãe, a memória e a placa de vídeo do seu PC.",
-    "lead": "Escrevi o Inspectre para estudar Tauri e Rust, com saudade do CPU-Z. Ele lê o hardware pelas mesmas fontes do Windows (a instrução CPUID, o WMI e o DXGI) e não inventa número: o que o sistema não entrega aparece como N/A.",
+    "lead": "Escrevi o Inspectre para estudar Tauri e Rust. Ele lê o hardware pelas mesmas fontes do Windows (a instrução CPUID, o WMI e o DXGI) e não inventa número: o que o sistema não entrega aparece como N/A.",
     "download": "Baixar para Windows",
     "downloadMeta": "Versão {version}, {size}, instalador .exe para x64",
     "fallback": "Ver as versões no GitHub",
@@ -55,7 +55,7 @@
   },
   "features": {
     "title": "O que ele mostra",
-    "lead": "Uma aba por componente, como no CPU-Z. Tudo lido na hora, na sua máquina.",
+    "lead": "Uma aba por componente. Tudo lido na hora, na sua máquina.",
     "items": {
       "cpu": {
         "title": "CPU",
@@ -174,11 +174,11 @@
     "items": {
       "what": {
         "q": "O que é o Inspectre?",
-        "a": "É um programa gratuito e de código aberto que mostra o hardware do PC: processador, placa-mãe e BIOS, memória por slot e placa de vídeo, com um bench de CPU. Fiz como estudo de Tauri 2, Rust e Vue 3, inspirado no CPU-Z."
+        "a": "É um inspetor de hardware gratuito e de código aberto: mostra processador, placa-mãe e BIOS, memória por slot e placa de vídeo, e tem um bench de CPU. Fiz como estudo de Tauri 2, Rust e Vue 3."
       },
-      "cpuz": {
-        "q": "Ele substitui o CPU-Z?",
-        "a": "Ainda não. O CPU-Z usa um driver de kernel e lê coisas que o Inspectre não lê, como tensões, timings e SPD da memória. O Inspectre mostra o que o Windows entrega sem driver e tem código aberto. CPU-Z é marca registrada da CPUID Inc.; o Inspectre é um projeto independente, sem afiliação."
+      "driver": {
+        "q": "Ele instala algum driver?",
+        "a": "Não. O Inspectre roda só em modo usuário, sem driver de kernel, então não mexe no sistema. O custo é não ler o que só um driver alcança, como tensões, timings e SPD da memória."
       },
       "free": {
         "q": "É de graça?",
@@ -190,7 +190,7 @@
       },
       "temperature": {
         "q": "Por que a temperatura aparece como N/A?",
-        "a": "O Inspectre roda sem driver de kernel e só lê a temperatura que o Windows expõe pelo WMI, o que quase nenhum desktop faz. Programas como CPU-Z, HWiNFO e AIDA64 instalam um driver para ler os sensores direto do hardware."
+        "a": "O Inspectre roda sem driver de kernel e só lê a temperatura que o Windows expõe pelo WMI, o que quase nenhum desktop faz. Ler o sensor direto do hardware exige um driver, que ele não instala."
       },
       "tpm": {
         "q": "Ele mostra se o PC tem TPM para o Windows 11?",
@@ -215,8 +215,7 @@
     "license": "Licença MIT",
     "issues": "Reportar um problema",
     "changelog": "Changelog",
-    "source": "Código no GitHub",
-    "trademark": "CPU-Z é marca registrada da CPUID Inc. O Inspectre é um projeto independente, sem afiliação."
+    "source": "Código no GitHub"
   },
   "releases": {
     "title": "Versões",
