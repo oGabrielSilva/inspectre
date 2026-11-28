@@ -26,7 +26,9 @@ Binário não assinado. Na primeira execução no Windows aparece o aviso "Windo
 - **Placa-mãe**: fabricante, modelo, BIOS, UEFI vs BIOS legado, Secure Boot, TPM (presença e versão sem precisar de admin).
 - **Memória**: slots, módulos por slot (tipo, velocidade, fabricante, part number), configuração de canais lida dos rótulos de slot e banco, uso ao vivo.
 - **Gráficos**: adaptadores DXGI, memória dedicada e compartilhada, driver, resolução atual.
-- **Bench**: SHA-256, AES-256 e crivo de Eratóstenes em single e multi-thread (`rayon` scope), com fator de escalabilidade.
+- **Bench**: SHA-256, AES-256 e crivo de Eratóstenes em single e multi-thread (`rayon` scope), com fator de escalabilidade. Histórico local das execuções, comparação entre duas delas e com [CPUs de referência](docs/bench-referencia.md) enviadas pela comunidade.
+- **Relatório**: exporta tudo que o app lê em TXT, HTML ou [JSON documentado](docs/relatorio-json.md), localmente, com seriais e nome da máquina ocultos por padrão.
+- **pt-BR e inglês**: segue o idioma do sistema e troca no cabeçalho.
 - **Captura integrada**: print do conteúdo da janela direto do app, salvo onde você escolher, sem chrome do Windows na imagem.
 
 ![Aba Placa-mãe](public/inspectre/mainboard.png)
@@ -37,7 +39,7 @@ Binário não assinado. Na primeira execução no Windows aparece o aviso "Windo
 - **Rust**: probes de hardware (`wmi`, `windows-rs` para DXGI, `raw-cpuid`, `sysinfo`, `rayon` para o bench).
 - **Vue 3 + TypeScript**: UI.
 - **Nuxt UI 4 + Tailwind 4**: design system.
-- **vue-i18n**: pt-BR como idioma primário.
+- **vue-i18n**: pt-BR (primário) e inglês.
 - **ts-rs**: gera tipos TypeScript a partir dos `struct` Rust durante `cargo test`, sem duplicação manual.
 
 ## Por quê
@@ -74,12 +76,14 @@ Os bundles ficam em `src-tauri/target/release/bundle/`.
 ## Testes
 
 ```bash
-yarn test             # vitest: ciclo de vida dos streams e do bench
+yarn test             # vitest: streams, bench, relatório, i18n e tabela de referência
 yarn lint && yarn format:check
 cd src-tauri
 cargo test            # lógica dos probes, captura, streams e bench
 cargo test -- --ignored --nocapture   # imprime o snapshot do hardware desta máquina
 ```
+
+Toda chave de tradução nova precisa existir em `src/i18n/locales/pt-BR` e em `src/i18n/locales/en`; um teste confere as duas árvores.
 
 O workflow `CI` roda tudo isso (mais `cargo clippy` e `cargo fmt --check`) em cada push na `main` e em cada pull request.
 
@@ -90,7 +94,12 @@ src/                       Frontend Vue 3
   components/ui/App*.vue   Wrappers semânticos sobre Nuxt UI (API pública de UI)
   components/features/     UI específica de cada aba
   composables/             useFeedback, useHardwareProbe, streams ao vivo e bench
-  i18n/locales/pt-BR/      Traduções por feature
+  i18n/locales/<idioma>/   Traduções por feature (pt-BR e en, mesmas chaves)
+  shared/report/           Montagem, ocultação e renderização do relatório
+  shared/bench/            Comparação do bench e tabela de referência
+
+data/bench-reference.json  CPUs de referência (só medições reais)
+docs/                      Formato do relatório JSON e da tabela de referência
   shared/generated/        Tipos gerados por ts-rs (não editar à mão)
 
 src-tauri/

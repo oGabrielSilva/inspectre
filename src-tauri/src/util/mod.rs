@@ -8,3 +8,5 @@ pub fn format_cim_date(raw: &str) -> Option<String> {
     let day = raw.get(6..8)?;
     Some(format!("{year}-{month}-{day}"))
 }
+
+pub mod saved_file;

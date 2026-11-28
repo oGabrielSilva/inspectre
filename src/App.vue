@@ -4,7 +4,9 @@ import { invoke } from '@tauri-apps/api/core';
 import { computed, defineAsyncComponent, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import ReportExportModal from '@/components/features/report/ReportExportModal.vue';
 import SectionPlaceholder from '@/components/features/SectionPlaceholder.vue';
+import { useAppLocale } from '@/composables/useAppLocale';
 import { useFeedback } from '@/composables/useFeedback';
 import { logger } from '@/utils/logger';
 
@@ -30,6 +32,18 @@ const isDev = import.meta.env.DEV;
 
 const { t } = useI18n();
 const feedback = useFeedback();
+const appLocale = useAppLocale();
+
+const exportOpen = ref(false);
+
+const localeItems = computed(() =>
+  appLocale.options.map((option) => ({
+    label: option.label,
+    type: 'checkbox' as const,
+    checked: appLocale.locale.value === option.value,
+    onSelect: () => appLocale.setLocale(option.value),
+  })),
+);
 
 const open = ref(true);
 const active = ref<Section>('cpu');
@@ -122,7 +136,7 @@ const navItems = computed<NavigationMenuItem[]>(() => {
 </script>
 
 <template>
-  <UApp>
+  <UApp :locale="appLocale.uiLocale.value">
     <div class="flex h-screen bg-neutral-50 dark:bg-neutral-950">
       <USidebar
         v-model:open="open"
@@ -166,6 +180,21 @@ const navItems = computed<NavigationMenuItem[]>(() => {
           />
           <span class="font-medium">{{ t(`shell.sections.${active}`) }}</span>
           <div class="flex-1" />
+          <UDropdownMenu :items="localeItems">
+            <UButton
+              icon="i-lucide-languages"
+              color="neutral"
+              variant="link"
+              :aria-label="t('shell.language')"
+            />
+          </UDropdownMenu>
+          <UButton
+            icon="i-lucide-file-down"
+            color="neutral"
+            variant="link"
+            :aria-label="t('report.export.trigger')"
+            @click="exportOpen = true"
+          />
           <UButton
             icon="i-lucide-camera"
             color="neutral"
@@ -178,6 +207,7 @@ const navItems = computed<NavigationMenuItem[]>(() => {
         <main class="flex-1 overflow-auto">
           <component :is="sectionComponent" />
         </main>
+        <ReportExportModal v-model:open="exportOpen" />
       </div>
     </div>
   </UApp>

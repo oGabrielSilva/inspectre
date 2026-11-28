@@ -2,6 +2,20 @@
 
 Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+
+- Relatório completo exportável em TXT, HTML e JSON, gerado e salvo localmente (botão de arquivo no cabeçalho). Seriais e o nome da máquina saem ocultos por padrão; incluí-los é uma opção explícita de cada exportação. O formato JSON é versionado e documentado em `docs/relatorio-json.md`.
+- Sistema operacional (nome, versão, kernel, arquitetura) no relatório, pelo comando `os_info`.
+- Histórico local do bench: cada execução fica gravada na pasta de dados do app (até 100) e pode ser apagada. A aba Bench compara duas execuções, ou uma execução com uma CPU de referência, por carga, em single e multi-thread, com resumo pela média geométrica.
+- Tabela versionada de CPUs de referência em `data/bench-reference.json`, validada no CI, com formato em `docs/bench-referencia.md` e modelos de issue e PR para contribuições. Começa vazia: só entram medições reais, com a origem de cada uma.
+- Interface completa em inglês, além do pt-BR. O idioma segue o sistema na primeira abertura e pode ser trocado no cabeçalho; a escolha fica salva.
+
+### Alterado
+
+- O resultado do bench traz `benchVersion`. Resultados de versões diferentes das cargas não são tratados como comparáveis.
+
 ## [0.2.0] - 2026-11-28
 
 ### Segurança
