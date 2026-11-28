@@ -1,6 +1,6 @@
 [package]
 name = "inspectre"
-version = "0.1.0"
+version = "0.2.0"
 description = "Reimplementação livre do CPU-Z em Tauri, Rust e Vue."
 authors = ["Gabriel Silva"]
 license = "MIT"
