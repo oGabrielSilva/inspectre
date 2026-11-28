@@ -65,7 +65,7 @@ pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
     let ecc_supported = array
         .as_ref()
         .and_then(|a| a.memory_error_correction)
-        .map(|code| matches!(code, 4..=6))
+        .map(ecc_from_error_correction)
         .unwrap_or(false);
 
     let channels = detect_channels(&modules);
@@ -194,37 +194,49 @@ fn read_memory_array() -> Result<Option<MemoryArrayRow>, InspectreError> {
 }
 
 #[cfg(windows)]
+const CHANNEL_LETTERS: [char; 8] = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+/// Descobre a letra do canal a partir do `DeviceLocator` e do `BankLabel`.
+/// Fabricantes usam um ou outro: ASUS põe "DIMM_A1" no locator, MSI põe
+/// "P0 CHANNEL A" no bank label, Intel usa "ChannelA-DIMM0".
+#[cfg(windows)]
+fn channel_letter(slot: &str, bank: Option<&str>) -> Option<char> {
+    let haystack = format!("{} {}", slot, bank.unwrap_or_default()).to_uppercase();
+    CHANNEL_LETTERS.into_iter().find(|letter| {
+        [
+            format!("CHANNEL{letter}"),
+            format!("CHANNEL {letter}"),
+            format!("CHANNEL-{letter}"),
+            format!("CHANNEL_{letter}"),
+            format!("DIMM_{letter}"),
+            format!("DIMM-{letter}"),
+            format!("DIMM {letter}"),
+            format!("DDR4_{letter}"),
+            format!("DDR5_{letter}"),
+            format!("CHA{letter}"),
+        ]
+        .iter()
+        .any(|needle| haystack.contains(needle.as_str()))
+    })
+}
+
+/// Com rótulo de canal reconhecido, conta canais distintos. Sem rótulo, só
+/// afirma "single" com um pente: dois ou mais pentes podem estar no mesmo
+/// canal, e quatro pentes numa placa desktop costumam ser dual channel.
+#[cfg(windows)]
 fn detect_channels(modules: &[MemoryModule]) -> ChannelInfo {
-    let mut detected_letters: HashSet<char> = HashSet::new();
+    let letters: HashSet<char> = modules
+        .iter()
+        .filter_map(|m| channel_letter(&m.slot, m.bank.as_deref()))
+        .collect();
 
-    for m in modules {
-        let upper = m.slot.to_uppercase();
-        for letter in ['A', 'B', 'C', 'D'] {
-            let needles = [
-                format!("CHANNEL{letter}"),
-                format!("CHANNEL {letter}"),
-                format!("CHANNEL-{letter}"),
-                format!("DIMM_{letter}"),
-                format!("DIMM-{letter}"),
-                format!("DIMM {letter}"),
-                format!("CHA{letter}"),
-            ];
-            if needles.iter().any(|n| upper.contains(n)) {
-                detected_letters.insert(letter);
-                break;
-            }
-        }
-    }
+    let detected = if letters.is_empty() && modules.len() == 1 {
+        1
+    } else {
+        letters.len() as u8
+    };
 
-    let detected = detected_letters.len() as u8;
     let configuration = match detected {
-        0 => match modules.len() {
-            1 => ChannelConfig::Single,
-            2 => ChannelConfig::Dual,
-            3 => ChannelConfig::Triple,
-            4 => ChannelConfig::Quad,
-            _ => ChannelConfig::Unknown,
-        },
         1 => ChannelConfig::Single,
         2 => ChannelConfig::Dual,
         3 => ChannelConfig::Triple,
@@ -234,16 +246,23 @@ fn detect_channels(modules: &[MemoryModule]) -> ChannelInfo {
 
     ChannelInfo {
         configuration,
-        detected: detected.max(1),
+        detected,
     }
+}
+
+/// `MemoryErrorCorrection` de `Win32_PhysicalMemoryArray`: 5 = single-bit ECC,
+/// 6 = multi-bit ECC, 7 = CRC. 4 é paridade, que detecta mas não corrige.
+#[cfg(windows)]
+fn ecc_from_error_correction(code: u16) -> bool {
+    matches!(code, 5..=7)
 }
 
 #[cfg(windows)]
 fn map_smbios_memory_type(code: u32) -> Option<&'static str> {
     match code {
-        0x14 => Some("DDR"),
-        0x15 => Some("DDR2"),
-        0x16 => Some("DDR2 FB-DIMM"),
+        0x12 => Some("DDR"),
+        0x13 => Some("DDR2"),
+        0x14 => Some("DDR2 FB-DIMM"),
         0x18 => Some("DDR3"),
         0x19 => Some("FBD2"),
         0x1A => Some("DDR4"),
@@ -283,5 +302,120 @@ fn map_form_factor(code: u16) -> Option<&'static str> {
         13 => Some("SRIMM"),
         15 => Some("FB-DIMM"),
         _ => None,
+    }
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+
+    fn module(slot: &str, bank: Option<&str>) -> MemoryModule {
+        MemoryModule {
+            slot: slot.to_string(),
+            bank: bank.map(String::from),
+            size_bytes: 16 * 1024 * 1024 * 1024,
+            memory_type: None,
+            form_factor: None,
+            speed_mhz: None,
+            configured_speed_mhz: None,
+            manufacturer: None,
+            part_number: None,
+            serial: None,
+            data_width: None,
+            total_width: None,
+            voltage_v: None,
+        }
+    }
+
+    #[test]
+    fn canais_pelo_bank_label_estilo_msi() {
+        let modules = [
+            module("DIMM 1", Some("P0 CHANNEL A")),
+            module("DIMM 1", Some("P0 CHANNEL B")),
+        ];
+        let info = detect_channels(&modules);
+        assert_eq!(info.configuration, ChannelConfig::Dual);
+        assert_eq!(info.detected, 2);
+    }
+
+    #[test]
+    fn canais_pelo_device_locator_estilo_asus() {
+        let modules = [
+            module("DIMM_A1", Some("BANK 0")),
+            module("DIMM_A2", Some("BANK 1")),
+            module("DIMM_B1", Some("BANK 2")),
+            module("DIMM_B2", Some("BANK 3")),
+        ];
+        let info = detect_channels(&modules);
+        assert_eq!(info.configuration, ChannelConfig::Dual);
+        assert_eq!(info.detected, 2);
+    }
+
+    #[test]
+    fn canais_estilo_intel_e_gigabyte() {
+        let intel = [
+            module("ChannelA-DIMM0", Some("BANK 0")),
+            module("ChannelB-DIMM0", Some("BANK 2")),
+        ];
+        assert_eq!(detect_channels(&intel).configuration, ChannelConfig::Dual);
+
+        let gigabyte = [module("DDR5_A1", None), module("DDR5_B1", None)];
+        assert_eq!(
+            detect_channels(&gigabyte).configuration,
+            ChannelConfig::Dual
+        );
+    }
+
+    #[test]
+    fn quatro_pentes_sem_rotulo_nao_viram_quad() {
+        let modules = [
+            module("DIMM 0", Some("BANK 0")),
+            module("DIMM 1", Some("BANK 1")),
+            module("DIMM 2", Some("BANK 2")),
+            module("DIMM 3", Some("BANK 3")),
+        ];
+        let info = detect_channels(&modules);
+        assert_eq!(info.configuration, ChannelConfig::Unknown);
+        assert_eq!(info.detected, 0);
+    }
+
+    #[test]
+    fn um_pente_e_single_e_nenhum_e_desconhecido() {
+        let one = [module("DIMM 0", Some("BANK 0"))];
+        let info = detect_channels(&one);
+        assert_eq!(info.configuration, ChannelConfig::Single);
+        assert_eq!(info.detected, 1);
+
+        let info = detect_channels(&[]);
+        assert_eq!(info.configuration, ChannelConfig::Unknown);
+        assert_eq!(info.detected, 0);
+    }
+
+    #[test]
+    fn mapa_smbios_segue_a_especificacao() {
+        assert_eq!(map_smbios_memory_type(0x12), Some("DDR"));
+        assert_eq!(map_smbios_memory_type(0x13), Some("DDR2"));
+        assert_eq!(map_smbios_memory_type(0x14), Some("DDR2 FB-DIMM"));
+        assert_eq!(map_smbios_memory_type(0x15), None);
+        assert_eq!(map_smbios_memory_type(0x18), Some("DDR3"));
+        assert_eq!(map_smbios_memory_type(0x1A), Some("DDR4"));
+        assert_eq!(map_smbios_memory_type(0x22), Some("DDR5"));
+        assert_eq!(map_smbios_memory_type(0x23), Some("LPDDR5"));
+    }
+
+    #[test]
+    fn ecc_so_para_codigos_de_correcao() {
+        assert!(!ecc_from_error_correction(3)); // None
+        assert!(!ecc_from_error_correction(4)); // Parity
+        assert!(ecc_from_error_correction(5)); // Single-bit ECC
+        assert!(ecc_from_error_correction(6)); // Multi-bit ECC
+        assert!(ecc_from_error_correction(7)); // CRC
+    }
+
+    #[test]
+    #[ignore = "lê o hardware da máquina; rode com --ignored --nocapture"]
+    fn snapshot_do_hardware_real() {
+        let info = read_snapshot().expect("snapshot");
+        println!("{info:#?}");
     }
 }

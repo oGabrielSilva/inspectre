@@ -46,7 +46,10 @@ function effectiveSpeed(m: MemoryModule): string {
             :key="`${module.slot}-${index}`"
             class="border-default border-b last:border-0"
           >
-            <td class="py-2 pr-3 font-mono">{{ module.slot }}</td>
+            <td class="py-2 pr-3 font-mono">
+              {{ module.slot }}
+              <span v-if="module.bank" class="text-dimmed block text-xs">{{ module.bank }}</span>
+            </td>
             <td class="py-2 pr-3">
               <AppValue :value="module.memoryType" />
             </td>
