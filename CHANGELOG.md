@@ -2,6 +2,15 @@
 
 Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+
+- Probes nativos no Linux, sem root: CPU por CPUID ou `/proc/cpuinfo`, caches em sysfs, clock por núcleo pelo cpufreq e temperatura pelo hwmon (`k10temp`, `zenpower`, `coretemp`); placa-mãe e BIOS por `/sys/class/dmi/id`, UEFI, Secure Boot e TPM; GPU por `/sys/class/drm` com link PCIe, VRAM e temperatura do `amdgpu`; módulos de memória pelo SPD dos drivers `ee1004` e `spd5118`.
+- A aba Gráficos mostra o link PCIe atual e máximo e a temperatura da GPU quando o sistema informa.
+- A aba Memória explica quando o SPD não pode ser lido: falta o driver, faltam os dispositivos I2C ou precisa de root.
+- Job de CI com clippy e testes no Linux, que também imprime o snapshot do hardware do runner.
+
 ## [0.2.0] - 2026-11-28
 
 ### Segurança
