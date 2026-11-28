@@ -22,5 +22,13 @@
   "capture": {
     "title": "Não foi possível capturar a tela",
     "description": "Verifique se a janela não está minimizada e tente novamente."
+  },
+  "driver_unavailable": {
+    "title": "PawnIO indisponível",
+    "description": "O driver PawnIO não foi encontrado ou não carregou."
+  },
+  "advanced_disabled": {
+    "title": "Modo avançado desligado",
+    "description": "Ative o modo avançado para ler estes dados."
   }
 }

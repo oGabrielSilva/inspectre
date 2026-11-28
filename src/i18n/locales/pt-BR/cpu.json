@@ -48,7 +48,7 @@
     },
     "sensors": {
       "temperature": "Temperatura",
-      "temperatureUnavailable": "Sensor indisponível. No Windows exige driver dedicado, previsto para versões futuras; no Linux, o módulo k10temp ou coretemp.",
+      "temperatureUnavailable": "Sensor indisponível. No Windows, ligue o modo avançado (PawnIO) na aba Avançado; no Linux, carregue o módulo k10temp ou coretemp.",
       "uptime": "Tempo ligado"
     }
   },

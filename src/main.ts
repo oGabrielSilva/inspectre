@@ -6,6 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import ui from '@nuxt/ui/vue-plugin';
 
 import App from '@/App.vue';
+import advanced from '@/i18n/locales/pt-BR/advanced.json';
 import bench from '@/i18n/locales/pt-BR/bench.json';
 import common from '@/i18n/locales/pt-BR/common.json';
 import cpu from '@/i18n/locales/pt-BR/cpu.json';
@@ -26,7 +27,7 @@ const i18n = createI18n({
   locale: 'pt-BR',
   fallbackLocale: 'pt-BR',
   messages: {
-    'pt-BR': { bench, common, cpu, errors, graphics, lab, mainboard, memory, shell },
+    'pt-BR': { advanced, bench, common, cpu, errors, graphics, lab, mainboard, memory, shell },
   },
 });
 
