@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui';
 import { invoke } from '@tauri-apps/api/core';
-import { join, pictureDir } from '@tauri-apps/api/path';
-import { save } from '@tauri-apps/plugin-dialog';
-import { openPath } from '@tauri-apps/plugin-opener';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -29,28 +26,13 @@ const active = ref<Section>('cpu');
 const filter = ref('');
 const capturing = ref(false);
 
-function timestamp(): string {
-  const d = new Date();
-  const pad = (n: number) => n.toString().padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
-}
-
 async function onCapture() {
   if (capturing.value) return;
   capturing.value = true;
   try {
-    const tempPath = await invoke<string>('capture_window', { section: active.value });
+    const saved = await invoke<string | null>('capture_window', { section: active.value });
+    if (!saved) return;
 
-    const defaultName = `inspectre-${active.value}-${timestamp()}.png`;
-    const baseDir = await pictureDir();
-    const defaultPath = await join(baseDir, 'Inspectre', defaultName);
-    const targetPath = await save({
-      defaultPath,
-      filters: [{ name: 'PNG', extensions: ['png'] }],
-    });
-    if (!targetPath) return;
-
-    const saved = await invoke<string>('save_capture', { from: tempPath, to: targetPath });
     feedback.success({
       title: t('shell.capture.success.title'),
       description: t('shell.capture.success.description', { path: saved }),
@@ -59,7 +41,7 @@ async function onCapture() {
           icon: 'i-lucide-image',
           label: t('shell.capture.open'),
           onClick: () => {
-            openPath(saved).catch((err) => logger.error('falha ao abrir arquivo', err));
+            invoke('open_last_capture').catch((err) => logger.error('falha ao abrir arquivo', err));
           },
         },
       ],

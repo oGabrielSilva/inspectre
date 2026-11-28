@@ -4,6 +4,7 @@ mod log;
 mod probes;
 mod util;
 
+use commands::capture::CaptureState;
 use commands::cpu::CpuLiveState;
 use commands::memory::MemoryLiveState;
 
@@ -14,12 +15,13 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .manage(CaptureState::default())
         .manage(CpuLiveState::default())
         .manage(MemoryLiveState::default())
         .invoke_handler(tauri::generate_handler![
             commands::bench::run_bench,
             commands::capture::capture_window,
-            commands::capture::save_capture,
+            commands::capture::open_last_capture,
             commands::cpu::cpu_info,
             commands::cpu::start_cpu_live_stream,
             commands::cpu::stop_cpu_live_stream,
