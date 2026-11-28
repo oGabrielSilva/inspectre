@@ -2,4 +2,8 @@
 import type { ChannelInfo } from "./ChannelInfo";
 import type { MemoryModule } from "./MemoryModule";
 
-export type MemoryInfo = { totalBytes: number, maxSupportedBytes: number | null, slotsTotal: number, slotsPopulated: number, eccSupported: boolean, channels: ChannelInfo, modules: Array<MemoryModule>, };
+export type MemoryInfo = { totalBytes: number, maxSupportedBytes: number | null, slotsTotal: number, slotsPopulated: number, eccSupported: boolean, 
+/**
+ * Clock real da DRAM (metade da taxa DDR configurada), como o CPU-Z.
+ */
+dramFrequencyMhz: number | null, channels: ChannelInfo, modules: Array<MemoryModule>, };

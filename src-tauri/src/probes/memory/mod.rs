@@ -1,3 +1,5 @@
+#[cfg_attr(not(windows), allow(dead_code))]
+mod smbios;
 mod types;
 
 #[allow(unused_imports)]
@@ -24,6 +26,7 @@ pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
         slots_total: 0,
         slots_populated: 0,
         ecc_supported: false,
+        dram_frequency_mhz: None,
         channels: ChannelInfo {
             configuration: ChannelConfig::Unknown,
             detected: 0,
@@ -34,10 +37,14 @@ pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
 
 #[cfg(windows)]
 pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
-    let modules = read_modules().unwrap_or_else(|err| {
+    let mut modules = read_modules().unwrap_or_else(|err| {
         tracing::warn!(?err, "Win32_PhysicalMemory indisponível");
         Vec::new()
     });
+    match read_raw_smbios() {
+        Some(raw) => enrich_from_smbios(&mut modules, &smbios::parse_memory_devices(&raw)),
+        None => tracing::debug!("tabela SMBIOS crua (RSMB) indisponível"),
+    }
 
     let array = read_memory_array().unwrap_or_else(|err| {
         tracing::warn!(?err, "Win32_PhysicalMemoryArray indisponível");
@@ -70,12 +77,15 @@ pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
 
     let channels = detect_channels(&modules);
 
+    let dram_frequency_mhz = dram_frequency_mhz(&modules);
+
     Ok(MemoryInfo {
         total_bytes,
         max_supported_bytes,
         slots_total,
         slots_populated,
         ecc_supported,
+        dram_frequency_mhz,
         channels,
         modules,
     })
@@ -185,6 +195,9 @@ fn row_to_module(row: PhysicalMemoryRow) -> MemoryModule {
         data_width: row.data_width,
         total_width: row.total_width,
         voltage_v,
+        rank: None,
+        min_voltage_v: None,
+        max_voltage_v: None,
     }
 }
 
@@ -206,6 +219,62 @@ fn read_memory_array() -> Result<Option<MemoryArrayRow>, InspectreError> {
          FROM Win32_PhysicalMemoryArray",
     )?;
     Ok(rows.into_iter().next())
+}
+
+/// Completa cada módulo do WMI com a estrutura SMBIOS do mesmo slot
+/// (device locator e bank locator iguais). Cada estrutura é usada uma vez.
+/// Tabela SMBIOS inteira pelo provedor `RSMB`. Não exige admin.
+#[cfg(windows)]
+fn read_raw_smbios() -> Option<Vec<u8>> {
+    use windows::Win32::System::SystemInformation::{
+        GetSystemFirmwareTable, FIRMWARE_TABLE_PROVIDER,
+    };
+
+    let provider = FIRMWARE_TABLE_PROVIDER(u32::from_be_bytes(*b"RSMB"));
+    let size = unsafe { GetSystemFirmwareTable(provider, 0, None) };
+    if size == 0 {
+        return None;
+    }
+    let mut buffer = vec![0u8; size as usize];
+    let written = unsafe { GetSystemFirmwareTable(provider, 0, Some(&mut buffer)) };
+    if written == 0 || written > size {
+        return None;
+    }
+    buffer.truncate(written as usize);
+    Some(buffer)
+}
+
+#[cfg(windows)]
+fn enrich_from_smbios(modules: &mut [MemoryModule], devices: &[smbios::MemoryDevice]) {
+    let millivolts_to_v = |mv: Option<u16>| mv.map(|v| f32::from(v) / 1000.0);
+    let mut used = vec![false; devices.len()];
+    for module in modules.iter_mut() {
+        let found = devices.iter().enumerate().position(|(i, d)| {
+            !used[i]
+                && d.device_locator.as_deref() == Some(module.slot.as_str())
+                && d.bank_locator.as_deref() == module.bank.as_deref()
+        });
+        let Some(index) = found else { continue };
+        used[index] = true;
+        let device = &devices[index];
+        module.rank = device.rank;
+        module.min_voltage_v = millivolts_to_v(device.min_voltage_mv);
+        module.max_voltage_v = millivolts_to_v(device.max_voltage_mv);
+        module.voltage_v = module
+            .voltage_v
+            .or(millivolts_to_v(device.configured_voltage_mv));
+        module.configured_speed_mhz = module.configured_speed_mhz.or(device.configured_speed_mts);
+        module.speed_mhz = module.speed_mhz.or(device.speed_mts);
+    }
+}
+
+/// O WMI chama de "MHz" o que é taxa DDR (MT/s); a DRAM roda na metade.
+#[cfg(windows)]
+fn dram_frequency_mhz(modules: &[MemoryModule]) -> Option<u32> {
+    modules
+        .iter()
+        .find_map(|m| m.configured_speed_mhz.filter(|v| *v > 0))
+        .map(|mts| mts / 2)
 }
 
 #[cfg(windows)]
@@ -339,7 +408,63 @@ mod tests {
             data_width: None,
             total_width: None,
             voltage_v: None,
+            rank: None,
+            min_voltage_v: None,
+            max_voltage_v: None,
         }
+    }
+
+    fn dimm(locator: &str, bank: Option<&str>, rank: u8) -> smbios::MemoryDevice {
+        smbios::MemoryDevice {
+            device_locator: Some(locator.to_string()),
+            bank_locator: bank.map(String::from),
+            size_mb: Some(16384),
+            speed_mts: Some(5600),
+            configured_speed_mts: Some(5200),
+            rank: Some(rank),
+            min_voltage_mv: Some(1100),
+            max_voltage_mv: Some(1350),
+            configured_voltage_mv: Some(1250),
+        }
+    }
+
+    #[test]
+    fn smbios_cru_completa_o_wmi_pelo_slot() {
+        let mut modules = vec![
+            module("DIMM 1", Some("P0 CHANNEL A")),
+            module("DIMM 1", Some("P0 CHANNEL B")),
+        ];
+        let devices = [
+            dimm("DIMM 1", Some("P0 CHANNEL B"), 2),
+            dimm("DIMM 1", Some("P0 CHANNEL A"), 1),
+        ];
+        enrich_from_smbios(&mut modules, &devices);
+        assert_eq!(modules[0].rank, Some(1));
+        assert_eq!(modules[1].rank, Some(2));
+        assert_eq!(modules[0].min_voltage_v, Some(1.1));
+        assert_eq!(modules[0].max_voltage_v, Some(1.35));
+        // WMI sem tensão e sem velocidade configurada: SMBIOS preenche.
+        assert_eq!(modules[0].voltage_v, Some(1.25));
+        assert_eq!(modules[0].configured_speed_mhz, Some(5200));
+    }
+
+    #[test]
+    fn smbios_sem_par_nao_muda_o_modulo() {
+        let mut modules = vec![module("DIMM_A1", None)];
+        modules[0].configured_speed_mhz = Some(4800);
+        enrich_from_smbios(&mut modules, &[dimm("DIMM_B1", None, 2)]);
+        assert_eq!(modules[0].rank, None);
+        assert_eq!(modules[0].configured_speed_mhz, Some(4800));
+    }
+
+    #[test]
+    fn frequencia_dram_e_metade_da_taxa_ddr() {
+        let mut modules = vec![module("DIMM 0", None), module("DIMM 1", None)];
+        assert_eq!(dram_frequency_mhz(&modules), None);
+        modules[1].configured_speed_mhz = Some(4800);
+        assert_eq!(dram_frequency_mhz(&modules), Some(2400));
+        modules[0].speed_mhz = Some(5600);
+        assert_eq!(dram_frequency_mhz(&modules), Some(2400));
     }
 
     #[test]
