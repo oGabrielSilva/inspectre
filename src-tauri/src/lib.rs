@@ -4,10 +4,12 @@ mod log;
 mod probes;
 mod util;
 
+use commands::advanced::AdvancedState;
 use commands::bench::BenchState;
 use commands::capture::CaptureState;
 use commands::cpu::CpuLiveState;
 use commands::memory::MemoryLiveState;
+use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -16,11 +18,19 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            app.manage(AdvancedState::load(app.handle()));
+            Ok(())
+        })
         .manage(BenchState::default())
         .manage(CaptureState::default())
         .manage(CpuLiveState::default())
         .manage(MemoryLiveState::default())
         .invoke_handler(tauri::generate_handler![
+            commands::advanced::advanced_snapshot,
+            commands::advanced::advanced_status,
+            commands::advanced::open_pawnio_site,
+            commands::advanced::set_advanced_mode,
             commands::bench::run_bench,
             commands::capture::capture_window,
             commands::capture::open_last_capture,

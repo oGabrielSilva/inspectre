@@ -17,6 +17,12 @@ pub enum InspectreError {
     #[error("falha ao capturar a tela: {message}")]
     Capture { message: String },
 
+    #[error("PawnIO indisponível: {reason}")]
+    DriverUnavailable { reason: String },
+
+    #[error("modo avançado desligado")]
+    AdvancedDisabled,
+
     #[error("{task} já está em execução")]
     Busy { task: String },
 
