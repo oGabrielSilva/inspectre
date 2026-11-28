@@ -35,9 +35,15 @@ pub fn read_snapshot() -> Result<GraphicsInfo, InspectreError> {
         Vec::new()
     });
 
+    let adapter_names: Vec<&str> = dxgi_adapters.iter().map(|a| a.name.as_str()).collect();
+    let controller_names: Vec<Option<&str>> =
+        wmi_controllers.iter().map(|c| c.name.as_deref()).collect();
+    let matches = match_controllers(&adapter_names, &controller_names);
+
     let adapters = dxgi_adapters
         .into_iter()
-        .map(|dxgi| merge_adapter(dxgi, &wmi_controllers))
+        .zip(matches)
+        .map(|(dxgi, index)| merge_adapter(dxgi, index.map(|i| &wmi_controllers[i])))
         .collect();
 
     Ok(GraphicsInfo { adapters })
@@ -114,13 +120,26 @@ fn read_video_controllers() -> Result<Vec<VideoControllerRow>, InspectreError> {
     Ok(rows)
 }
 
+/// Casa cada adapter DXGI com uma linha de `Win32_VideoController` pelo nome
+/// (sem diferenciar caixa). Cada linha é usada uma vez só, para que duas GPUs
+/// do mesmo modelo não herdem o driver e a resolução da primeira.
 #[cfg(windows)]
-fn merge_adapter(dxgi: DxgiAdapter, controllers: &[VideoControllerRow]) -> GraphicsAdapter {
-    let key = dxgi.name.to_lowercase();
-    let matched = controllers
+fn match_controllers(adapters: &[&str], controllers: &[Option<&str>]) -> Vec<Option<usize>> {
+    let mut used = vec![false; controllers.len()];
+    adapters
         .iter()
-        .find(|c| c.name.as_deref().map(|n| n.to_lowercase()) == Some(key.clone()));
+        .map(|adapter| {
+            let index = controllers.iter().enumerate().position(|(i, name)| {
+                !used[i] && name.is_some_and(|n| n.eq_ignore_ascii_case(adapter))
+            })?;
+            used[index] = true;
+            Some(index)
+        })
+        .collect()
+}
 
+#[cfg(windows)]
+fn merge_adapter(dxgi: DxgiAdapter, matched: Option<&VideoControllerRow>) -> GraphicsAdapter {
     let current_resolution = matched.and_then(|c| {
         match (
             c.current_horizontal_resolution,
@@ -176,16 +195,156 @@ fn classify_vendor(vendor_id: u32) -> GpuVendor {
     }
 }
 
+/// DXGI não diz se a GPU é integrada. A memória "dedicada" também não basta:
+/// APUs AMD reservam de 512 MB a vários GB de RAM como carve-out. Por isso o
+/// nome do modelo vem antes do tamanho da memória.
 #[cfg(windows)]
 fn classify_kind(dxgi: &DxgiAdapter, vendor: GpuVendor) -> GpuKind {
+    const GIB: u64 = 1024 * 1024 * 1024;
+
     if dxgi.is_software || vendor == GpuVendor::Microsoft {
         return GpuKind::Software;
     }
-    if dxgi.dedicated_memory_bytes < 512 * 1024 * 1024 && vendor == GpuVendor::Intel {
-        return GpuKind::Integrated;
+
+    let name = dxgi.name.to_uppercase();
+    match vendor {
+        GpuVendor::Nvidia => GpuKind::Dedicated,
+        GpuVendor::Qualcomm => GpuKind::Integrated,
+        GpuVendor::Intel => {
+            let discrete_arc = ["ARC(TM) A", "ARC(TM) B", "ARC A", "ARC B", "ARC PRO"]
+                .iter()
+                .any(|needle| name.contains(needle));
+            if discrete_arc && dxgi.dedicated_memory_bytes >= 2 * GIB {
+                GpuKind::Dedicated
+            } else {
+                GpuKind::Integrated
+            }
+        }
+        GpuVendor::Amd => {
+            let discrete = [" RX ", "RADEON PRO", "FIREPRO", "INSTINCT"]
+                .iter()
+                .any(|needle| format!(" {name} ").contains(needle));
+            let integrated = name.contains("RADEON(TM) GRAPHICS")
+                || name.contains("RADEON GRAPHICS")
+                || name.contains("VEGA")
+                || name.ends_with("M GRAPHICS");
+            if discrete {
+                GpuKind::Dedicated
+            } else if integrated {
+                GpuKind::Integrated
+            } else if dxgi.dedicated_memory_bytes >= 4 * GIB {
+                GpuKind::Dedicated
+            } else {
+                GpuKind::Unknown
+            }
+        }
+        _ if dxgi.dedicated_memory_bytes >= GIB => GpuKind::Dedicated,
+        _ => GpuKind::Unknown,
     }
-    if dxgi.dedicated_memory_bytes >= 1024 * 1024 * 1024 {
-        return GpuKind::Dedicated;
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+
+    const GIB: u64 = 1024 * 1024 * 1024;
+    const MIB: u64 = 1024 * 1024;
+
+    fn kind(name: &str, vendor_id: u32, dedicated: u64) -> GpuKind {
+        let dxgi = DxgiAdapter {
+            name: name.to_string(),
+            vendor_id,
+            device_id: 0,
+            subsys_id: 0,
+            revision: 0,
+            dedicated_memory_bytes: dedicated,
+            shared_memory_bytes: 0,
+            is_software: false,
+        };
+        classify_kind(&dxgi, classify_vendor(vendor_id))
     }
-    GpuKind::Unknown
+
+    #[test]
+    fn apu_amd_com_carve_out_grande_e_integrada() {
+        assert_eq!(
+            kind("AMD Radeon(TM) Graphics", 0x1002, 512 * MIB),
+            GpuKind::Integrated
+        );
+        assert_eq!(
+            kind("AMD Radeon 780M Graphics", 0x1002, 2 * GIB),
+            GpuKind::Integrated
+        );
+        assert_eq!(
+            kind("AMD Radeon(TM) Vega 8 Graphics", 0x1002, 2 * GIB),
+            GpuKind::Integrated
+        );
+    }
+
+    #[test]
+    fn placas_dedicadas() {
+        assert_eq!(
+            kind("AMD Radeon RX 7800 XT", 0x1002, 16 * GIB),
+            GpuKind::Dedicated
+        );
+        assert_eq!(
+            kind("NVIDIA GeForce RTX 4070", 0x10DE, 12 * GIB),
+            GpuKind::Dedicated
+        );
+        assert_eq!(
+            kind("Intel(R) Arc(TM) B580 Graphics", 0x8086, 12 * GIB),
+            GpuKind::Dedicated
+        );
+    }
+
+    #[test]
+    fn integradas_intel_e_qualcomm() {
+        assert_eq!(
+            kind("Intel(R) UHD Graphics 770", 0x8086, 128 * MIB),
+            GpuKind::Integrated
+        );
+        assert_eq!(
+            kind("Intel(R) Arc(TM) Graphics", 0x8086, 128 * MIB),
+            GpuKind::Integrated
+        );
+        assert_eq!(
+            kind("Qualcomm(R) Adreno(TM) X1-85 GPU", 0x4D4F4351, 0),
+            GpuKind::Integrated
+        );
+    }
+
+    #[test]
+    fn render_por_software() {
+        assert_eq!(
+            kind("Microsoft Basic Render Driver", 0x1414, 0),
+            GpuKind::Software
+        );
+    }
+
+    #[test]
+    fn gpus_iguais_pegam_controladores_diferentes() {
+        let matched = match_controllers(
+            &["NVIDIA GeForce RTX 3060", "NVIDIA GeForce RTX 3060"],
+            &[
+                Some("NVIDIA GeForce RTX 3060"),
+                Some("NVIDIA GeForce RTX 3060"),
+            ],
+        );
+        assert_eq!(matched, vec![Some(0), Some(1)]);
+    }
+
+    #[test]
+    fn casamento_ignora_caixa_e_deixa_sem_par() {
+        let matched = match_controllers(
+            &["AMD Radeon(TM) Graphics", "Microsoft Basic Render Driver"],
+            &[None, Some("amd radeon(tm) graphics")],
+        );
+        assert_eq!(matched, vec![Some(1), None]);
+    }
+
+    #[test]
+    #[ignore = "lê o hardware da máquina; rode com --ignored --nocapture"]
+    fn snapshot_do_hardware_real() {
+        let info = read_snapshot().expect("snapshot");
+        println!("{info:#?}");
+    }
 }
