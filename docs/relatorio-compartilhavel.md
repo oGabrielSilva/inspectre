@@ -1,6 +1,6 @@
 # Relatório compartilhável (v0.7)
 
-O Inspectre gera um link público com o relatório de hardware e o resultado do bench, como a validação online do CPU-Z, mas sem servidor e sem conta.
+O Inspectre gera um link público com o relatório de hardware e o resultado do bench, sem servidor e sem conta. Quem recebe o link vê o relatório no navegador e pode comparar o bench com o próprio.
 
 ## Como funciona
 
