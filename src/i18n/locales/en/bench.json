@@ -39,7 +39,7 @@
   },
   "history": {
     "title": "History",
-    "description": "Stored only on this machine, up to {max} runs.",
+    "description": "Stored only on this machine, up to {max} runs. Columns show multi-thread.",
     "empty": "No runs recorded yet.",
     "date": "Date",
     "cpu": "Processor",

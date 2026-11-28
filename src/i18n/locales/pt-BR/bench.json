@@ -39,7 +39,7 @@
   },
   "history": {
     "title": "Histórico",
-    "description": "Guardado só nesta máquina, até {max} execuções.",
+    "description": "Guardado só nesta máquina, até {max} execuções. Colunas em multi-thread.",
     "empty": "Nenhuma execução gravada ainda.",
     "date": "Data",
     "cpu": "Processador",
