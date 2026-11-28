@@ -27,6 +27,7 @@ Binário não assinado. Na primeira execução no Windows aparece o aviso "Windo
 - **Memória**: slots, módulos por slot (tipo, velocidade, fabricante, part number), configuração de canais lida dos rótulos de slot e banco, uso ao vivo.
 - **Gráficos**: adaptadores DXGI, memória dedicada e compartilhada, driver, resolução atual.
 - **Bench**: SHA-256, AES-256 e crivo de Eratóstenes em single e multi-thread (`rayon` scope), com fator de escalabilidade.
+- **Modo avançado (opcional)**: com o driver [PawnIO](https://pawnio.eu) instalado pelo usuário e o app aberto como administrador, lê temperatura, VID e BCLK real da CPU, timings de memória em uso (AMD Zen) e o SPD de cada slot. Vem desligado e só lê. Ver [Modo avançado](#modo-avançado).
 - **Captura integrada**: print do conteúdo da janela direto do app, salvo onde você escolher, sem chrome do Windows na imagem.
 
 ![Aba Placa-mãe](public/inspectre/mainboard.png)
@@ -65,7 +66,27 @@ O que fica de fora sem root: o serial da placa-mãe e a versão da SMBIOS (arqui
 
 O estado "TPM habilitado" vem de `Win32_Tpm`, que o Windows só entrega para processo elevado. Sem admin, presença e versão do TPM aparecem normalmente e o estado fica como desconhecido.
 
-Sensores de temperatura aparecem como `N/A` na maioria dos PCs. Inspectre roda 100% em user-mode e depende do que o Windows expõe via WMI (`MSAcpi_ThermalZoneTemperature` no namespace `root\WMI`), que raramente está disponível em desktops consumer. Ler esses sensores exige um driver kernel `.sys` assinado, que acessa MSRs e o chip Super I/O em ring 0. Adicionar driver próprio é decisão consciente de versão futura, com tradeoff de assinatura EV ou bundle de driver de terceiros (LibreHardwareMonitor).
+Sem o modo avançado, os sensores de temperatura aparecem como `N/A` na maioria dos PCs. Nesse caso o Inspectre roda 100% em user-mode e depende do que o Windows expõe via WMI (`MSAcpi_ThermalZoneTemperature` no namespace `root\WMI`), que raramente está disponível em desktops consumer. Ler esses sensores exige um driver kernel `.sys` assinado, que acessa MSRs e o chip Super I/O em ring 0. O modo avançado resolve isso com o PawnIO, sem driver próprio.
+
+## Modo avançado
+
+Desligado por padrão. Na aba **Avançado**, o usuário liga o modo de forma explícita. O Inspectre não instala driver: ele usa o PawnIO que já estiver instalado.
+
+1. Instale o PawnIO pelo site oficial, [pawnio.eu](https://pawnio.eu). O instalador é o `PawnIO_setup.exe`, de [namazso/PawnIO.Setup](https://github.com/namazso/PawnIO.Setup).
+2. Abra o Inspectre como administrador. O driver só aceita conexões de administradores e do SYSTEM.
+3. Ligue o modo avançado na aba Avançado.
+
+Para remover o PawnIO, vá em Configurações > Aplicativos > PawnIO > Desinstalar, ou rode `C:\Program Files\PawnIO\uninstall.exe`.
+
+Regras:
+
+- **Só leitura.** Todo acesso passa por `ReadOnlyModule` (`src-tauri/src/probes/advanced/driver.rs`). Ele só monta leituras de MSR e de SMN e só usa o protocolo "read byte data" do SMBus, e só nos endereços de SPD (0x50 a 0x57). Qualquer outra função é recusada antes de chegar ao driver.
+- **Nada de escrita no SMBus.** Por isso o SPD só é lido na página que já está selecionada, e só se for a página 0. Fabricante, part number e XMP/EXPO ficam em outras páginas e não aparecem.
+- **Falhas não derrubam o app.** Sem o driver, sem elevação ou sem um módulo, cada seção explica o que faltou e o resto continua funcionando.
+
+Os módulos assinados vêm do [PawnIO.Modules](https://github.com/namazso/PawnIO.Modules) (LGPL-2.1). O build embute os que estiverem em `src-tauri/pawnio-modules/`; veja o [README](src-tauri/pawnio-modules/README.md) da pasta.
+
+Riscos conhecidos: o FACEIT bloqueia o PawnIO (issue #1 do repositório do driver). A documentação oficial não diz nada sobre Integridade de Memória (HVCI), sobre a lista de bloqueio de drivers da Microsoft nem sobre outros antitrapaças.
 
 ## Build do código
 

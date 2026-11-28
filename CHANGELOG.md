@@ -10,6 +10,11 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 - A aba Gráficos mostra o link PCIe atual e máximo e a temperatura da GPU quando o sistema informa.
 - A aba Memória explica quando o SPD não pode ser lido: falta o driver, faltam os dispositivos I2C ou precisa de root.
 - Job de CI com clippy e testes no Linux, que também imprime o snapshot do hardware do runner.
+- Modo avançado (aba Avançado), opcional e desligado por padrão. Usa o driver [PawnIO](https://pawnio.eu) que o próprio usuário instalou: o Inspectre acha a instalação pelo registro, carrega o `PawnIOLib.dll` e os módulos oficiais assinados. Não instala driver nenhum.
+  - CPU: temperatura do pacote, TjMax, tensão (VID) e BCLK real. Intel via `IntelMSR`; AMD Zen via `AMDFamily17`. No Zen 4/5 (SVI3) a tensão fica de fora, porque só sai da tabela da SMU.
+  - Timings em uso no AMD Zen (UMC pelo SMN): clock da DRAM, CL, tRCD, tRP, tRAS, tRC, command rate. Intel (MCHBAR) ainda não.
+  - SPD por slot pelo SMBus (`SmbusI801`/`SmbusPIIX4`): tipo, densidade e timings JEDEC da página 0, mais a temperatura do hub SPD5118 no DDR5.
+- Só leitura: o acesso ao driver passa por um guard que só monta leituras de MSR, SMN e "read byte data" nos endereços 0x50-0x57. Fabricante, part number e XMP/EXPO ficam em páginas do SPD que exigem escrita no SMBus, então não aparecem.
 
 ## [0.2.0] - 2026-11-28
 
