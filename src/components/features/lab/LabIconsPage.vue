@@ -162,11 +162,7 @@ watch([backgroundColor, iconColor, cornerRadiusPercent, iconScale], () => {
             style="width: 256px; height: 256px"
           />
           <div class="flex items-end gap-6">
-            <div
-              v-for="px in PREVIEW_SIZES"
-              :key="px"
-              class="flex flex-col items-center gap-1"
-            >
+            <div v-for="px in PREVIEW_SIZES" :key="px" class="flex flex-col items-center gap-1">
               <canvas
                 :ref="
                   (el) => {

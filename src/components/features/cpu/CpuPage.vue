@@ -112,11 +112,7 @@ function describeCache(level: CacheLevel | null | undefined): string | null {
         </div>
 
         <div class="mt-3 flex flex-wrap items-center gap-2">
-          <UBadge
-            :color="data.hyperthreading ? 'success' : 'neutral'"
-            variant="subtle"
-            size="xs"
-          >
+          <UBadge :color="data.hyperthreading ? 'success' : 'neutral'" variant="subtle" size="xs">
             {{ t('cpu.fields.hyperthreading') }}:
             {{ data.hyperthreading ? t('cpu.states.active') : t('cpu.states.inactive') }}
           </UBadge>
@@ -127,9 +123,7 @@ function describeCache(level: CacheLevel | null | undefined): string | null {
           >
             {{ t('cpu.fields.virtualization') }}:
             {{
-              data.virtualizationSupported
-                ? t('cpu.states.supported')
-                : t('cpu.states.unsupported')
+              data.virtualizationSupported ? t('cpu.states.supported') : t('cpu.states.unsupported')
             }}
           </UBadge>
         </div>
@@ -153,8 +147,14 @@ function describeCache(level: CacheLevel | null | undefined): string | null {
 
       <AppCard :title="t('cpu.sections.cache')" class="lg:col-span-2">
         <div class="space-y-1">
-          <AppDataRow :label="t('cpu.fields.cache.l1Data')" :value="describeCache(data.cache.l1Data)" />
-          <AppDataRow :label="t('cpu.fields.cache.l1Inst')" :value="describeCache(data.cache.l1Inst)" />
+          <AppDataRow
+            :label="t('cpu.fields.cache.l1Data')"
+            :value="describeCache(data.cache.l1Data)"
+          />
+          <AppDataRow
+            :label="t('cpu.fields.cache.l1Inst')"
+            :value="describeCache(data.cache.l1Inst)"
+          />
           <AppDataRow :label="t('cpu.fields.cache.l2')" :value="describeCache(data.cache.l2)" />
           <AppDataRow :label="t('cpu.fields.cache.l3')" :value="describeCache(data.cache.l3)" />
         </div>

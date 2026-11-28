@@ -202,7 +202,11 @@ pub fn read_live_tick() -> CpuLiveTick {
     } else {
         let total: u64 = mhz_per_core.iter().map(|&v| v as u64).sum();
         let avg = total / mhz_per_core.len() as u64;
-        if avg == 0 { None } else { Some(avg as u32) }
+        if avg == 0 {
+            None
+        } else {
+            Some(avg as u32)
+        }
     };
 
     let usage_avg = if usage_per_core.is_empty() {
@@ -238,7 +242,11 @@ fn average_current_mhz(sys: &System) -> Option<u32> {
     }
     let total: u64 = cpus.iter().map(|c| c.frequency()).sum();
     let avg = total / cpus.len() as u64;
-    if avg == 0 { None } else { Some(avg as u32) }
+    if avg == 0 {
+        None
+    } else {
+        Some(avg as u32)
+    }
 }
 
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
@@ -330,7 +338,8 @@ fn read_cache_info(cpuid: &NativeCpuId) -> CacheInfo {
             let line_size = param.coherency_line_size() as u32;
             let sets = param.sets() as u32;
             let partitions = param.physical_line_partitions() as u32;
-            let size_bytes = (ways as u64) * (partitions as u64) * (line_size as u64) * (sets as u64);
+            let size_bytes =
+                (ways as u64) * (partitions as u64) * (line_size as u64) * (sets as u64);
             let level = CacheLevel {
                 size_kb: (size_bytes / 1024) as u32,
                 ways,

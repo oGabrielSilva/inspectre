@@ -36,9 +36,8 @@ pub async fn start_cpu_live_stream(
 
     let handle = tokio::spawn(async move {
         loop {
-            let tick: Option<CpuLiveTick> = tokio::task::spawn_blocking(cpu::read_live_tick)
-                .await
-                .ok();
+            let tick: Option<CpuLiveTick> =
+                tokio::task::spawn_blocking(cpu::read_live_tick).await.ok();
 
             if let Some(tick) = tick {
                 if let Err(err) = app_handle.emit("cpu:live", tick) {

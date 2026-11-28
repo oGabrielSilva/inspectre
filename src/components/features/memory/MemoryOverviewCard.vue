@@ -62,10 +62,7 @@ const slotsLabel = computed(() => `${props.data.slotsPopulated} / ${props.data.s
       <div>
         <dt class="text-dimmed">{{ t('memory.fields.maxSupported') }}</dt>
         <dd class="text-default font-mono tabular-nums">
-          <AppValue
-            :value="data.maxSupportedBytes"
-            :format="(v) => formatBytes(v as number)"
-          />
+          <AppValue :value="data.maxSupportedBytes" :format="(v) => formatBytes(v as number)" />
         </dd>
       </div>
       <div>

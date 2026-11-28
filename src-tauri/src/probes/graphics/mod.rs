@@ -122,7 +122,10 @@ fn merge_adapter(dxgi: DxgiAdapter, controllers: &[VideoControllerRow]) -> Graph
         .find(|c| c.name.as_deref().map(|n| n.to_lowercase()) == Some(key.clone()));
 
     let current_resolution = matched.and_then(|c| {
-        match (c.current_horizontal_resolution, c.current_vertical_resolution) {
+        match (
+            c.current_horizontal_resolution,
+            c.current_vertical_resolution,
+        ) {
             (Some(w), Some(h)) if w > 0 && h > 0 => Some(Resolution {
                 width: w,
                 height: h,
@@ -131,7 +134,9 @@ fn merge_adapter(dxgi: DxgiAdapter, controllers: &[VideoControllerRow]) -> Graph
         }
     });
 
-    let refresh_rate_hz = matched.and_then(|c| c.current_refresh_rate).filter(|&v| v > 0);
+    let refresh_rate_hz = matched
+        .and_then(|c| c.current_refresh_rate)
+        .filter(|&v| v > 0);
     let driver_version = matched.and_then(|c| c.driver_version.clone());
     let driver_date = matched
         .and_then(|c| c.driver_date.as_deref())

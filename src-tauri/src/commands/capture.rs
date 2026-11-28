@@ -14,12 +14,16 @@ pub async fn capture_window(app: AppHandle, section: String) -> Result<String, I
         .ok_or_else(|| InspectreError::Capture {
             message: "janela principal não encontrada".to_string(),
         })?;
-    let position = webview.inner_position().map_err(|err| InspectreError::Capture {
-        message: format!("posição da janela indisponível: {err}"),
-    })?;
-    let size = webview.inner_size().map_err(|err| InspectreError::Capture {
-        message: format!("tamanho da janela indisponível: {err}"),
-    })?;
+    let position = webview
+        .inner_position()
+        .map_err(|err| InspectreError::Capture {
+            message: format!("posição da janela indisponível: {err}"),
+        })?;
+    let size = webview
+        .inner_size()
+        .map_err(|err| InspectreError::Capture {
+            message: format!("tamanho da janela indisponível: {err}"),
+        })?;
 
     let cache_dir = app
         .path()

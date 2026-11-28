@@ -61,7 +61,9 @@ pub fn read_snapshot() -> Result<MainboardInfo, InspectreError> {
 
     let bios = BiosInfo {
         vendor: bios_row.as_ref().and_then(|b| b.manufacturer.clone()),
-        version: bios_row.as_ref().and_then(|b| b.smbios_bios_version.clone()),
+        version: bios_row
+            .as_ref()
+            .and_then(|b| b.smbios_bios_version.clone()),
         smbios_version: bios_row.as_ref().and_then(smbios_version_string),
         release_date: bios_row
             .as_ref()
@@ -97,9 +99,8 @@ struct BaseboardRow {
 #[cfg(windows)]
 fn read_baseboard() -> Result<Option<BaseboardRow>, InspectreError> {
     let con = WMIConnection::new()?;
-    let rows: Vec<BaseboardRow> = con.raw_query(
-        "SELECT Manufacturer, Product, Version, SerialNumber FROM Win32_BaseBoard",
-    )?;
+    let rows: Vec<BaseboardRow> =
+        con.raw_query("SELECT Manufacturer, Product, Version, SerialNumber FROM Win32_BaseBoard")?;
     Ok(rows.into_iter().next())
 }
 

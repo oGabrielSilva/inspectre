@@ -56,7 +56,10 @@ pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
 
     let max_supported_bytes = array
         .as_ref()
-        .and_then(|a| a.max_capacity_ex.or_else(|| a.max_capacity.map(|kb| kb as u64)))
+        .and_then(|a| {
+            a.max_capacity_ex
+                .or_else(|| a.max_capacity.map(|kb| kb as u64))
+        })
         .map(|kb| kb * 1024);
 
     let ecc_supported = array
@@ -152,9 +155,18 @@ fn row_to_module(row: PhysicalMemoryRow) -> MemoryModule {
         form_factor,
         speed_mhz: row.speed,
         configured_speed_mhz: row.configured_clock_speed,
-        manufacturer: row.manufacturer.map(|m| m.trim().to_string()).filter(|s| !s.is_empty()),
-        part_number: row.part_number.map(|m| m.trim().to_string()).filter(|s| !s.is_empty()),
-        serial: row.serial_number.map(|m| m.trim().to_string()).filter(|s| !s.is_empty()),
+        manufacturer: row
+            .manufacturer
+            .map(|m| m.trim().to_string())
+            .filter(|s| !s.is_empty()),
+        part_number: row
+            .part_number
+            .map(|m| m.trim().to_string())
+            .filter(|s| !s.is_empty()),
+        serial: row
+            .serial_number
+            .map(|m| m.trim().to_string())
+            .filter(|s| !s.is_empty()),
         data_width: row.data_width,
         total_width: row.total_width,
         voltage_v,

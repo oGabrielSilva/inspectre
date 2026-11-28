@@ -15,8 +15,24 @@ pub fn run_full_report(app: AppHandle, duration_secs: u64) -> Result<BenchReport
     let duration = Duration::from_secs(duration_secs.clamp(1, 30));
     let total_start = Instant::now();
 
-    let sha = run_named(&app, "sha256", 0, duration, workloads::sha256_single, workloads::sha256_multi, "B/s");
-    let aes = run_named(&app, "aes256", 2, duration, workloads::aes256_single, workloads::aes256_multi, "B/s");
+    let sha = run_named(
+        &app,
+        "sha256",
+        0,
+        duration,
+        workloads::sha256_single,
+        workloads::sha256_multi,
+        "B/s",
+    );
+    let aes = run_named(
+        &app,
+        "aes256",
+        2,
+        duration,
+        workloads::aes256_single,
+        workloads::aes256_multi,
+        "B/s",
+    );
     let prime = run_named(
         &app,
         "prime",
