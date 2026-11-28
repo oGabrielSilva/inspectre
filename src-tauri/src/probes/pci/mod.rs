@@ -1,6 +1,9 @@
 //! Enumeração PCI sem driver: SetupAPI para os dispositivos e o link PCIe,
 //! `pci.ids` para os nomes.
 
+// As funções puras só têm uso no código Windows até a v0.5 (Linux nativo).
+#![cfg_attr(not(windows), allow(dead_code))]
+
 mod ids;
 #[cfg(windows)]
 mod setupapi;

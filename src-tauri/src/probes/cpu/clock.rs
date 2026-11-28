@@ -5,6 +5,9 @@
 //! 100 com turbo). Multiplicado por `Processor Frequency` (o nominal em MHz),
 //! dá o clock efetivo, o mesmo número que o Gerenciador de Tarefas mostra.
 
+// As funções puras só têm uso no código Windows até a v0.5 (Linux nativo).
+#![cfg_attr(not(windows), allow(dead_code))]
+
 /// BCLK assumido quando o WMI não informa `ExtClock`. Plataformas x86 desde
 /// Sandy Bridge e Zen usam 100 MHz.
 pub const DEFAULT_BUS_MHZ: u32 = 100;

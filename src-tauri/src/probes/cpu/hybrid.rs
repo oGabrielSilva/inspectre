@@ -4,6 +4,9 @@
 //! montar o mapa inteiro, uma thread curta é fixada em cada processador lógico
 //! (`SetThreadAffinityMask`, sem admin) e lê a leaf ali.
 
+// As funções puras só têm uso no código Windows até a v0.5 (Linux nativo).
+#![cfg_attr(not(windows), allow(dead_code))]
+
 use super::types::{CoreKind, HybridInfo};
 
 /// Lê o tipo de cada processador lógico. Só roda em CPUs que se declaram
