@@ -1,24 +1,7 @@
 use serde::Serialize;
 use ts_rs::TS;
 
-#[derive(Debug, Clone, Copy, Serialize, TS, PartialEq)]
-#[ts(export)]
-#[serde(rename_all = "camelCase")]
-pub struct PcieLinkState {
-    /// Geração do PCIe (1 a 6).
-    pub generation: u8,
-    /// Número de lanes (x1, x4, x16...).
-    pub width: u8,
-    pub transfer_rate_gts: f32,
-}
-
-#[derive(Debug, Clone, Copy, Serialize, TS, PartialEq, Default)]
-#[ts(export)]
-#[serde(rename_all = "camelCase")]
-pub struct PcieLink {
-    pub current: Option<PcieLinkState>,
-    pub max: Option<PcieLinkState>,
-}
+use crate::probes::graphics::PcieLink;
 
 #[derive(Debug, Clone, Serialize, TS, PartialEq)]
 #[ts(export)]
@@ -52,5 +35,5 @@ pub struct PciDevice {
     pub sub_class: Option<u8>,
     /// (barramento, dispositivo, função).
     pub location: Option<(u32, u32, u32)>,
-    pub link: PcieLink,
+    pub link: Option<PcieLink>,
 }

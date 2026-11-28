@@ -13,7 +13,7 @@ use windows::Win32::Devices::Properties::{
 use windows::Win32::Foundation::DEVPROPKEY;
 
 use super::{
-    class_from_compatible_ids, link_state, parse_instance_id, parse_location, PciDevice, PcieLink,
+    class_from_compatible_ids, link_from_codes, parse_instance_id, parse_location, PciDevice,
 };
 
 /// `DEVPKEY_PciDevice_*` (pciprop.h). O crate `windows` não traz essas
@@ -94,10 +94,10 @@ fn read_device(set: &DeviceSet, data: &SP_DEVINFO_DATA) -> Option<PciDevice> {
         location: property_string(set, data, &DEVPKEY_Device_LocationInfo)
             .as_deref()
             .and_then(parse_location),
-        link: PcieLink {
-            current: link_state(u32_of(&CURRENT_LINK_SPEED), u32_of(&CURRENT_LINK_WIDTH)),
-            max: link_state(u32_of(&MAX_LINK_SPEED), u32_of(&MAX_LINK_WIDTH)),
-        },
+        link: link_from_codes(
+            (u32_of(&CURRENT_LINK_SPEED), u32_of(&CURRENT_LINK_WIDTH)),
+            (u32_of(&MAX_LINK_SPEED), u32_of(&MAX_LINK_WIDTH)),
+        ),
     })
 }
 

@@ -10,7 +10,9 @@ mod setupapi;
 mod types;
 
 #[allow(unused_imports)]
-pub use types::{ChipsetDevice, ChipsetInfo, PciDevice, PcieLink, PcieLinkState};
+pub use types::{ChipsetDevice, ChipsetInfo, PciDevice};
+
+use crate::probes::graphics::PcieLink;
 
 /// Dispositivos PCI presentes. Fora do Windows fica vazio até a v0.5 (sysfs).
 #[cfg(windows)]
@@ -69,17 +71,34 @@ pub fn parse_location(location: &str) -> Option<(u32, u32, u32)> {
     numbers.next().is_none().then_some(location)
 }
 
-/// Valores de `DEVPKEY_PciDevice_*LinkSpeed` seguem o campo Link Speed do
-/// PCIe: 1 = 2,5 GT/s (1.x) até 6 = 64 GT/s (6.0).
-pub fn link_state(speed: Option<u32>, width: Option<u32>) -> Option<PcieLinkState> {
+/// Códigos de `DEVPKEY_PciDevice_*LinkSpeed` seguem o campo Link Speed do
+/// PCIe: 1 = 2,5 GT/s (1.x) até 6 = 64 GT/s (6.0). Cada par é
+/// (velocidade, largura); código fora da faixa vira `None`, e sem nenhum
+/// campo conhecido não há link.
+pub fn link_from_codes(
+    current: (Option<u32>, Option<u32>),
+    max: (Option<u32>, Option<u32>),
+) -> Option<PcieLink> {
     const RATES_GTS: [f32; 6] = [2.5, 5.0, 8.0, 16.0, 32.0, 64.0];
-    let generation = u8::try_from(speed?).ok().filter(|g| (1..=6).contains(g))?;
-    let width = u8::try_from(width?).ok().filter(|w| (1..=32).contains(w))?;
-    Some(PcieLinkState {
-        generation,
-        width,
-        transfer_rate_gts: RATES_GTS[usize::from(generation) - 1],
-    })
+    let generation = |code: Option<u32>| u8::try_from(code?).ok().filter(|g| (1..=6).contains(g));
+    let width = |lanes: Option<u32>| u8::try_from(lanes?).ok().filter(|w| (1..=32).contains(w));
+    let speed = |g: Option<u8>| g.map(|g| RATES_GTS[usize::from(g) - 1]);
+
+    let current_generation = generation(current.0);
+    let max_generation = generation(max.0);
+    let link = PcieLink {
+        current_speed_gts: speed(current_generation),
+        current_width: width(current.1),
+        current_generation,
+        max_speed_gts: speed(max_generation),
+        max_width: width(max.1),
+        max_generation,
+    };
+    let known = link.current_generation.is_some()
+        || link.current_width.is_some()
+        || link.max_generation.is_some()
+        || link.max_width.is_some();
+    known.then_some(link)
 }
 
 const CLASS_BRIDGE: u8 = 0x06;
@@ -200,20 +219,29 @@ mod tests {
     }
 
     #[test]
-    fn estado_do_link_por_geracao() {
-        let gen4 = link_state(Some(4), Some(16)).unwrap();
-        assert_eq!(gen4.generation, 4);
-        assert_eq!(gen4.width, 16);
-        assert_eq!(gen4.transfer_rate_gts, 16.0);
-        assert_eq!(link_state(Some(1), Some(1)).unwrap().transfer_rate_gts, 2.5);
-        assert_eq!(
-            link_state(Some(5), Some(4)).unwrap().transfer_rate_gts,
-            32.0
-        );
-        assert_eq!(link_state(Some(0), Some(16)), None);
-        assert_eq!(link_state(Some(9), Some(16)), None);
-        assert_eq!(link_state(Some(3), Some(0)), None);
-        assert_eq!(link_state(None, Some(16)), None);
+    fn link_pelos_codigos_do_setupapi() {
+        let link = link_from_codes((Some(3), Some(8)), (Some(4), Some(16))).unwrap();
+        assert_eq!(link.current_generation, Some(3));
+        assert_eq!(link.current_speed_gts, Some(8.0));
+        assert_eq!(link.current_width, Some(8));
+        assert_eq!(link.max_generation, Some(4));
+        assert_eq!(link.max_speed_gts, Some(16.0));
+        assert_eq!(link.max_width, Some(16));
+
+        let gen1 = link_from_codes((Some(1), Some(1)), (Some(5), Some(4))).unwrap();
+        assert_eq!(gen1.current_speed_gts, Some(2.5));
+        assert_eq!(gen1.max_speed_gts, Some(32.0));
+    }
+
+    #[test]
+    fn codigo_fora_da_faixa_vira_none() {
+        let link = link_from_codes((Some(0), Some(0)), (Some(9), Some(16))).unwrap();
+        assert_eq!(link.current_generation, None);
+        assert_eq!(link.current_width, None);
+        assert_eq!(link.max_generation, None);
+        assert_eq!(link.max_width, Some(16));
+        assert_eq!(link_from_codes((None, None), (None, None)), None);
+        assert_eq!(link_from_codes((Some(0), Some(0)), (None, Some(64))), None);
     }
 
     #[test]

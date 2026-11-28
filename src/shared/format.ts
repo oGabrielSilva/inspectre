@@ -1,6 +1,5 @@
 import type { ChipsetDevice } from '@/shared/generated/ChipsetDevice';
 import type { HybridInfo } from '@/shared/generated/HybridInfo';
-import type { PcieLinkState } from '@/shared/generated/PcieLinkState';
 
 export function formatHex(value: number): string {
   return `0x${value.toString(16).toUpperCase().padStart(2, '0')}`;
@@ -53,11 +52,18 @@ export function formatUptime(seconds: number): string {
   return `${m}m`;
 }
 
-const PCIE_VERSIONS = ['1.1', '2.0', '3.0', '4.0', '5.0', '6.0'];
-
-export function formatPcieLink(state: PcieLinkState): string {
-  const version = PCIE_VERSIONS[state.generation - 1] ?? `${state.generation}`;
-  return `PCIe ${version} x${state.width} (${state.transferRateGts} GT/s)`;
+/** "PCIe 4.0 x16 (16 GT/s)"; omite o que o sistema não informou. */
+export function formatPcieLink(
+  generation: number | null,
+  width: number | null,
+  speedGts: number | null,
+): string | null {
+  if (generation === null && width === null && speedGts === null) return null;
+  const parts = ['PCIe'];
+  if (generation !== null) parts.push(`${generation}.0`);
+  if (width !== null) parts.push(`x${width}`);
+  if (speedGts !== null) parts.push(`(${speedGts} GT/s)`);
+  return parts.join(' ');
 }
 
 export function formatTransferRate(mts: number): string {

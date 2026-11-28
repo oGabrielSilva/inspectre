@@ -5,7 +5,6 @@ import { useI18n } from 'vue-i18n';
 import AppCard from '@/components/ui/AppCard.vue';
 import AppValue from '@/components/ui/AppValue.vue';
 import { formatBytes, formatHex, formatMhz, formatPcieLink } from '@/shared/format';
-import type { PcieLinkState } from '@/shared/generated/PcieLinkState';
 import type { GraphicsAdapter } from '@/shared/generated/GraphicsAdapter';
 
 const props = defineProps<{
@@ -35,9 +34,17 @@ const resolutionLabel = computed(() => {
   return r ? `${r.width} × ${r.height}` : null;
 });
 
-function linkLabel(state: PcieLinkState | null | undefined): string | null {
-  return state ? formatPcieLink(state) : null;
-}
+const currentLinkLabel = computed(() => {
+  const link = props.adapter.pcieLink;
+  return link
+    ? formatPcieLink(link.currentGeneration, link.currentWidth, link.currentSpeedGts)
+    : null;
+});
+
+const maxLinkLabel = computed(() => {
+  const link = props.adapter.pcieLink;
+  return link ? formatPcieLink(link.maxGeneration, link.maxWidth, link.maxSpeedGts) : null;
+});
 
 const nvidiaRows = computed(() => {
   const n = props.adapter.nvidia;
@@ -123,20 +130,18 @@ const refreshLabel = computed(() =>
           <AppValue :value="adapter.videoProcessor" />
         </dd>
       </div>
-      <template v-if="adapter.pcieLink">
-        <div>
-          <dt class="text-dimmed">{{ t('graphics.fields.pcieCurrent') }}</dt>
-          <dd class="text-default font-mono tabular-nums">
-            <AppValue :value="linkLabel(adapter.pcieLink.current)" />
-          </dd>
-        </div>
-        <div>
-          <dt class="text-dimmed">{{ t('graphics.fields.pcieMax') }}</dt>
-          <dd class="text-default font-mono tabular-nums">
-            <AppValue :value="linkLabel(adapter.pcieLink.max)" />
-          </dd>
-        </div>
-      </template>
+      <div>
+        <dt class="text-dimmed">{{ t('graphics.fields.pcieCurrent') }}</dt>
+        <dd class="text-default font-mono tabular-nums">
+          <AppValue :value="currentLinkLabel" />
+        </dd>
+      </div>
+      <div>
+        <dt class="text-dimmed">{{ t('graphics.fields.pcieMax') }}</dt>
+        <dd class="text-default font-mono tabular-nums">
+          <AppValue :value="maxLinkLabel" />
+        </dd>
+      </div>
       <div>
         <dt class="text-dimmed">{{ t('graphics.fields.vendorId') }}</dt>
         <dd class="text-default font-mono tabular-nums">{{ formatHex(adapter.vendorId) }}</dd>

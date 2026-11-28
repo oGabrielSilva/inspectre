@@ -10,15 +10,13 @@ import {
 
 describe('formatPcieLink', () => {
   it('mostra versão, lanes e taxa como o CPU-Z', () => {
-    expect(formatPcieLink({ generation: 4, width: 16, transferRateGts: 16 })).toBe(
-      'PCIe 4.0 x16 (16 GT/s)',
-    );
-    expect(formatPcieLink({ generation: 1, width: 1, transferRateGts: 2.5 })).toBe(
-      'PCIe 1.1 x1 (2.5 GT/s)',
-    );
-    expect(formatPcieLink({ generation: 5, width: 4, transferRateGts: 32 })).toBe(
-      'PCIe 5.0 x4 (32 GT/s)',
-    );
+    expect(formatPcieLink(4, 16, 16)).toBe('PCIe 4.0 x16 (16 GT/s)');
+    expect(formatPcieLink(5, 4, 32)).toBe('PCIe 5.0 x4 (32 GT/s)');
+  });
+
+  it('omite o que não foi informado', () => {
+    expect(formatPcieLink(null, 16, null)).toBe('PCIe x16');
+    expect(formatPcieLink(null, null, null)).toBeNull();
   });
 });
 

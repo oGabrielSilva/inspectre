@@ -3,7 +3,9 @@ mod nvml;
 mod types;
 
 #[allow(unused_imports)]
-pub use types::{GpuKind, GpuVendor, GraphicsAdapter, GraphicsInfo, NvidiaDetails, Resolution};
+pub use types::{
+    GpuKind, GpuVendor, GraphicsAdapter, GraphicsInfo, NvidiaDetails, PcieLink, Resolution,
+};
 
 #[cfg(windows)]
 use serde::Deserialize;
@@ -16,7 +18,7 @@ use wmi::WMIConnection;
 
 use crate::error::InspectreError;
 #[cfg(windows)]
-use crate::probes::pci::{self, PcieLink};
+use crate::probes::pci;
 #[cfg(windows)]
 use crate::util::format_cim_date;
 
@@ -56,7 +58,7 @@ pub fn read_snapshot() -> Result<GraphicsInfo, InspectreError> {
             let ids = (dxgi.vendor_id, dxgi.device_id, dxgi.subsys_id);
             let pci_device = pci::find_device(&pci_devices, &mut pci_used, ids.0, ids.1, ids.2)
                 .map(|i| &pci_devices[i]);
-            let link = pci_device.map(|d| d.link).unwrap_or_default();
+            let link = pci_device.and_then(|d| d.link);
             let bus = pci_device.and_then(|d| d.location).map(|(bus, _, _)| bus);
             let nvidia = nvml::match_gpu(&nvidia_gpus, &mut nvidia_used, ids, bus)
                 .map(|i| nvidia_gpus[i].details.clone());
@@ -162,7 +164,7 @@ fn match_controllers(adapters: &[&str], controllers: &[Option<&str>]) -> Vec<Opt
 fn merge_adapter(
     dxgi: DxgiAdapter,
     matched: Option<&VideoControllerRow>,
-    link: PcieLink,
+    link: Option<PcieLink>,
 ) -> GraphicsAdapter {
     let current_resolution = matched.and_then(|c| {
         match (
@@ -210,10 +212,8 @@ fn merge_adapter(
 }
 
 #[cfg(windows)]
-fn visible_link(kind: GpuKind, link: PcieLink) -> Option<PcieLink> {
-    let relevant = matches!(kind, GpuKind::Dedicated | GpuKind::Unknown);
-    let known = link.current.is_some() || link.max.is_some();
-    (relevant && known).then_some(link)
+fn visible_link(kind: GpuKind, link: Option<PcieLink>) -> Option<PcieLink> {
+    link.filter(|_| matches!(kind, GpuKind::Dedicated | GpuKind::Unknown))
 }
 
 #[cfg(windows)]
@@ -355,15 +355,13 @@ mod tests {
 
     #[test]
     fn link_so_aparece_em_gpu_que_nao_e_integrada() {
-        let link = PcieLink {
-            current: pci::link_state(Some(4), Some(8)),
-            max: pci::link_state(Some(4), Some(16)),
-        };
-        assert_eq!(visible_link(GpuKind::Dedicated, link), Some(link));
-        assert_eq!(visible_link(GpuKind::Unknown, link), Some(link));
+        let link = pci::link_from_codes((Some(4), Some(8)), (Some(4), Some(16)));
+        assert!(link.is_some());
+        assert_eq!(visible_link(GpuKind::Dedicated, link), link);
+        assert_eq!(visible_link(GpuKind::Unknown, link), link);
         assert_eq!(visible_link(GpuKind::Integrated, link), None);
         assert_eq!(visible_link(GpuKind::Software, link), None);
-        assert_eq!(visible_link(GpuKind::Dedicated, PcieLink::default()), None);
+        assert_eq!(visible_link(GpuKind::Dedicated, None), None);
     }
 
     #[test]

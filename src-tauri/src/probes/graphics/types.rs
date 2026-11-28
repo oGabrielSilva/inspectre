@@ -1,8 +1,6 @@
 use serde::Serialize;
 use ts_rs::TS;
 
-use crate::probes::pci::PcieLink;
-
 #[derive(Debug, Clone, Serialize, TS)]
 #[ts(export)]
 #[serde(rename_all = "camelCase")]
@@ -33,6 +31,20 @@ pub struct GraphicsAdapter {
     pub pcie_link: Option<PcieLink>,
     /// Clocks, temperatura e uso pela NVML. Só em GPU NVIDIA com driver.
     pub nvidia: Option<NvidiaDetails>,
+}
+
+/// Link PCIe atual e máximo. A GPU reduz a geração em repouso para economizar
+/// energia, por isso o atual pode ficar abaixo do máximo.
+#[derive(Debug, Clone, Copy, Serialize, TS, PartialEq)]
+#[ts(export)]
+#[serde(rename_all = "camelCase")]
+pub struct PcieLink {
+    pub current_speed_gts: Option<f32>,
+    pub current_width: Option<u8>,
+    pub current_generation: Option<u8>,
+    pub max_speed_gts: Option<f32>,
+    pub max_width: Option<u8>,
+    pub max_generation: Option<u8>,
 }
 
 #[derive(Debug, Clone, Serialize, TS, PartialEq, Default)]
