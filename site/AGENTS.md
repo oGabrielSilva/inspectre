@@ -1,0 +1,42 @@
+# Inspectre site
+
+Public landing page of Inspectre: Nuxt 4 + Nuxt UI v4, rendered to static HTML by `nuxt generate` (SSR at build time, no server) and published on GitHub Pages at `https://ogabrielsilva.github.io/inspectre/` by `.github/workflows/pages.yml`. Portuguese (`pt-BR`) at `/`, English under `/en/`. It is a separate project from the desktop app at the repository root (own `package.json`, pnpm, own ESLint); the root lint and Prettier ignore `site/`.
+
+The UI rules follow the Caixa-Preta landing page (square corners, Nuxt UI, Material Symbols icons and fonts bundled at build, pt-BR and en, JSON-LD, accessibility, tests). The name, icon and palette are Inspectre's own: the teal of the app icon on neutral greys, the same colours the desktop app uses.
+
+## Structure
+
+| Path | Responsibility |
+|---|---|
+| `app/pages/index.vue` | The single page: composition, SEO and JSON-LD. |
+| `app/components/home/` | One component per section: hero, uses, features, screenshots, limits, download, FAQ. |
+| `app/components/shared/` | Header, footer, `KeepHyphens` (hyphenated words never break at the hyphen). |
+| `app/composables/` | `usePageSeo` (title, description, Open Graph, canonical, hreflang), `usePublicPath`. |
+| `app/utils/` | `faq.ts` (questions, also the FAQPage JSON-LD), `screens.ts` (screenshots and their sizes). |
+| `shared/utils/` | Pure functions: `site.ts` (URLs, repository, author), `releases.ts` (GitHub Releases and installers per platform), `seo.ts` (absolute URLs, JSON-LD, sitemap, robots), `llms.ts`, `locale-keys.ts`. |
+| `modules/github-releases.ts` | Reads the GitHub Releases once at build time and exposes them as `#releases`. A failed request never fails the build: the download points at the releases page. |
+| `server/routes/` | `sitemap.xml`, `robots.txt`, `llms.txt`, prerendered into static files. |
+| `public/` | App icon, favicon, screenshots (`screens/`), Open Graph image (`og/og.png`). |
+| `screenshots/` | How the screenshots are made (`README.md`); raw captures go in `raw/` (not versioned). |
+
+## Rules
+
+- User-facing text always comes from `i18n/locales/*.json`. Both files have the same keys, no key contains a dot, no text contains an e-mail address, and no arrow or bullet character stands in for an icon (tests enforce all four). Icons are Material Symbols.
+- Absolute URLs only through `absoluteUrl()` (`shared/utils/seo.ts`): the project path `/inspectre/` appears exactly once.
+- The visible FAQ and the `FAQPage` JSON-LD come from the same list (`app/utils/faq.ts`).
+- Nothing is loaded from a third party at runtime: no analytics, no font or icon CDN.
+- Honest copy, in the owner's voice (first person, direct): the limits section and the FAQ say what the app does not do (temperature and voltages N/A, Linux probes missing, unsigned installer, Portuguese-only app). Screenshots are real captures; the motherboard one hides the board serial number.
+- The CPU-Z trademark note stays in the footer and in `llms.txt`.
+- The author appears only as "Gabriel Silva" with the GitHub profile; never an e-mail address.
+
+## Commands (Node 22.13+, pnpm)
+
+```powershell
+pnpm install
+pnpm dev          # http://localhost:3000/inspectre/
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm generate     # static site into .output/public (reads the GitHub Releases; set GITHUB_TOKEN to avoid the rate limit)
+pnpm screens      # turn screenshots/raw/*.png into public/screens and public/og (needs ffmpeg)
+```

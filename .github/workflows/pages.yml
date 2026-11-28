@@ -1,0 +1,67 @@
+name: Pages
+
+# Builds the landing page (site/) as static files and publishes it on GitHub Pages, at
+# https://ogabrielsilva.github.io/inspectre/. Needs Settings > Pages > Source: GitHub Actions.
+# The download links come from the GitHub Releases at build time: after a release, run this workflow by hand
+# (a release created with GITHUB_TOKEN does not trigger other workflows).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the landing page
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: site/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: pnpm
+          cache-dependency-path: site/pnpm-lock.yaml
+
+      - uses: actions/configure-pages@v5
+
+      - name: Install dependencies
+        working-directory: site
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate the static site
+        working-directory: site
+        env:
+          # Reads the public releases without hitting the anonymous rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pnpm generate
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/.output/public
+
+  deploy:
+    name: Publish on GitHub Pages
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,185 @@
+{
+  "meta": {
+    "title": "Inspectre: your PC's CPU, motherboard, memory and GPU, for free",
+    "description": "Free, open-source app that shows the PC's hardware on Windows 11: processor, motherboard, BIOS, TPM, memory per slot and graphics card, with a CPU benchmark. Inspired by CPU-Z."
+  },
+  "nav": {
+    "skip": "Skip to content",
+    "home": "Inspectre, home",
+    "menu": "Page sections",
+    "features": "What it shows",
+    "screens": "Screenshots",
+    "download": "Download",
+    "faq": "Questions",
+    "language": "Language",
+    "github": "GitHub"
+  },
+  "theme": "Toggle light and dark theme",
+  "hero": {
+    "eyebrow": "Free, open source, MIT licence",
+    "title": "See your PC's CPU, motherboard, memory and graphics card.",
+    "lead": "I wrote Inspectre to learn Tauri and Rust, missing CPU-Z. It reads the hardware from the same sources Windows uses (the CPUID instruction, WMI and DXGI) and never makes up a number: whatever the system does not provide shows as N/A.",
+    "download": "Download for Windows",
+    "downloadMeta": "Version {version}, {size}, .exe installer for x64",
+    "fallback": "See the releases on GitHub",
+    "fallbackMeta": "Windows and Linux installers on the releases page.",
+    "source": "View the code",
+    "otherPlatforms": "ARM64, .msi and Linux further down"
+  },
+  "uses": {
+    "title": "When I open Inspectre",
+    "lead": "Four situations where I needed the answer without opening the case.",
+    "items": {
+      "memory": {
+        "title": "Before buying memory",
+        "text": "How many slots the board has, how many are taken, whether the memory is DDR4 or DDR5, the speed of each stick and whether it runs in dual channel."
+      },
+      "windows11": {
+        "title": "To check Windows 11 requirements",
+        "text": "Whether the firmware is UEFI, Secure Boot is on, and there is a TPM and which version. Since 0.2.0 the TPM shows without administrator rights."
+      },
+      "gpu": {
+        "title": "When a game stutters",
+        "text": "Which graphics card Windows sees, whether it is integrated or dedicated, how much dedicated memory it has, the driver version and the current resolution."
+      },
+      "bench": {
+        "title": "To compare processors",
+        "text": "A short SHA-256, AES-256 and prime sieve benchmark, on one core and on all of them, with the scaling factor between the two."
+      }
+    }
+  },
+  "features": {
+    "title": "What it shows",
+    "lead": "One tab per component, like CPU-Z. Everything is read on the spot, on your machine.",
+    "items": {
+      "cpu": {
+        "title": "CPU",
+        "text": "Model, vendor, codename, socket, family, model and stepping, physical and logical cores, L1, L2 and L3 caches, instruction sets, and live clock and load per core."
+      },
+      "mainboard": {
+        "title": "Motherboard",
+        "text": "Board manufacturer and model, BIOS version and date, SMBIOS, UEFI or legacy BIOS, Secure Boot and TPM."
+      },
+      "memory": {
+        "title": "Memory",
+        "text": "Total installed, used and free slots, type, speed, manufacturer and part number of each stick, channels and live usage."
+      },
+      "graphics": {
+        "title": "Graphics",
+        "text": "Every DXGI adapter with dedicated and shared memory, driver, resolution, refresh rate and whether it is integrated or dedicated."
+      },
+      "bench": {
+        "title": "Bench",
+        "text": "SHA-256, AES-256 and the sieve of Eratosthenes on one core and on all of them, with live progress and the multi-thread gain."
+      },
+      "capture": {
+        "title": "Capture",
+        "text": "One button saves the app window as a PNG, without the Windows frame, wherever you choose."
+      }
+    }
+  },
+  "screens": {
+    "title": "Screenshots",
+    "lead": "Real screens of Inspectre running on my PC, with no simulated data. The app's interface is in Portuguese.",
+    "cpu": {
+      "alt": "Inspectre's CPU tab showing the load of each of the 16 cores, the current clock of each core, the 4.20 GHz frequency and the sensors panel",
+      "caption": "CPU tab: load and clock per core, updated every second."
+    },
+    "mainboard": {
+      "alt": "Inspectre's Motherboard and BIOS cards: ASUS TUF GAMING A620M-PLUS WIFI, American Megatrends BIOS 2613 from 12 April 2024, SMBIOS 3.5 and UEFI firmware",
+      "caption": "Motherboard tab: board and BIOS. I covered the serial number in the image."
+    }
+  },
+  "limits": {
+    "title": "What it does not do yet",
+    "lead": "I would rather say it before you download.",
+    "items": {
+      "temperature": {
+        "title": "Temperature and voltages",
+        "text": "Inspectre runs without a kernel driver. Without one, Windows almost never provides CPU temperature and voltage, so those fields show N/A. Memory timings and SPD are left out too."
+      },
+      "linux": {
+        "title": "Linux",
+        "text": "The .deb, .rpm and AppImage packages open, but the Linux-specific readings do not exist yet. Today the app is built for Windows 11."
+      },
+      "signing": {
+        "title": "Unsigned installer",
+        "text": "I do not have a code-signing certificate, so Windows shows the SmartScreen warning on first run."
+      },
+      "language": {
+        "title": "Portuguese only",
+        "text": "The app's interface is in Brazilian Portuguese. This page has an English version; the app does not yet."
+      }
+    }
+  },
+  "download": {
+    "title": "Download",
+    "lead": "Pick the installer for your platform. All of them come from the same public GitHub Actions workflow.",
+    "version": "Version {version}, published on {date}.",
+    "notes": "Notes for this version",
+    "all": "All releases",
+    "empty": "I could not read the latest version when this page was built. The installers are on the GitHub releases page.",
+    "smartscreen": "On Windows, if you see \"Windows protected your PC\", click \"More info\" and then \"Run anyway\".",
+    "platforms": {
+      "windowsX64": "Windows x64",
+      "windowsArm64": "Windows ARM64",
+      "linux": "Linux x64"
+    },
+    "kinds": {
+      "exe": ".exe installer",
+      "msi": ".msi package",
+      "deb": ".deb package (Debian, Ubuntu)",
+      "rpm": ".rpm package (Fedora, openSUSE)",
+      "appimage": "AppImage"
+    }
+  },
+  "faq": {
+    "title": "Questions",
+    "items": {
+      "what": {
+        "q": "What is Inspectre?",
+        "a": "A free, open-source app that shows the PC's hardware: processor, motherboard and BIOS, memory per slot and graphics card, with a CPU benchmark. I built it to learn Tauri 2, Rust and Vue 3, inspired by CPU-Z."
+      },
+      "cpuz": {
+        "q": "Does it replace CPU-Z?",
+        "a": "Not yet. CPU-Z uses a kernel driver and reads things Inspectre does not, such as voltages, memory timings and SPD. Inspectre shows what Windows provides without a driver, and its code is open. CPU-Z is a registered trademark of CPUID Inc.; Inspectre is an independent project with no affiliation."
+      },
+      "free": {
+        "q": "Is it free?",
+        "a": "Yes. The code is on GitHub under the MIT licence, and the installers are built by GitHub Actions from that code."
+      },
+      "smartscreen": {
+        "q": "Why does Windows say it protected my PC?",
+        "a": "Because the installer is not code-signed, which requires a paid certificate. On the SmartScreen screen, click \"More info\" and \"Run anyway\". If you prefer, build the installer yourself from the code."
+      },
+      "temperature": {
+        "q": "Why does the temperature show N/A?",
+        "a": "Inspectre runs without a kernel driver and only reads the temperature Windows exposes through WMI, which almost no desktop does. Apps like CPU-Z, HWiNFO and AIDA64 install a driver to read the sensors straight from the hardware."
+      },
+      "tpm": {
+        "q": "Does it show whether the PC has a TPM for Windows 11?",
+        "a": "Yes. Since version 0.2.0 the TPM presence and version come from the Windows TBS API, which needs no administrator rights. Only the \"enabled\" state needs the app to run as administrator; without it, it shows as unknown."
+      },
+      "linux": {
+        "q": "Does it work on Linux?",
+        "a": "The .deb, .rpm and AppImage packages install and open, but the Linux-specific hardware readings have not been written yet, so almost everything shows empty. The target today is Windows 11."
+      },
+      "privacy": {
+        "q": "Does it send my data anywhere?",
+        "a": "No. There is no account and no telemetry, and nothing about your hardware leaves your PC. The interface still downloads fonts from Google Fonts and icons from Iconify when it opens; bundling them into the app is planned."
+      },
+      "contribute": {
+        "q": "How can I help?",
+        "a": "Open an issue on GitHub with what came out wrong on your hardware, ideally with a capture from the app itself. Pull requests are welcome too."
+      }
+    }
+  },
+  "footer": {
+    "madeBy": "Made by Gabriel Silva",
+    "license": "MIT licence",
+    "issues": "Report a problem",
+    "changelog": "Changelog",
+    "source": "Code on GitHub",
+    "trademark": "CPU-Z is a registered trademark of CPUID Inc. Inspectre is an independent project with no affiliation."
+  }
+}

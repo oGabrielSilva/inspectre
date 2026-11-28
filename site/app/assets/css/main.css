@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/* Same type and corners as the Inspectre app (src/assets/css/main.css): Google Sans Flex, square corners.
+   The fonts are downloaded at build time by @nuxt/fonts and served by the page itself. */
+@theme {
+  --font-sans: 'Google Sans Flex', 'Raleway', sans-serif;
+  --font-mono: 'Google Sans Code', ui-monospace, monospace;
+  --font-weight-semibold: 700;
+  --font-weight-bold: 800;
+}
+
+:root {
+  --ui-radius: 0rem;
+}
+
+:root, .light {
+  --ui-bg: var(--ui-color-neutral-50);
+  --ui-bg-muted: var(--ui-color-neutral-100);
+  --ui-primary: var(--ui-color-primary-600);
+}
+
+.dark {
+  --ui-bg: var(--ui-color-neutral-950);
+  --ui-bg-muted: var(--ui-color-neutral-900);
+  --ui-bg-elevated: var(--ui-color-neutral-900);
+  --ui-bg-accented: var(--ui-color-neutral-800);
+  --ui-primary: var(--ui-color-primary-400);
+}
+
+/* Anchor links glide to their section, unless the visitor asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
