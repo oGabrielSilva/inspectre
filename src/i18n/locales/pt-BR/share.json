@@ -1,0 +1,136 @@
+{
+  "trigger": "Compartilhar relatório",
+  "dialog": {
+    "title": "Compartilhar relatório",
+    "description": "Gera um link com o relatório dentro dele. Nada é enviado: o link só sai do seu computador quando você colar ele em algum lugar."
+  },
+  "notice": {
+    "title": "Quem tiver o link vê tudo o que está na prévia",
+    "description": "O relatório vai inteiro no link, depois do #. A página que abre o link não recebe esses dados, mas não dá para apagar um link que você já mandou."
+  },
+  "selfReported": "Autodeclarado, não verificado",
+  "selfReportedHint": "Qualquer pessoa pode montar um link com dados inventados. Use para mostrar e comparar, não como prova.",
+  "options": {
+    "sections": "O que entra",
+    "serials": "Incluir números de série",
+    "serialsHint": "Placa-mãe e módulos de memória. Desligado, o campo nem aparece no relatório."
+  },
+  "preview": {
+    "readable": "Legível",
+    "json": "JSON exato",
+    "jsonHint": "Este é o texto exato que vai, comprimido, no link.",
+    "empty": "Nada selecionado.",
+    "noBench": "Sem resultado do bench. Rode o bench na aba Bench para incluir."
+  },
+  "failed": "Não foi possível ler: {sections}. Essas seções ficam de fora.",
+  "actions": {
+    "generate": "Gerar link e copiar",
+    "copy": "Copiar de novo",
+    "close": "Fechar"
+  },
+  "result": {
+    "label": "Link gerado",
+    "size": "{chars} caracteres",
+    "copied": "Link copiado. Nada foi enviado.",
+    "copyFailed": "Não deu para copiar. Selecione o link e copie à mão.",
+    "tooLarge": "O relatório ficou grande demais para um link. Desmarque alguma seção.",
+    "viewerPending": "A página que abre o link entra junto com a landing page."
+  },
+  "compare": {
+    "title": "Comparar com um link",
+    "description": "Cole um link de relatório do Inspectre. Ele é lido aqui mesmo, sem acessar a internet.",
+    "placeholder": "https://ogabrielsilva.github.io/inspectre/r/#v1.…",
+    "action": "Comparar",
+    "clear": "Limpar",
+    "needLocal": "Rode o bench para comparar com o seu resultado.",
+    "noBench": "Esse relatório não tem resultado do bench.",
+    "noRows": "Nenhuma carga em comum para comparar.",
+    "other": "Outro relatório",
+    "mine": "Este PC",
+    "diff": "Diferença",
+    "unknownCpu": "CPU não informada",
+    "createdOn": "Gerado em {date} pelo Inspectre {version}"
+  },
+  "errors": {
+    "format": "Isso não parece um link de relatório do Inspectre.",
+    "version": "O link é de uma versão mais nova do Inspectre.",
+    "corrupt": "O link está cortado ou corrompido.",
+    "too-large": "O link é grande demais.",
+    "invalid": "O conteúdo do link não é um relatório válido."
+  },
+  "sections": {
+    "cpu": "CPU",
+    "mainboard": "Placa-mãe",
+    "memory": "Memória",
+    "graphics": "Gráficos",
+    "bench": "Bench"
+  },
+  "fields": {
+    "name": "Nome",
+    "vendor": "Fabricante",
+    "codename": "Codinome",
+    "socket": "Soquete",
+    "familyModelStepping": "Família / modelo / stepping",
+    "coresThreads": "Núcleos / threads",
+    "baseClock": "Clock base",
+    "maxClock": "Clock máximo",
+    "l1d": "Cache L1 dados",
+    "l1i": "Cache L1 instruções",
+    "l2": "Cache L2",
+    "l3": "Cache L3",
+    "instructionSets": "Instruções",
+    "manufacturer": "Fabricante",
+    "product": "Modelo",
+    "version": "Revisão",
+    "serial": "Número de série",
+    "biosVendor": "BIOS",
+    "biosVersion": "Versão do BIOS",
+    "biosDate": "Data do BIOS",
+    "firmware": "Firmware",
+    "secureBoot": "Secure Boot",
+    "tpm": "TPM",
+    "total": "Total",
+    "slots": "Slots ocupados",
+    "channels": "Canais",
+    "ecc": "ECC",
+    "size": "Tamanho",
+    "type": "Tipo",
+    "speed": "Velocidade",
+    "configuredSpeed": "Velocidade configurada",
+    "partNumber": "Part number",
+    "gpuVendor": "Fabricante",
+    "gpuKind": "Tipo",
+    "dedicatedMemory": "Memória dedicada",
+    "driver": "Driver",
+    "singleThread": "1 thread",
+    "multiThread": "Multi-thread",
+    "threads": "Threads",
+    "scaling": "Escala"
+  },
+  "values": {
+    "yes": "Sim",
+    "no": "Não",
+    "firmware": { "bios": "BIOS legado", "uefi": "UEFI", "unknown": "Desconhecido" },
+    "channels": {
+      "single": "Single",
+      "dual": "Dual",
+      "triple": "Triple",
+      "quad": "Quad",
+      "unknown": "Desconhecido"
+    },
+    "gpuVendor": {
+      "nvidia": "NVIDIA",
+      "amd": "AMD",
+      "intel": "Intel",
+      "microsoft": "Microsoft",
+      "qualcomm": "Qualcomm",
+      "other": "Outro"
+    },
+    "gpuKind": {
+      "dedicated": "Dedicada",
+      "integrated": "Integrada",
+      "software": "Software",
+      "unknown": "Desconhecido"
+    }
+  }
+}
