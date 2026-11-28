@@ -81,3 +81,43 @@ jobs:
       - name: Tipos gerados pelo ts-rs em sincronia
         shell: bash
         run: git diff --exit-code -- ../src/shared/generated
+
+  rust-linux:
+    name: Rust (Linux)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: src-tauri
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y             libwebkit2gtk-4.1-dev             libappindicator3-dev             librsvg2-dev             pkg-config             libclang-dev             libxcb1-dev             libxrandr-dev             libdbus-1-dev             libpipewire-0.3-dev             libwayland-dev             libegl-dev             libgbm-dev             libdrm-dev
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Rust
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Cria dist vazio exigido pelo generate_context
+        run: mkdir -p ../dist
+
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Testes
+        run: cargo test
+
+      - name: Snapshot do hardware do runner (Linux real)
+        run: cargo test -- --ignored --nocapture snapshot_do_hardware_real
+
+      - name: Tipos gerados pelo ts-rs em sincronia
+        run: git diff --exit-code -- ../src/shared/generated
