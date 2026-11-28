@@ -18,7 +18,10 @@
     "vendorId": "Vendor ID",
     "deviceId": "Device ID",
     "subsysId": "SubSystem ID",
-    "revision": "Revisão"
+    "revision": "Revisão",
+    "pcieCurrent": "Link PCIe atual",
+    "pcieMax": "Link PCIe máximo",
+    "temperature": "Temperatura"
   },
   "vendors": {
     "nvidia": "NVIDIA",

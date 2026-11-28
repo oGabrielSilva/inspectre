@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import MemoryModulesCard from '@/components/features/memory/MemoryModulesCard.vue';
@@ -13,6 +13,11 @@ import type { MemoryInfo } from '@/shared/generated/MemoryInfo';
 const { t } = useI18n();
 const { data, loading, error, load } = useHardwareProbe<MemoryInfo>('memory_info');
 const { live } = useMemoryLiveStream(1000);
+
+const spdNotice = computed(() => {
+  const status = data.value?.spdStatus;
+  return status && status !== 'read' ? status : null;
+});
 
 onMounted(() => load());
 </script>
@@ -46,6 +51,14 @@ onMounted(() => load());
     <div v-else-if="data" class="space-y-4">
       <MemoryUsageCard :live="live" />
       <MemoryOverviewCard :data="data" />
+      <UAlert
+        v-if="spdNotice"
+        color="info"
+        variant="subtle"
+        icon="i-lucide-info"
+        :title="t(`memory.spd.${spdNotice}.title`)"
+        :description="t(`memory.spd.${spdNotice}.description`)"
+      />
       <MemoryModulesCard :modules="data.modules" />
     </div>
   </div>
