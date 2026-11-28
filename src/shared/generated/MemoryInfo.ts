@@ -4,6 +4,6 @@ import type { MemoryModule } from "./MemoryModule";
 
 export type MemoryInfo = { totalBytes: number, maxSupportedBytes: number | null, slotsTotal: number, slotsPopulated: number, eccSupported: boolean, 
 /**
- * Clock real da DRAM (metade da taxa DDR configurada), como o CPU-Z.
+ * Clock real da DRAM (metade da taxa DDR configurada).
  */
 dramFrequencyMhz: number | null, channels: ChannelInfo, modules: Array<MemoryModule>, };

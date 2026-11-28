@@ -2,7 +2,6 @@
 import type { ChipsetDevice } from "./ChipsetDevice";
 
 /**
- * Ponte norte (host bridge) e ponte sul (ISA/LPC bridge) no barramento 0,
- * como o CPU-Z chama na aba Mainboard.
+ * Ponte norte (host bridge) e ponte sul (ISA/LPC bridge) no barramento 0.
  */
 export type ChipsetInfo = { northbridge: ChipsetDevice | null, southbridge: ChipsetDevice | null, };

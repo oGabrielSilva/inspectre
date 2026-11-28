@@ -9,7 +9,7 @@ import {
 } from '@/shared/format';
 
 describe('formatPcieLink', () => {
-  it('mostra versão, lanes e taxa como o CPU-Z', () => {
+  it('mostra versão, lanes e taxa de transferência', () => {
     expect(formatPcieLink(4, 16, 16)).toBe('PCIe 4.0 x16 (16 GT/s)');
     expect(formatPcieLink(5, 4, 32)).toBe('PCIe 5.0 x4 (32 GT/s)');
   });

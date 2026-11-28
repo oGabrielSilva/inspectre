@@ -1,6 +1,6 @@
 /// Codinome da microarquitetura e processo de fabricação, vindos de tabela.
 /// O CPUID não informa nenhum dos dois: o processo é o nó comercial do
-/// fabricante (Intel 7 aparece como 10 nm, como no CPU-Z).
+/// fabricante, em nm (Intel 7 aparece como 10 nm).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Codename {
     pub name: &'static str,

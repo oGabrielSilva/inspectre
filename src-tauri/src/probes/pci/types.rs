@@ -14,8 +14,7 @@ pub struct ChipsetDevice {
     pub revision: u8,
 }
 
-/// Ponte norte (host bridge) e ponte sul (ISA/LPC bridge) no barramento 0,
-/// como o CPU-Z chama na aba Mainboard.
+/// Ponte norte (host bridge) e ponte sul (ISA/LPC bridge) no barramento 0.
 #[derive(Debug, Clone, Serialize, TS, PartialEq, Default)]
 #[ts(export)]
 #[serde(rename_all = "camelCase")]

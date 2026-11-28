@@ -10,7 +10,7 @@ pub struct MemoryInfo {
     pub slots_total: u16,
     pub slots_populated: u16,
     pub ecc_supported: bool,
-    /// Clock real da DRAM (metade da taxa DDR configurada), como o CPU-Z.
+    /// Clock real da DRAM (metade da taxa DDR configurada).
     pub dram_frequency_mhz: Option<u32>,
     pub channels: ChannelInfo,
     pub modules: Vec<MemoryModule>,

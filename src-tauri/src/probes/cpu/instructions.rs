@@ -1,5 +1,5 @@
-//! Conjuntos de instruções pelo CPUID, na ordem em que o CPU-Z lista: base
-//! x86, SIMD, AVX-512 e AMX, criptografia, bits e extensões de sistema.
+//! Conjuntos de instruções pelo CPUID, agrupados por família: base x86,
+//! SIMD, AVX-512 e AMX, criptografia, bits e extensões de sistema.
 
 use raw_cpuid::{native_cpuid::CpuIdReaderNative, CpuId};
 
