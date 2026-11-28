@@ -31,6 +31,26 @@ pub struct GraphicsAdapter {
     /// Link PCIe atual e máximo pelo SetupAPI. `None` em GPU integrada, cujo
     /// "link" é a malha interna do SoC.
     pub pcie_link: Option<PcieLink>,
+    /// Clocks, temperatura e uso pela NVML. Só em GPU NVIDIA com driver.
+    pub nvidia: Option<NvidiaDetails>,
+}
+
+#[derive(Debug, Clone, Serialize, TS, PartialEq, Default)]
+#[ts(export)]
+#[serde(rename_all = "camelCase")]
+pub struct NvidiaDetails {
+    pub gpu_clock_mhz: Option<u32>,
+    pub memory_clock_mhz: Option<u32>,
+    pub max_gpu_clock_mhz: Option<u32>,
+    pub max_memory_clock_mhz: Option<u32>,
+    pub temperature_c: Option<u32>,
+    pub gpu_utilization_pct: Option<u32>,
+    pub memory_utilization_pct: Option<u32>,
+    pub power_w: Option<f32>,
+    pub memory_total_bytes: Option<u64>,
+    pub memory_used_bytes: Option<u64>,
+    pub vbios_version: Option<String>,
+    pub cuda_cores: Option<u32>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, TS, PartialEq, Eq)]

@@ -1,7 +1,9 @@
+#[cfg_attr(not(windows), allow(dead_code))]
+mod nvml;
 mod types;
 
 #[allow(unused_imports)]
-pub use types::{GpuKind, GpuVendor, GraphicsAdapter, GraphicsInfo, Resolution};
+pub use types::{GpuKind, GpuVendor, GraphicsAdapter, GraphicsInfo, NvidiaDetails, Resolution};
 
 #[cfg(windows)]
 use serde::Deserialize;
@@ -44,21 +46,23 @@ pub fn read_snapshot() -> Result<GraphicsInfo, InspectreError> {
 
     let pci_devices = pci::enumerate();
     let mut pci_used = vec![false; pci_devices.len()];
+    let nvidia_gpus = nvml::read_all();
+    let mut nvidia_used = vec![false; nvidia_gpus.len()];
 
     let adapters = dxgi_adapters
         .into_iter()
         .zip(matches)
         .map(|(dxgi, index)| {
-            let link = pci::find_device(
-                &pci_devices,
-                &mut pci_used,
-                dxgi.vendor_id,
-                dxgi.device_id,
-                dxgi.subsys_id,
-            )
-            .map(|i| pci_devices[i].link)
-            .unwrap_or_default();
-            merge_adapter(dxgi, index.map(|i| &wmi_controllers[i]), link)
+            let ids = (dxgi.vendor_id, dxgi.device_id, dxgi.subsys_id);
+            let pci_device = pci::find_device(&pci_devices, &mut pci_used, ids.0, ids.1, ids.2)
+                .map(|i| &pci_devices[i]);
+            let link = pci_device.map(|d| d.link).unwrap_or_default();
+            let bus = pci_device.and_then(|d| d.location).map(|(bus, _, _)| bus);
+            let nvidia = nvml::match_gpu(&nvidia_gpus, &mut nvidia_used, ids, bus)
+                .map(|i| nvidia_gpus[i].details.clone());
+            let mut adapter = merge_adapter(dxgi, index.map(|i| &wmi_controllers[i]), link);
+            adapter.nvidia = nvidia;
+            adapter
         })
         .collect();
 
@@ -201,6 +205,7 @@ fn merge_adapter(
         current_resolution,
         refresh_rate_hz,
         pcie_link: visible_link(kind, link),
+        nvidia: None,
     }
 }
 
