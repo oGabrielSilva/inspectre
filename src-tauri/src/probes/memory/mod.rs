@@ -1,7 +1,9 @@
+mod linux;
+mod spd;
 mod types;
 
 #[allow(unused_imports)]
-pub use types::{ChannelConfig, ChannelInfo, MemoryInfo, MemoryLiveTick, MemoryModule};
+pub use types::{ChannelConfig, ChannelInfo, MemoryInfo, MemoryLiveTick, MemoryModule, SpdStatus};
 
 #[cfg(windows)]
 use std::collections::HashSet;
@@ -14,7 +16,17 @@ use wmi::WMIConnection;
 
 use crate::error::InspectreError;
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
+    let mut sys = System::new();
+    sys.refresh_memory();
+    Ok(linux::read_memory(
+        std::path::Path::new(crate::probes::sysfs::SYSTEM_ROOT),
+        sys.total_memory(),
+    ))
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
     let mut sys = System::new();
     sys.refresh_memory();
@@ -29,6 +41,7 @@ pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
             detected: 0,
         },
         modules: Vec::new(),
+        spd_status: None,
     })
 }
 
@@ -78,6 +91,7 @@ pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
         ecc_supported,
         channels,
         modules,
+        spd_status: None,
     })
 }
 

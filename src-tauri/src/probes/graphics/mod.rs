@@ -1,7 +1,8 @@
+mod linux;
 mod types;
 
 #[allow(unused_imports)]
-pub use types::{GpuKind, GpuVendor, GraphicsAdapter, GraphicsInfo, Resolution};
+pub use types::{GpuKind, GpuVendor, GraphicsAdapter, GraphicsInfo, PcieLink, Resolution};
 
 #[cfg(windows)]
 use serde::Deserialize;
@@ -16,7 +17,14 @@ use crate::error::InspectreError;
 #[cfg(windows)]
 use crate::util::format_cim_date;
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+pub fn read_snapshot() -> Result<GraphicsInfo, InspectreError> {
+    Ok(linux::read_graphics(std::path::Path::new(
+        crate::probes::sysfs::SYSTEM_ROOT,
+    )))
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 pub fn read_snapshot() -> Result<GraphicsInfo, InspectreError> {
     Ok(GraphicsInfo {
         adapters: Vec::new(),
@@ -163,7 +171,12 @@ fn merge_adapter(dxgi: DxgiAdapter, matched: Option<&VideoControllerRow>) -> Gra
     let video_processor = matched.and_then(|c| c.video_processor.clone());
 
     let vendor = classify_vendor(dxgi.vendor_id);
-    let kind = classify_kind(&dxgi, vendor);
+    let kind = classify_kind(
+        &dxgi.name,
+        vendor,
+        dxgi.dedicated_memory_bytes,
+        dxgi.is_software,
+    );
 
     GraphicsAdapter {
         name: dxgi.name,
@@ -180,10 +193,12 @@ fn merge_adapter(dxgi: DxgiAdapter, matched: Option<&VideoControllerRow>) -> Gra
         video_processor,
         current_resolution,
         refresh_rate_hz,
+        pcie_link: None,
+        temperature_c: None,
     }
 }
 
-#[cfg(windows)]
+#[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
 fn classify_vendor(vendor_id: u32) -> GpuVendor {
     match vendor_id {
         0x10DE => GpuVendor::Nvidia,
@@ -195,18 +210,34 @@ fn classify_vendor(vendor_id: u32) -> GpuVendor {
     }
 }
 
-/// DXGI não diz se a GPU é integrada. A memória "dedicada" também não basta:
-/// APUs AMD reservam de 512 MB a vários GB de RAM como carve-out. Por isso o
-/// nome do modelo vem antes do tamanho da memória.
-#[cfg(windows)]
-fn classify_kind(dxgi: &DxgiAdapter, vendor: GpuVendor) -> GpuKind {
+/// Nem o DXGI nem o sysfs dizem se a GPU é integrada. A memória "dedicada"
+/// também não basta: APUs AMD reservam de 512 MB a vários GB de RAM como
+/// carve-out. Por isso o nome do modelo vem antes do tamanho da memória. No
+/// Linux o nome vem do `pci.ids`, que usa o codinome do chip (Phoenix1,
+/// Rembrandt), daí a lista de codinomes de APU.
+#[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
+fn classify_kind(raw_name: &str, vendor: GpuVendor, dedicated: u64, is_software: bool) -> GpuKind {
     const GIB: u64 = 1024 * 1024 * 1024;
+    const AMD_APU_CODENAMES: [&str; 12] = [
+        "RAVEN",
+        "PICASSO",
+        "RENOIR",
+        "LUCIENNE",
+        "CEZANNE",
+        "BARCELO",
+        "REMBRANDT",
+        "MENDOCINO",
+        "RAPHAEL",
+        "PHOENIX",
+        "HAWK POINT",
+        "STRIX",
+    ];
 
-    if dxgi.is_software || vendor == GpuVendor::Microsoft {
+    if is_software || vendor == GpuVendor::Microsoft {
         return GpuKind::Software;
     }
 
-    let name = dxgi.name.to_uppercase();
+    let name = raw_name.to_uppercase();
     match vendor {
         GpuVendor::Nvidia => GpuKind::Dedicated,
         GpuVendor::Qualcomm => GpuKind::Integrated,
@@ -214,7 +245,7 @@ fn classify_kind(dxgi: &DxgiAdapter, vendor: GpuVendor) -> GpuKind {
             let discrete_arc = ["ARC(TM) A", "ARC(TM) B", "ARC A", "ARC B", "ARC PRO"]
                 .iter()
                 .any(|needle| name.contains(needle));
-            if discrete_arc && dxgi.dedicated_memory_bytes >= 2 * GIB {
+            if discrete_arc && dedicated >= 2 * GIB {
                 GpuKind::Dedicated
             } else {
                 GpuKind::Integrated
@@ -227,23 +258,24 @@ fn classify_kind(dxgi: &DxgiAdapter, vendor: GpuVendor) -> GpuKind {
             let integrated = name.contains("RADEON(TM) GRAPHICS")
                 || name.contains("RADEON GRAPHICS")
                 || name.contains("VEGA")
-                || name.ends_with("M GRAPHICS");
+                || name.ends_with("M GRAPHICS")
+                || AMD_APU_CODENAMES.iter().any(|c| name.contains(c));
             if discrete {
                 GpuKind::Dedicated
             } else if integrated {
                 GpuKind::Integrated
-            } else if dxgi.dedicated_memory_bytes >= 4 * GIB {
+            } else if dedicated >= 4 * GIB {
                 GpuKind::Dedicated
             } else {
                 GpuKind::Unknown
             }
         }
-        _ if dxgi.dedicated_memory_bytes >= GIB => GpuKind::Dedicated,
+        _ if dedicated >= GIB => GpuKind::Dedicated,
         _ => GpuKind::Unknown,
     }
 }
 
-#[cfg(all(test, windows))]
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -251,17 +283,24 @@ mod tests {
     const MIB: u64 = 1024 * 1024;
 
     fn kind(name: &str, vendor_id: u32, dedicated: u64) -> GpuKind {
-        let dxgi = DxgiAdapter {
-            name: name.to_string(),
-            vendor_id,
-            device_id: 0,
-            subsys_id: 0,
-            revision: 0,
-            dedicated_memory_bytes: dedicated,
-            shared_memory_bytes: 0,
-            is_software: false,
-        };
-        classify_kind(&dxgi, classify_vendor(vendor_id))
+        classify_kind(name, classify_vendor(vendor_id), dedicated, false)
+    }
+
+    #[test]
+    fn apu_amd_pelo_codinome_do_pci_ids() {
+        assert_eq!(kind("AMD Phoenix1", 0x1002, 512 * MIB), GpuKind::Integrated);
+        assert_eq!(
+            kind("AMD Rembrandt [Radeon 680M]", 0x1002, 512 * MIB),
+            GpuKind::Integrated
+        );
+        assert_eq!(
+            kind(
+                "AMD Navi 21 [Radeon RX 6800/6800 XT / 6900 XT]",
+                0x1002,
+                16 * GIB
+            ),
+            GpuKind::Dedicated
+        );
     }
 
     #[test]
@@ -320,6 +359,7 @@ mod tests {
         );
     }
 
+    #[cfg(windows)]
     #[test]
     fn gpus_iguais_pegam_controladores_diferentes() {
         let matched = match_controllers(
@@ -332,6 +372,7 @@ mod tests {
         assert_eq!(matched, vec![Some(0), Some(1)]);
     }
 
+    #[cfg(windows)]
     #[test]
     fn casamento_ignora_caixa_e_deixa_sem_par() {
         let matched = match_controllers(
