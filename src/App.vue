@@ -1,18 +1,28 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui';
 import { invoke } from '@tauri-apps/api/core';
-import { computed, ref } from 'vue';
+import { computed, defineAsyncComponent, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import SectionPlaceholder from '@/components/features/SectionPlaceholder.vue';
-import BenchPage from '@/components/features/bench/BenchPage.vue';
-import CpuPage from '@/components/features/cpu/CpuPage.vue';
-import GraphicsPage from '@/components/features/graphics/GraphicsPage.vue';
-import LabIconsPage from '@/components/features/lab/LabIconsPage.vue';
-import MainboardPage from '@/components/features/mainboard/MainboardPage.vue';
-import MemoryPage from '@/components/features/memory/MemoryPage.vue';
 import { useFeedback } from '@/composables/useFeedback';
 import { logger } from '@/utils/logger';
+
+// Cada aba vira um chunk próprio; a aba Lab só é carregada em dev.
+const CpuPage = defineAsyncComponent(() => import('@/components/features/cpu/CpuPage.vue'));
+const MainboardPage = defineAsyncComponent(
+  () => import('@/components/features/mainboard/MainboardPage.vue'),
+);
+const MemoryPage = defineAsyncComponent(
+  () => import('@/components/features/memory/MemoryPage.vue'),
+);
+const GraphicsPage = defineAsyncComponent(
+  () => import('@/components/features/graphics/GraphicsPage.vue'),
+);
+const BenchPage = defineAsyncComponent(() => import('@/components/features/bench/BenchPage.vue'));
+const LabIconsPage = defineAsyncComponent(
+  () => import('@/components/features/lab/LabIconsPage.vue'),
+);
 
 type Section = 'cpu' | 'mainboard' | 'memory' | 'graphics' | 'bench' | 'lab';
 
