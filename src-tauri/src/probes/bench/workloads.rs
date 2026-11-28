@@ -1,3 +1,4 @@
+use std::hint::black_box;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
@@ -19,8 +20,8 @@ pub fn sha256_single(duration: Duration) -> BenchScore {
     let mut iterations = 0u64;
     while start.elapsed() < duration {
         let mut hasher = Sha256::new();
-        hasher.update(&data);
-        let _ = hasher.finalize();
+        hasher.update(black_box(&data));
+        black_box(hasher.finalize());
         iterations += 1;
     }
     let elapsed = start.elapsed();
@@ -43,8 +44,8 @@ pub fn sha256_multi(duration: Duration) -> BenchScore {
                 let data = vec![0u8; SHA_BLOCK_BYTES];
                 while start.elapsed() < duration {
                     let mut hasher = Sha256::new();
-                    hasher.update(&data);
-                    let _ = hasher.finalize();
+                    hasher.update(black_box(&data));
+                    black_box(hasher.finalize());
                     counter.fetch_add(1, Ordering::Relaxed);
                 }
             });
@@ -72,6 +73,7 @@ pub fn aes256_single(duration: Duration) -> BenchScore {
         for _ in 0..blocks_per_iter {
             cipher.encrypt_block(&mut block);
         }
+        black_box(&block);
         iterations += 1;
     }
     let elapsed = start.elapsed();
@@ -99,6 +101,7 @@ pub fn aes256_multi(duration: Duration) -> BenchScore {
                     for _ in 0..blocks_per_iter {
                         cipher.encrypt_block(&mut block);
                     }
+                    black_box(&block);
                     counter.fetch_add(1, Ordering::Relaxed);
                 }
             });
@@ -119,7 +122,7 @@ pub fn prime_single(duration: Duration) -> BenchScore {
     let start = Instant::now();
     let mut iterations = 0u64;
     while start.elapsed() < duration {
-        sieve(PRIME_LIMIT);
+        black_box(sieve(black_box(PRIME_LIMIT)));
         iterations += 1;
     }
     let elapsed = start.elapsed();
@@ -139,7 +142,7 @@ pub fn prime_multi(duration: Duration) -> BenchScore {
         .map(|_| {
             let mut local = 0u64;
             while start.elapsed() < duration {
-                sieve(PRIME_LIMIT);
+                black_box(sieve(black_box(PRIME_LIMIT)));
                 local += 1;
             }
             local
@@ -184,4 +187,25 @@ fn bytes_per_sec(iterations: u64, block_bytes: usize, elapsed: Duration) -> f64 
 fn items_per_sec(iterations: u64, batch: usize, elapsed: Duration) -> f64 {
     let total = iterations as f64 * batch as f64;
     total / elapsed.as_secs_f64().max(0.0001)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn crivo_conta_primos_corretamente() {
+        assert_eq!(sieve(0), 0);
+        assert_eq!(sieve(2), 0);
+        assert_eq!(sieve(3), 1);
+        assert_eq!(sieve(100), 25);
+        assert_eq!(sieve(PRIME_LIMIT), 78_498);
+    }
+
+    #[test]
+    fn vazao_por_segundo() {
+        let one_sec = Duration::from_secs(1);
+        assert_eq!(bytes_per_sec(4, 1024, one_sec), 4096.0);
+        assert_eq!(items_per_sec(2, 10, Duration::from_millis(500)), 40.0);
+    }
 }
