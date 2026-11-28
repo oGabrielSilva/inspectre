@@ -21,6 +21,10 @@ pub fn run() {
         .manage(CpuLiveState::default())
         .manage(MemoryLiveState::default())
         .invoke_handler(tauri::generate_handler![
+            commands::bench::bench_history,
+            commands::bench::clear_bench_history,
+            commands::bench::delete_bench_history_entry,
+            commands::bench::open_reference_contribution,
             commands::bench::run_bench,
             commands::capture::capture_window,
             commands::capture::open_last_capture,
