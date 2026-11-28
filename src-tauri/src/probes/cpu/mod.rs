@@ -6,7 +6,7 @@ mod types;
 pub use types::CacheLevel;
 pub use types::{CacheInfo, CpuInfo, CpuLiveTick};
 
-use std::time::Duration;
+use std::time::Instant;
 
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 use raw_cpuid::{native_cpuid::CpuIdReaderNative, CacheType, CpuId};
@@ -185,53 +185,102 @@ pub fn read_snapshot() -> Result<CpuInfo, InspectreError> {
     })
 }
 
-pub fn read_live_tick() -> CpuLiveTick {
-    let mut sys = System::new();
-    sys.refresh_cpu_all();
-    std::thread::sleep(Duration::from_millis(
-        MINIMUM_CPU_UPDATE_INTERVAL.as_millis() as u64,
-    ));
-    sys.refresh_cpu_all();
+/// Ticks sem consultar a temperatura depois de uma falha. O sensor ACPI quase
+/// nunca existe em desktop; consultar o WMI a cada segundo só gasta CPU.
+#[cfg(windows)]
+const TEMPERATURE_RETRY_TICKS: u32 = 30;
 
-    let cpus = sys.cpus();
-    let mhz_per_core: Vec<u32> = cpus.iter().map(|c| c.frequency() as u32).collect();
-    let usage_per_core: Vec<f32> = cpus.iter().map(|c| c.cpu_usage()).collect();
+/// Amostrador da telemetria de CPU. Mantém o `System` entre ticks (o uso por
+/// núcleo é a diferença entre duas leituras) e, no Windows, uma conexão WMI
+/// para a temperatura. Vive numa única thread, por isso a conexão COM pode
+/// ser reaproveitada.
+pub struct CpuSampler {
+    sys: System,
+    last_refresh: Instant,
+    #[cfg(windows)]
+    thermal: Option<WMIConnection>,
+    #[cfg(windows)]
+    temperature_backoff: u32,
+}
 
-    let mhz_avg = if mhz_per_core.is_empty() {
-        None
-    } else {
-        let total: u64 = mhz_per_core.iter().map(|&v| v as u64).sum();
-        let avg = total / mhz_per_core.len() as u64;
-        if avg == 0 {
-            None
-        } else {
-            Some(avg as u32)
+impl Default for CpuSampler {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl CpuSampler {
+    pub fn new() -> Self {
+        let mut sys = System::new();
+        sys.refresh_cpu_all();
+        Self {
+            sys,
+            last_refresh: Instant::now(),
+            #[cfg(windows)]
+            thermal: None,
+            #[cfg(windows)]
+            temperature_backoff: 0,
         }
-    };
+    }
 
-    let usage_avg = if usage_per_core.is_empty() {
-        0.0
-    } else {
-        usage_per_core.iter().sum::<f32>() / usage_per_core.len() as f32
-    };
+    pub fn tick(&mut self) -> CpuLiveTick {
+        let since = self.last_refresh.elapsed();
+        if since < MINIMUM_CPU_UPDATE_INTERVAL {
+            std::thread::sleep(MINIMUM_CPU_UPDATE_INTERVAL - since);
+        }
+        self.sys.refresh_cpu_all();
+        self.last_refresh = Instant::now();
+
+        let cpus = self.sys.cpus();
+        let mhz_per_core: Vec<u32> = cpus.iter().map(|c| c.frequency() as u32).collect();
+        let usage_per_core: Vec<f32> = cpus.iter().map(|c| c.cpu_usage()).collect();
+
+        let mhz_avg = average_current_mhz(&self.sys);
+        let usage_avg = if usage_per_core.is_empty() {
+            0.0
+        } else {
+            usage_per_core.iter().sum::<f32>() / usage_per_core.len() as f32
+        };
+
+        CpuLiveTick {
+            mhz_avg,
+            mhz_per_core,
+            usage_avg,
+            usage_per_core,
+            temperature_c: self.temperature(),
+        }
+    }
 
     #[cfg(windows)]
-    let temperature_c = match read_temperature_via_wmi() {
-        Ok(t) => Some(t),
-        Err(err) => {
-            tracing::debug!(?err, "temperatura ACPI indisponível");
-            None
+    fn temperature(&mut self) -> Option<f32> {
+        if self.temperature_backoff > 0 {
+            self.temperature_backoff -= 1;
+            return None;
         }
-    };
-    #[cfg(not(windows))]
-    let temperature_c: Option<f32> = None;
+        if self.thermal.is_none() {
+            self.thermal = WMIConnection::with_namespace_path(r"root\WMI")
+                .map_err(|err| tracing::debug!(?err, r"namespace root\WMI indisponível"))
+                .ok();
+        }
+        let result = match self.thermal.as_ref() {
+            Some(con) => read_temperature_via_wmi(con),
+            None => Err(InspectreError::SensorUnavailable {
+                sensor: r"root\WMI".into(),
+            }),
+        };
+        match result {
+            Ok(t) => Some(t),
+            Err(err) => {
+                tracing::debug!(?err, "temperatura ACPI indisponível");
+                self.temperature_backoff = TEMPERATURE_RETRY_TICKS;
+                None
+            }
+        }
+    }
 
-    CpuLiveTick {
-        mhz_avg,
-        mhz_per_core,
-        usage_avg,
-        usage_per_core,
-        temperature_c,
+    #[cfg(not(windows))]
+    fn temperature(&mut self) -> Option<f32> {
+        None
     }
 }
 
@@ -387,8 +436,7 @@ struct ThermalZoneTemperature {
 }
 
 #[cfg(windows)]
-fn read_temperature_via_wmi() -> Result<f32, InspectreError> {
-    let con = WMIConnection::with_namespace_path("root\\WMI")?;
+fn read_temperature_via_wmi(con: &WMIConnection) -> Result<f32, InspectreError> {
     let rows: Vec<ThermalZoneTemperature> =
         con.raw_query("SELECT CurrentTemperature FROM MSAcpi_ThermalZoneTemperature")?;
     rows.into_iter()
@@ -397,4 +445,20 @@ fn read_temperature_via_wmi() -> Result<f32, InspectreError> {
         .ok_or_else(|| InspectreError::SensorUnavailable {
             sensor: "MSAcpi_ThermalZoneTemperature".into(),
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sampler_reaproveitado_gera_ticks_coerentes() {
+        let mut sampler = CpuSampler::new();
+        for _ in 0..2 {
+            let tick = sampler.tick();
+            assert!(!tick.usage_per_core.is_empty());
+            assert_eq!(tick.usage_per_core.len(), tick.mhz_per_core.len());
+            assert!((0.0..=100.0).contains(&tick.usage_avg));
+        }
+    }
 }

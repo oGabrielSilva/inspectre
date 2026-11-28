@@ -32,6 +32,9 @@ jobs:
       - name: ESLint
         run: yarn lint
 
+      - name: Testes
+        run: yarn test
+
       - name: Build e typecheck
         run: yarn build
 

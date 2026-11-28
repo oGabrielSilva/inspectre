@@ -81,18 +81,33 @@ pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
     })
 }
 
-pub fn read_live_tick() -> MemoryLiveTick {
-    let mut sys = System::new_all();
-    sys.refresh_memory();
-    let tick = MemoryLiveTick {
-        used_bytes: sys.used_memory(),
-        available_bytes: sys.available_memory(),
-        total_bytes: sys.total_memory(),
-        swap_used_bytes: sys.used_swap(),
-        swap_total_bytes: sys.total_swap(),
-    };
-    tracing::trace!(?tick, "memory tick");
-    tick
+/// Amostrador do uso de memória. Mantém um único `System` e só atualiza a
+/// parte de memória a cada tick, sem enumerar processos.
+pub struct MemorySampler {
+    sys: System,
+}
+
+impl Default for MemorySampler {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl MemorySampler {
+    pub fn new() -> Self {
+        Self { sys: System::new() }
+    }
+
+    pub fn tick(&mut self) -> MemoryLiveTick {
+        self.sys.refresh_memory();
+        MemoryLiveTick {
+            used_bytes: self.sys.used_memory(),
+            available_bytes: self.sys.available_memory(),
+            total_bytes: self.sys.total_memory(),
+            swap_used_bytes: self.sys.used_swap(),
+            swap_total_bytes: self.sys.total_swap(),
+        }
+    }
 }
 
 #[cfg(windows)]
@@ -410,6 +425,18 @@ mod tests {
         assert!(ecc_from_error_correction(5)); // Single-bit ECC
         assert!(ecc_from_error_correction(6)); // Multi-bit ECC
         assert!(ecc_from_error_correction(7)); // CRC
+    }
+
+    #[test]
+    fn sampler_reaproveitado_reporta_memoria_coerente() {
+        let mut sampler = MemorySampler::new();
+        for _ in 0..3 {
+            let tick = sampler.tick();
+            assert!(tick.total_bytes > 0);
+            assert!(tick.used_bytes > 0);
+            assert!(tick.used_bytes <= tick.total_bytes);
+            assert!(tick.available_bytes <= tick.total_bytes);
+        }
     }
 
     #[test]
