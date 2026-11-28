@@ -1,6 +1,8 @@
 use serde::Serialize;
 use ts_rs::TS;
 
+use crate::probes::pci::PcieLink;
+
 #[derive(Debug, Clone, Serialize, TS)]
 #[ts(export)]
 #[serde(rename_all = "camelCase")]
@@ -26,6 +28,9 @@ pub struct GraphicsAdapter {
     pub video_processor: Option<String>,
     pub current_resolution: Option<Resolution>,
     pub refresh_rate_hz: Option<u32>,
+    /// Link PCIe atual e máximo pelo SetupAPI. `None` em GPU integrada, cujo
+    /// "link" é a malha interna do SoC.
+    pub pcie_link: Option<PcieLink>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, TS, PartialEq, Eq)]

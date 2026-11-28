@@ -57,6 +57,15 @@ export default [
     },
   },
   {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: globals.node,
+    },
+    rules: {
+      'no-console': 'off',
+    },
+  },
+  {
     files: ['src/utils/logger.ts'],
     rules: {
       'no-console': 'off',

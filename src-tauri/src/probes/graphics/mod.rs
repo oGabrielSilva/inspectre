@@ -14,6 +14,8 @@ use wmi::WMIConnection;
 
 use crate::error::InspectreError;
 #[cfg(windows)]
+use crate::probes::pci::{self, PcieLink};
+#[cfg(windows)]
 use crate::util::format_cim_date;
 
 #[cfg(not(windows))]
@@ -40,10 +42,24 @@ pub fn read_snapshot() -> Result<GraphicsInfo, InspectreError> {
         wmi_controllers.iter().map(|c| c.name.as_deref()).collect();
     let matches = match_controllers(&adapter_names, &controller_names);
 
+    let pci_devices = pci::enumerate();
+    let mut pci_used = vec![false; pci_devices.len()];
+
     let adapters = dxgi_adapters
         .into_iter()
         .zip(matches)
-        .map(|(dxgi, index)| merge_adapter(dxgi, index.map(|i| &wmi_controllers[i])))
+        .map(|(dxgi, index)| {
+            let link = pci::find_device(
+                &pci_devices,
+                &mut pci_used,
+                dxgi.vendor_id,
+                dxgi.device_id,
+                dxgi.subsys_id,
+            )
+            .map(|i| pci_devices[i].link)
+            .unwrap_or_default();
+            merge_adapter(dxgi, index.map(|i| &wmi_controllers[i]), link)
+        })
         .collect();
 
     Ok(GraphicsInfo { adapters })
@@ -139,7 +155,11 @@ fn match_controllers(adapters: &[&str], controllers: &[Option<&str>]) -> Vec<Opt
 }
 
 #[cfg(windows)]
-fn merge_adapter(dxgi: DxgiAdapter, matched: Option<&VideoControllerRow>) -> GraphicsAdapter {
+fn merge_adapter(
+    dxgi: DxgiAdapter,
+    matched: Option<&VideoControllerRow>,
+    link: PcieLink,
+) -> GraphicsAdapter {
     let current_resolution = matched.and_then(|c| {
         match (
             c.current_horizontal_resolution,
@@ -180,7 +200,15 @@ fn merge_adapter(dxgi: DxgiAdapter, matched: Option<&VideoControllerRow>) -> Gra
         video_processor,
         current_resolution,
         refresh_rate_hz,
+        pcie_link: visible_link(kind, link),
     }
+}
+
+#[cfg(windows)]
+fn visible_link(kind: GpuKind, link: PcieLink) -> Option<PcieLink> {
+    let relevant = matches!(kind, GpuKind::Dedicated | GpuKind::Unknown);
+    let known = link.current.is_some() || link.max.is_some();
+    (relevant && known).then_some(link)
 }
 
 #[cfg(windows)]
@@ -318,6 +346,19 @@ mod tests {
             kind("Microsoft Basic Render Driver", 0x1414, 0),
             GpuKind::Software
         );
+    }
+
+    #[test]
+    fn link_so_aparece_em_gpu_que_nao_e_integrada() {
+        let link = PcieLink {
+            current: pci::link_state(Some(4), Some(8)),
+            max: pci::link_state(Some(4), Some(16)),
+        };
+        assert_eq!(visible_link(GpuKind::Dedicated, link), Some(link));
+        assert_eq!(visible_link(GpuKind::Unknown, link), Some(link));
+        assert_eq!(visible_link(GpuKind::Integrated, link), None);
+        assert_eq!(visible_link(GpuKind::Software, link), None);
+        assert_eq!(visible_link(GpuKind::Dedicated, PcieLink::default()), None);
     }
 
     #[test]
