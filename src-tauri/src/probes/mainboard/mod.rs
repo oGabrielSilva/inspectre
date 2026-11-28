@@ -162,6 +162,10 @@ fn read_firmware_type() -> FirmwareType {
     }
 }
 
+/// TPM: presença e versão vêm do TBS (`Tbsi_GetDeviceInfo`), que responde
+/// para usuário comum. `Win32_Tpm` dá o estado de habilitação e a versão
+/// detalhada, mas exige elevação; sem admin esses campos ficam como
+/// desconhecidos em vez de "ausente".
 #[cfg(windows)]
 fn read_security() -> SecurityInfo {
     let secure_boot = read_secure_boot().unwrap_or_else(|err| {
@@ -169,16 +173,49 @@ fn read_security() -> SecurityInfo {
         None
     });
 
+    let tbs_version = read_tpm_version_via_tbs();
+
     let tpm = read_tpm().unwrap_or_else(|err| {
-        tracing::debug!(?err, "TPM indisponível");
+        tracing::debug!(?err, "Win32_Tpm indisponível (exige admin)");
         None
     });
 
     SecurityInfo {
         secure_boot,
-        tpm_present: tpm.is_some(),
+        tpm_present: tbs_version.is_some() || tpm.is_some(),
         tpm_enabled: tpm.as_ref().and_then(|t| t.is_enabled_initial_value),
-        tpm_spec_version: tpm.as_ref().and_then(|t| t.spec_version.clone()),
+        tpm_spec_version: tpm
+            .as_ref()
+            .and_then(|t| t.spec_version.clone())
+            .or(tbs_version),
+    }
+}
+
+#[cfg(windows)]
+fn read_tpm_version_via_tbs() -> Option<String> {
+    use windows::Win32::System::TpmBaseServices::{Tbsi_GetDeviceInfo, TPM_DEVICE_INFO};
+
+    let mut info = TPM_DEVICE_INFO::default();
+    let result = unsafe {
+        Tbsi_GetDeviceInfo(
+            std::mem::size_of::<TPM_DEVICE_INFO>() as u32,
+            (&mut info as *mut TPM_DEVICE_INFO).cast(),
+        )
+    };
+    if result != 0 {
+        tracing::debug!(code = format!("{result:#x}"), "Tbsi_GetDeviceInfo falhou");
+        return None;
+    }
+    tpm_version_label(info.tpmVersion)
+}
+
+/// `TPM_DEVICE_INFO.tpmVersion`: 1 = TPM 1.2, 2 = TPM 2.0.
+#[cfg(windows)]
+fn tpm_version_label(tpm_version: u32) -> Option<String> {
+    match tpm_version {
+        1 => Some("1.2".to_string()),
+        2 => Some("2.0".to_string()),
+        _ => None,
     }
 }
 
@@ -208,4 +245,24 @@ fn read_tpm() -> Result<Option<TpmRow>, InspectreError> {
     let rows: Vec<TpmRow> =
         con.raw_query("SELECT IsEnabled_InitialValue, SpecVersion FROM Win32_Tpm")?;
     Ok(rows.into_iter().next())
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn versao_do_tpm_pelo_tbs() {
+        assert_eq!(tpm_version_label(1).as_deref(), Some("1.2"));
+        assert_eq!(tpm_version_label(2).as_deref(), Some("2.0"));
+        assert_eq!(tpm_version_label(0), None);
+        assert_eq!(tpm_version_label(9), None);
+    }
+
+    #[test]
+    #[ignore = "lê o hardware da máquina; rode com --ignored --nocapture"]
+    fn snapshot_do_hardware_real() {
+        let info = read_snapshot().expect("snapshot");
+        println!("{info:#?}");
+    }
 }
