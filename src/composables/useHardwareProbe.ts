@@ -2,26 +2,10 @@ import { invoke, type InvokeArgs } from '@tauri-apps/api/core';
 import { ref } from 'vue';
 
 import { useFeedback } from '@/composables/useFeedback';
+import { normalizeError, type InspectreErrorPayload } from '@/shared/errors';
 import { logger } from '@/utils/logger';
 
-export type InspectreErrorPayload = {
-  code: string;
-  details?: unknown;
-};
-
-function normalizeError(err: unknown): InspectreErrorPayload {
-  if (err && typeof err === 'object' && 'code' in err) {
-    const e = err as { code: unknown; details?: unknown };
-    return {
-      code: typeof e.code === 'string' ? e.code : 'internal',
-      details: e.details,
-    };
-  }
-  return {
-    code: 'internal',
-    details: err instanceof Error ? err.message : String(err),
-  };
-}
+export type { InspectreErrorPayload };
 
 export function useHardwareProbe<T>(command: string) {
   const data = ref<T | null>(null);

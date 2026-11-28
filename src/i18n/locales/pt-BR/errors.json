@@ -11,6 +11,10 @@
     "title": "Falha na leitura",
     "description": "Não foi possível obter os dados do componente."
   },
+  "busy": {
+    "title": "Operação em andamento",
+    "description": "Aguarde a execução atual terminar."
+  },
   "internal": {
     "title": "Erro interno",
     "description": "Algo deu errado. Tente novamente."

@@ -1,15 +1,21 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import AppButton from '@/components/ui/AppButton.vue';
 import AppCard from '@/components/ui/AppCard.vue';
 import { useBenchRunner } from '@/composables/useBenchRunner';
+import { useFeedback } from '@/composables/useFeedback';
 import { formatThroughput } from '@/shared/format';
 import type { BenchResult } from '@/shared/generated/BenchResult';
 
 const { t, te } = useI18n();
-const { running, report, progress, start } = useBenchRunner();
+const { running, report, progress, error, start } = useBenchRunner();
+const feedback = useFeedback();
+
+watch(error, (value) => {
+  if (value) feedback.error({ code: value.code });
+});
 
 const phaseLabel = computed(() => {
   if (!progress.value) return '';
