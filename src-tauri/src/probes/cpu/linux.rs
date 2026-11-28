@@ -1,6 +1,10 @@
 //! CPU no Linux, sem root: `/proc/cpuinfo`, caches e cpufreq em
 //! `/sys/devices/system/cpu` e temperatura pelo hwmon (`k10temp`, `zenpower`,
 //! `coretemp`; `cpu_thermal` em ARM).
+//!
+//! No x86 a identificação, as instruções e os caches vêm do CPUID; os
+//! parsers do `/proc/cpuinfo` e dos caches em sysfs servem às outras
+//! arquiteturas (ARM64).
 #![cfg_attr(not(target_os = "linux"), allow(dead_code))]
 
 use std::collections::HashSet;
@@ -11,6 +15,7 @@ use super::types::{CacheInfo, CacheLevel};
 use crate::probes::sysfs::{join, numbered_entries, read_trimmed, read_u64};
 
 /// O que o `/proc/cpuinfo` diz da CPU.
+#[cfg_attr(any(target_arch = "x86", target_arch = "x86_64"), allow(dead_code))]
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct ProcCpu {
     pub vendor: Option<String>,
@@ -26,6 +31,7 @@ pub struct ProcCpu {
 /// Lê o primeiro bloco para identificação e todos para contar processadores
 /// lógicos e núcleos físicos (`cpu cores` x pacotes distintos). Em ARM não há
 /// `vendor_id`; o fabricante vem do `CPU implementer`.
+#[cfg_attr(any(target_arch = "x86", target_arch = "x86_64"), allow(dead_code))]
 pub fn parse_cpuinfo(text: &str) -> ProcCpu {
     let mut cpu = ProcCpu::default();
     let mut packages = HashSet::new();
@@ -65,6 +71,7 @@ pub fn parse_cpuinfo(text: &str) -> ProcCpu {
     cpu
 }
 
+#[cfg_attr(any(target_arch = "x86", target_arch = "x86_64"), allow(dead_code))]
 fn arm_implementer(code: &str) -> Option<&'static str> {
     let code = crate::probes::sysfs::parse_hex(code)?;
     Some(match code {
@@ -84,6 +91,7 @@ fn arm_implementer(code: &str) -> Option<&'static str> {
 
 /// Mesma lista e ordem que o caminho por CPUID usa no x86, mais as extensões
 /// de ARM64 do `Features`.
+#[cfg_attr(any(target_arch = "x86", target_arch = "x86_64"), allow(dead_code))]
 pub fn instruction_sets_from_flags(flags: &[String]) -> Vec<String> {
     const MAP: [(&str, &str); 25] = [
         ("mmx", "MMX"),
@@ -129,6 +137,7 @@ pub fn instruction_sets_from_flags(flags: &[String]) -> Vec<String> {
 }
 
 /// Caches do `cpu0` em `/sys/devices/system/cpu/cpu0/cache/index*`.
+#[cfg_attr(any(target_arch = "x86", target_arch = "x86_64"), allow(dead_code))]
 pub fn read_cache(root: &Path) -> CacheInfo {
     let mut info = CacheInfo {
         l1_data: None,
@@ -164,6 +173,7 @@ pub fn read_cache(root: &Path) -> CacheInfo {
 }
 
 /// `32K`, `1024K`, `16M`.
+#[cfg_attr(any(target_arch = "x86", target_arch = "x86_64"), allow(dead_code))]
 fn parse_size_kb(raw: &str) -> Option<u32> {
     let raw = raw.trim();
     if let Some(kb) = raw.strip_suffix('K') {

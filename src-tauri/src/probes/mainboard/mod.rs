@@ -1,6 +1,7 @@
 mod linux;
 mod types;
 
+#[allow(unused_imports)]
 pub use types::{BiosInfo, FirmwareType, MainboardInfo, SecurityInfo};
 
 #[cfg(windows)]
