@@ -2,6 +2,23 @@
 
 Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+
+- Clock efetivo por núcleo no Windows, pelo contador PDH `Processor Information\% Processor Performance` × `Processor Frequency` (o mesmo número do Gerenciador de Tarefas, com turbo). Sem o PDH, volta ao sysinfo, e a tela diz de onde o clock veio.
+- Multiplicador derivado (clock efetivo / `ExtClock`, 100 MHz quando o WMI não informa), marcado como aproximado.
+- Núcleos P/E em CPUs híbridas, pela leaf 0x1A do CPUID lida em cada processador lógico. Os núcleos ganham rótulo P/E no card de uso.
+- Lista de instruções completa: AVX-512 por subconjunto, AVX-VNNI, AMX, VAES, VPCLMULQDQ, GFNI, SHA, ADX, VT-x/AMD-V e outras (até 66 nomes; eram 16).
+- Tabela de codenames maior (Intel desde Nehalem, AMD desde Bulldozer), com processo em nm e desempate por stepping em Kaby Lake / Coffee Lake.
+- Chipset (ponte norte e sul) e link PCIe atual e máximo da GPU, pelo SetupAPI e por um recorte do `pci.ids` embutido (BSD-3-Clause).
+- SMBIOS tipo 17 crua (`GetSystemFirmwareTable('RSMB')`): rank e tensões mínima e máxima por módulo, e frequência da DRAM.
+- GPU NVIDIA pela NVML (clocks, temperatura, uso, consumo, VRAM, VBIOS e núcleos CUDA), com `nvml.dll` carregada só se existir.
+
+### Alterado
+
+- A velocidade dos módulos de memória aparece em MT/s, a unidade real da taxa DDR, em vez de GHz.
+
 ## [0.2.0] - 2026-11-28
 
 ### Segurança
