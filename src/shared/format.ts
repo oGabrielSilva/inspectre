@@ -1,3 +1,7 @@
+import type { ChipsetDevice } from '@/shared/generated/ChipsetDevice';
+import type { HybridInfo } from '@/shared/generated/HybridInfo';
+import type { PcieLinkState } from '@/shared/generated/PcieLinkState';
+
 export function formatHex(value: number): string {
   return `0x${value.toString(16).toUpperCase().padStart(2, '0')}`;
 }
@@ -47,4 +51,31 @@ export function formatUptime(seconds: number): string {
   if (d > 0) return `${d}d ${h}h ${m}m`;
   if (h > 0) return `${h}h ${m}m`;
   return `${m}m`;
+}
+
+const PCIE_VERSIONS = ['1.1', '2.0', '3.0', '4.0', '5.0', '6.0'];
+
+export function formatPcieLink(state: PcieLinkState): string {
+  const version = PCIE_VERSIONS[state.generation - 1] ?? `${state.generation}`;
+  return `PCIe ${version} x${state.width} (${state.transferRateGts} GT/s)`;
+}
+
+export function formatTransferRate(mts: number): string {
+  return `${mts} MT/s`;
+}
+
+export function formatChipset(device: ChipsetDevice): string {
+  const hex = (value: number) => value.toString(16).toUpperCase().padStart(4, '0');
+  const label = device.name ?? `${hex(device.vendorId)}:${hex(device.deviceId)}`;
+  const revision = device.revision.toString(16).toUpperCase().padStart(2, '0');
+  return `${label} (rev. ${revision})`;
+}
+
+/** Derivado do clock efetivo e do BCLK informado; o BCLK real exige driver. */
+export function formatMultiplier(value: number): string {
+  return `≈ ${value.toFixed(1)}x`;
+}
+
+export function summarizeHybrid(info: HybridInfo): string {
+  return `${info.performanceCores}P + ${info.efficientCores}E`;
 }

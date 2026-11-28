@@ -30,8 +30,11 @@
       "partNumber": "Número de peça",
       "serial": "Número de série",
       "voltage": "Voltagem",
-      "width": "Largura de dados"
-    }
+      "width": "Largura de dados",
+      "rank": "Rank",
+      "voltageRange": "Tensão (mín.–máx.)"
+    },
+    "dramFrequency": "Frequência da DRAM"
   },
   "states": {
     "single": "Single channel",

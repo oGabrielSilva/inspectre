@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n';
 import AppCard from '@/components/ui/AppCard.vue';
 import AppDataRow from '@/components/ui/AppDataRow.vue';
 import AppValue from '@/components/ui/AppValue.vue';
-import { formatMhz } from '@/shared/format';
+import { formatMhz, formatMultiplier } from '@/shared/format';
 import type { CpuLiveTick } from '@/shared/generated/CpuLiveTick';
 
 const props = defineProps<{
@@ -20,9 +20,11 @@ const { t } = useI18n();
 
 const currentMhz = computed(() => props.live?.mhzAvg ?? props.snapshotMhz);
 
-const currentMultiplier = computed(() => {
-  if (!currentMhz.value || !props.busMhz || props.busMhz === 0) return null;
-  return currentMhz.value / props.busMhz;
+const clockSource = computed(() => {
+  if (!props.live) return null;
+  return props.live.effectiveClock
+    ? t('cpu.fields.clock.effective')
+    : t('cpu.fields.clock.nominal');
 });
 </script>
 
@@ -33,6 +35,7 @@ const currentMultiplier = computed(() => {
         <AppValue :value="currentMhz" :format="formatMhz" />
       </span>
       <span class="text-dimmed text-xs">{{ t('cpu.fields.clock.current') }}</span>
+      <span v-if="clockSource" class="text-dimmed text-center text-[11px]">{{ clockSource }}</span>
     </div>
 
     <div class="mt-2 space-y-1">
@@ -41,8 +44,9 @@ const currentMultiplier = computed(() => {
       <AppDataRow :label="t('cpu.fields.clock.bus')" :value="busMhz" :format="formatMhz" />
       <AppDataRow
         :label="t('cpu.fields.clock.multiplier')"
-        :value="currentMultiplier"
-        :format="(v) => `${(v as number).toFixed(1)}x`"
+        :value="live?.multiplier ?? null"
+        :format="(v) => formatMultiplier(v as number)"
+        :title="t('cpu.fields.clock.multiplierHint')"
       />
     </div>
   </AppCard>

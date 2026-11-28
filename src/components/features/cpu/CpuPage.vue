@@ -11,7 +11,7 @@ import AppDataRow from '@/components/ui/AppDataRow.vue';
 import AppValue from '@/components/ui/AppValue.vue';
 import { useCpuLiveStream } from '@/composables/useCpuLiveStream';
 import { useHardwareProbe } from '@/composables/useHardwareProbe';
-import { formatCacheSize, formatHex } from '@/shared/format';
+import { formatCacheSize, formatHex, summarizeHybrid } from '@/shared/format';
 import type { CacheLevel } from '@/shared/generated/CacheLevel';
 import type { CpuInfo } from '@/shared/generated/CpuInfo';
 
@@ -56,7 +56,11 @@ function describeCache(level: CacheLevel | null | undefined): string | null {
     </div>
 
     <div v-else-if="data" class="grid gap-4 lg:grid-cols-2">
-      <CpuUsageCard :live="liveValue" class="lg:col-span-2" />
+      <CpuUsageCard
+        :live="liveValue"
+        :core-kinds="data.hybrid?.kindsPerThread"
+        class="lg:col-span-2"
+      />
 
       <CpuFrequencyCard
         :base-mhz="data.baseClockMhz"
@@ -109,6 +113,17 @@ function describeCache(level: CacheLevel | null | undefined): string | null {
         <div class="space-y-1">
           <AppDataRow :label="t('cpu.fields.cores')" :value="data.cores" />
           <AppDataRow :label="t('cpu.fields.threads')" :value="data.threads" />
+          <template v-if="data.hybrid">
+            <AppDataRow :label="t('cpu.fields.hybrid')" :value="summarizeHybrid(data.hybrid)" />
+            <AppDataRow
+              :label="t('cpu.fields.performanceCores')"
+              :value="`${data.hybrid.performanceCores} / ${data.hybrid.performanceThreads} threads`"
+            />
+            <AppDataRow
+              :label="t('cpu.fields.efficientCores')"
+              :value="`${data.hybrid.efficientCores} / ${data.hybrid.efficientThreads} threads`"
+            />
+          </template>
         </div>
 
         <div class="mt-3 flex flex-wrap items-center gap-2">

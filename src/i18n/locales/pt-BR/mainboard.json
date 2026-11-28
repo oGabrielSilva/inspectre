@@ -4,7 +4,8 @@
     "board": "Placa-mãe",
     "system": "Sistema",
     "bios": "BIOS",
-    "security": "Segurança"
+    "security": "Segurança",
+    "chipset": "Chipset"
   },
   "fields": {
     "manufacturer": "Fabricante",
@@ -25,6 +26,11 @@
       "tpmPresent": "TPM presente",
       "tpmEnabled": "TPM habilitado",
       "tpmSpecVersion": "Versão do TPM"
+    },
+    "chipset": {
+      "northbridge": "Ponte norte",
+      "southbridge": "Ponte sul",
+      "vendor": "Fabricante"
     }
   },
   "states": {

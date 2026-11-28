@@ -2,7 +2,8 @@
   "title": "Gráficos",
   "sections": {
     "adapters": "Adaptadores",
-    "noAdapters": "Nenhum adaptador detectado"
+    "noAdapters": "Nenhum adaptador detectado",
+    "nvidia": "NVIDIA (NVML)"
   },
   "fields": {
     "name": "Modelo",
@@ -18,7 +19,22 @@
     "vendorId": "Vendor ID",
     "deviceId": "Device ID",
     "subsysId": "SubSystem ID",
-    "revision": "Revisão"
+    "revision": "Revisão",
+    "pcieCurrent": "Link PCIe atual",
+    "pcieMax": "Link PCIe máximo",
+    "nvidia": {
+      "gpuClock": "Clock da GPU",
+      "memoryClock": "Clock da memória",
+      "maxGpuClock": "Clock máximo da GPU",
+      "maxMemoryClock": "Clock máximo da memória",
+      "temperature": "Temperatura",
+      "gpuUtilization": "Uso da GPU",
+      "memoryUtilization": "Uso do controlador de memória",
+      "power": "Consumo",
+      "memoryUsed": "VRAM em uso",
+      "vbios": "VBIOS",
+      "cudaCores": "Núcleos CUDA"
+    }
   },
   "vendors": {
     "nvidia": "NVIDIA",

@@ -39,18 +39,28 @@
       "current": "Atual",
       "max": "Máxima",
       "bus": "Barramento",
-      "multiplier": "Multiplicador"
+      "multiplier": "Multiplicador",
+      "multiplierHint": "Clock efetivo dividido pelo barramento. O BCLK real exige driver.",
+      "effective": "Clock efetivo (PDH), com turbo",
+      "nominal": "Clock informado pelo sistema, pode não refletir o turbo"
     },
     "usage": {
       "average": "Uso médio",
       "perCore": "Por núcleo",
-      "core": "Núcleo {n}"
+      "core": "Núcleo {n}",
+      "coreKind": {
+        "performance": "P",
+        "efficient": "E"
+      }
     },
     "sensors": {
       "temperature": "Temperatura",
       "temperatureUnavailable": "Requer driver dedicado, previsto para versões futuras.",
       "uptime": "Tempo ligado"
-    }
+    },
+    "hybrid": "Núcleos híbridos",
+    "performanceCores": "Núcleos P (desempenho)",
+    "efficientCores": "Núcleos E (eficiência)"
   },
   "states": {
     "yes": "Sim",

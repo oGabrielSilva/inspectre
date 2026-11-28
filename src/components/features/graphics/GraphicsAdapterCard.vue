@@ -4,7 +4,8 @@ import { useI18n } from 'vue-i18n';
 
 import AppCard from '@/components/ui/AppCard.vue';
 import AppValue from '@/components/ui/AppValue.vue';
-import { formatBytes, formatHex } from '@/shared/format';
+import { formatBytes, formatHex, formatMhz, formatPcieLink } from '@/shared/format';
+import type { PcieLinkState } from '@/shared/generated/PcieLinkState';
 import type { GraphicsAdapter } from '@/shared/generated/GraphicsAdapter';
 
 const props = defineProps<{
@@ -32,6 +33,34 @@ const kindColor = computed(() => {
 const resolutionLabel = computed(() => {
   const r = props.adapter.currentResolution;
   return r ? `${r.width} × ${r.height}` : null;
+});
+
+function linkLabel(state: PcieLinkState | null | undefined): string | null {
+  return state ? formatPcieLink(state) : null;
+}
+
+const nvidiaRows = computed(() => {
+  const n = props.adapter.nvidia;
+  if (!n) return [];
+  const mhz = (v: number | null) => (v === null ? null : formatMhz(v));
+  const pct = (v: number | null) => (v === null ? null : `${v}%`);
+  const vram =
+    n.memoryUsedBytes !== null && n.memoryTotalBytes !== null
+      ? `${formatBytes(n.memoryUsedBytes)} / ${formatBytes(n.memoryTotalBytes)}`
+      : null;
+  return [
+    { key: 'gpuClock', value: mhz(n.gpuClockMhz) },
+    { key: 'maxGpuClock', value: mhz(n.maxGpuClockMhz) },
+    { key: 'memoryClock', value: mhz(n.memoryClockMhz) },
+    { key: 'maxMemoryClock', value: mhz(n.maxMemoryClockMhz) },
+    { key: 'temperature', value: n.temperatureC === null ? null : `${n.temperatureC} °C` },
+    { key: 'gpuUtilization', value: pct(n.gpuUtilizationPct) },
+    { key: 'memoryUtilization', value: pct(n.memoryUtilizationPct) },
+    { key: 'power', value: n.powerW === null ? null : `${n.powerW.toFixed(1)} W` },
+    { key: 'memoryUsed', value: vram },
+    { key: 'cudaCores', value: n.cudaCores },
+    { key: 'vbios', value: n.vbiosVersion },
+  ];
 });
 
 const refreshLabel = computed(() =>
@@ -94,6 +123,20 @@ const refreshLabel = computed(() =>
           <AppValue :value="adapter.videoProcessor" />
         </dd>
       </div>
+      <template v-if="adapter.pcieLink">
+        <div>
+          <dt class="text-dimmed">{{ t('graphics.fields.pcieCurrent') }}</dt>
+          <dd class="text-default font-mono tabular-nums">
+            <AppValue :value="linkLabel(adapter.pcieLink.current)" />
+          </dd>
+        </div>
+        <div>
+          <dt class="text-dimmed">{{ t('graphics.fields.pcieMax') }}</dt>
+          <dd class="text-default font-mono tabular-nums">
+            <AppValue :value="linkLabel(adapter.pcieLink.max)" />
+          </dd>
+        </div>
+      </template>
       <div>
         <dt class="text-dimmed">{{ t('graphics.fields.vendorId') }}</dt>
         <dd class="text-default font-mono tabular-nums">{{ formatHex(adapter.vendorId) }}</dd>
@@ -103,5 +146,17 @@ const refreshLabel = computed(() =>
         <dd class="text-default font-mono tabular-nums">{{ formatHex(adapter.deviceId) }}</dd>
       </div>
     </dl>
+
+    <div v-if="adapter.nvidia" class="border-default mt-3 border-t pt-3">
+      <h3 class="text-dimmed mb-2 text-xs font-medium">{{ t('graphics.sections.nvidia') }}</h3>
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-xs sm:grid-cols-3">
+        <div v-for="row in nvidiaRows" :key="row.key">
+          <dt class="text-dimmed">{{ t(`graphics.fields.nvidia.${row.key}`) }}</dt>
+          <dd class="text-default font-mono tabular-nums">
+            <AppValue :value="row.value" />
+          </dd>
+        </div>
+      </dl>
+    </div>
   </AppCard>
 </template>
