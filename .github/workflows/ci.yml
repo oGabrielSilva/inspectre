@@ -26,6 +26,14 @@ jobs:
       - name: Install frontend dependencies
         run: yarn install --frozen-lockfile
 
+      - name: Sem referências a outro programa
+        # O Inspectre se apresenta pelo que é. CPUID, a instrução do x86, continua permitida.
+        run: |
+          if git grep -n -i -E 'cpu-z|cpuz|cpuid inc' -- . ':!*.lock' ':!.github/workflows/ci.yml'; then
+            echo "Remova as referências acima." >&2
+            exit 1
+          fi
+
       - name: Prettier
         run: yarn format:check
 

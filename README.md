@@ -1,6 +1,6 @@
 # Inspectre
 
-Reimplementação livre do CPU-Z em Tauri, Rust e Vue.
+Inspetor de hardware gratuito e de código aberto para Windows, feito com Tauri, Rust e Vue.
 
 ![Aba CPU do Inspectre](public/inspectre/cpu.png)
 
@@ -42,7 +42,7 @@ Binário não assinado. Na primeira execução no Windows aparece o aviso "Windo
 
 ## Por quê
 
-Estudo de Tauri com nostalgia de CPU-Z. Aproveitei pra escrever probes reais de hardware via WMI, DXGI e a instrução CPUID do x86, sem simular dado nenhum. O nome é trocadilho com `inspect` + `Spectre`, a vulnerabilidade de CPU famosa de 2018.
+Estudo de Tauri e Rust. Aproveitei pra escrever probes reais de hardware via WMI, DXGI e a instrução CPUID do x86, sem simular dado nenhum. O nome é trocadilho com `inspect` + `Spectre`, a vulnerabilidade de CPU famosa de 2018.
 
 ## Status
 
@@ -52,7 +52,7 @@ Versão atual: `v0.2.0` ([changelog](CHANGELOG.md)). Plataforma alvo: Windows 11
 
 O estado "TPM habilitado" vem de `Win32_Tpm`, que o Windows só entrega para processo elevado. Sem admin, presença e versão do TPM aparecem normalmente e o estado fica como desconhecido.
 
-Sensores de temperatura aparecem como `N/A` na maioria dos PCs. Inspectre roda 100% em user-mode e depende do que o Windows expõe via WMI (`MSAcpi_ThermalZoneTemperature` no namespace `root\WMI`), que raramente está disponível em desktops consumer. Apps como CPU-Z, HWiNFO64 e AIDA64 instalam driver kernel `.sys` assinado para ler MSRs e o chip Super I/O em ring 0. Adicionar driver próprio é decisão consciente de versão futura, com tradeoff de assinatura EV ou bundle de driver de terceiros (LibreHardwareMonitor).
+Sensores de temperatura aparecem como `N/A` na maioria dos PCs. Inspectre roda 100% em user-mode e depende do que o Windows expõe via WMI (`MSAcpi_ThermalZoneTemperature` no namespace `root\WMI`), que raramente está disponível em desktops consumer. Ler esses sensores exige um driver kernel `.sys` assinado, que acessa MSRs e o chip Super I/O em ring 0. Adicionar driver próprio é decisão consciente de versão futura, com tradeoff de assinatura EV ou bundle de driver de terceiros (LibreHardwareMonitor).
 
 ## Build do código
 
@@ -102,7 +102,3 @@ src-tauri/
 ## Licença
 
 [MIT](LICENSE).
-
----
-
-CPU-Z é marca registrada da CPUID Inc. Inspectre é um projeto independente sem afiliação.
