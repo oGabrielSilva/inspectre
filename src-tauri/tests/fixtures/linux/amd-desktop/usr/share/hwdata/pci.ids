@@ -1,0 +1,15 @@
+#
+#	List of PCI ID's (trecho para teste, mesmo formato de https://pci-ids.ucw.cz)
+#
+1002  Advanced Micro Devices, Inc. [AMD/ATI]
+	15bf  Phoenix1
+	73bf  Navi 21 [Radeon RX 6800/6800 XT / 6900 XT]
+		1002 0e3a  Radeon RX 6900 XT
+10de  NVIDIA Corporation
+	2786  AD104 [GeForce RTX 4070]
+8086  Intel Corporation
+	a780  Raptor Lake-S GT1 [UHD Graphics 770]
+
+# List of known device classes, subclasses and programming interfaces
+C 00  Unclassified device
+	00  Non-VGA unclassified device
