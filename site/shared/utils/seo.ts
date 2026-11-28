@@ -87,6 +87,14 @@ export function websiteJsonLd(locale: string): object {
   return { '@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Inspectre', 'url': SITE_URL, 'inLanguage': locale }
 }
 
+export function breadcrumbJsonLd(items: { name: string, path: string }[]): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    'itemListElement': items.map(({ name, path }, index) => ({ '@type': 'ListItem', 'position': index + 1, name, 'item': absoluteUrl(path) })),
+  }
+}
+
 export interface SitemapPage {
   path: string
   /** Path of the same page in each language (`pt-BR`, `en`); pt-BR is also the x-default. */
@@ -122,4 +130,6 @@ export function robotsTxt(): string {
 export const SITE_PAGES: SitemapPage[] = [
   { path: '/', alternates: { 'pt-BR': '/', 'en': '/en' } },
   { path: '/en', alternates: { 'pt-BR': '/', 'en': '/en' } },
+  { path: '/versoes', alternates: { 'pt-BR': '/versoes', 'en': '/en/releases' } },
+  { path: '/en/releases', alternates: { 'pt-BR': '/versoes', 'en': '/en/releases' } },
 ]

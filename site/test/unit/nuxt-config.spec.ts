@@ -18,6 +18,19 @@ describe('site nuxt.config', () => {
     expect(config.icon).toMatchObject({ provider: 'none', fallbackToApi: false })
   })
 
+  it('bundles every icon named outside components (the scan reads components only)', async () => {
+    const { PLATFORMS } = await import('~/utils/platforms')
+    const icon = config.icon
+    const bundled = (icon && icon.clientBundle?.icons) || []
+    for (const { icon: name } of PLATFORMS) {
+      expect(bundled).toContain(name.replace(/^i-material-symbols-/, 'material-symbols:'))
+    }
+  })
+
+  it('prerenders the releases page in both languages', () => {
+    expect(config.nitro?.prerender?.routes).toEqual(expect.arrayContaining(['/versoes', '/en/releases']))
+  })
+
   it('prerenders the sitemap, robots.txt and llms.txt', () => {
     expect(config.nitro?.prerender?.routes).toEqual(expect.arrayContaining(['/sitemap.xml', '/robots.txt', '/llms.txt']))
   })

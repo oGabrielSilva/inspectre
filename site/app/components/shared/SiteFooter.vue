@@ -3,6 +3,7 @@ import { AUTHOR, REPO_URL } from '~~/shared/utils/site'
 
 const { t } = useI18n()
 const publicPath = usePublicPath()
+const localePath = useLocalePath()
 
 const links = computed(() => [
   { label: t('footer.source'), href: REPO_URL },
@@ -29,6 +30,14 @@ const links = computed(() => [
           >{{ t('footer.madeBy') }}</a>
         </div>
         <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <li>
+            <NuxtLink
+              :to="localePath('releases')"
+              class="text-muted hover:text-highlighted"
+            >
+              {{ t('nav.releases') }}
+            </NuxtLink>
+          </li>
           <li
             v-for="link in links"
             :key="link.href"

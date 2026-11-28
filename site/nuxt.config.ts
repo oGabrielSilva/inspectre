@@ -44,7 +44,7 @@ export default defineNuxtConfig({
   nitro: {
     prerender: {
       crawlLinks: true,
-      routes: ['/', '/en', '/sitemap.xml', '/robots.txt', '/llms.txt'],
+      routes: ['/', '/en', '/versoes', '/en/releases', '/sitemap.xml', '/robots.txt', '/llms.txt'],
     },
   },
 
@@ -68,6 +68,10 @@ export default defineNuxtConfig({
     baseUrl: SITE_URL.replace(/\/$/, ''),
     locales: [...siteLocales],
     detectBrowserLanguage: false,
+    customRoutes: 'config',
+    pages: {
+      releases: { 'pt-BR': '/versoes', 'en': '/releases' },
+    },
   },
 
   // Icons are bundled at build time: the page never calls the Iconify API.
@@ -76,6 +80,12 @@ export default defineNuxtConfig({
     fallbackToApi: false,
     clientBundle: {
       scan: true,
+      // The scan reads components only: icons named in app/utils (platforms.ts) are listed here.
+      icons: [
+        'material-symbols:desktop-windows-outline-rounded',
+        'material-symbols:laptop-windows-outline-rounded',
+        'material-symbols:terminal-rounded',
+      ],
     },
   },
 })

@@ -6,10 +6,13 @@ export default defineNuxtModule({
   meta: { name: 'github-releases' },
   async setup(_options, nuxt) {
     const logger = useLogger('github-releases')
-    // Tests never call GitHub: they pass their own release lists to the components.
-    const releases = nuxt.options.test ? [] : await fetchReleases(fetch, process.env.GITHUB_TOKEN)
-    if (nuxt.options.test) {
-      logger.info('Test run: no release is read.')
+    // Tests never call GitHub: they pass their own release lists to the components. `nuxt prepare` and
+    // `nuxt typecheck` only need the types, so they skip the request too and spare the anonymous rate limit
+    // (60 requests per hour).
+    const offline = nuxt.options.test || nuxt.options._prepare
+    const releases = offline ? [] : await fetchReleases(fetch, process.env.GITHUB_TOKEN)
+    if (offline) {
+      logger.info('Test or prepare run: no release is read.')
     }
     else if (releases.length === 0) {
       logger.warn('No published release found (no network or rate limit): the download points at the releases page.')

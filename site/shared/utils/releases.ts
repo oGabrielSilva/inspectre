@@ -11,6 +11,8 @@ export interface Installer {
   name: string
   url: string
   size: number
+  /** SHA-256 GitHub computed for the uploaded file (hex), or null for files uploaded before it did. */
+  sha256: string | null
 }
 
 export interface Release {
@@ -21,6 +23,8 @@ export interface Release {
   publishedAt: string
   prerelease: boolean
   htmlUrl: string
+  /** Release notes in GitHub-flavoured markdown, as written (untrusted text: never rendered as HTML). */
+  notes: string
   installers: Installer[]
 }
 
@@ -41,6 +45,8 @@ const PATTERNS: { platform: PlatformId, kind: InstallerKind, pattern: RegExp }[]
 interface GitHubAsset {
   name: string
   size: number
+  /** `sha256:<hex>`, filled by GitHub for every uploaded asset. */
+  digest?: string | null
   browser_download_url: string
 }
 
@@ -50,6 +56,7 @@ interface GitHubRelease {
   prerelease: boolean
   published_at: string
   html_url: string
+  body?: string | null
   assets?: GitHubAsset[]
 }
 
@@ -63,7 +70,11 @@ function isPublishedRelease(value: unknown): value is GitHubRelease {
 export function mapInstallers(assets: GitHubAsset[]): Installer[] {
   return PATTERNS.flatMap(({ platform, kind, pattern }) => {
     const asset = assets.find(a => pattern.test(a.name))
-    return asset ? [{ platform, kind, name: asset.name, url: asset.browser_download_url, size: asset.size }] : []
+    if (!asset) {
+      return []
+    }
+    const sha256 = /^sha256:([0-9a-f]{64})$/i.exec(asset.digest ?? '')?.[1]?.toLowerCase() ?? null
+    return [{ platform, kind, name: asset.name, url: asset.browser_download_url, size: asset.size, sha256 }]
   })
 }
 
@@ -76,6 +87,7 @@ export function mapReleases(raw: unknown[]): Release[] {
       publishedAt: release.published_at,
       prerelease: release.prerelease === true,
       htmlUrl: release.html_url,
+      notes: release.body ?? '',
       installers: mapInstallers(release.assets ?? []),
     }))
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))

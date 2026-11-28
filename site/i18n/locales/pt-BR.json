@@ -1,7 +1,11 @@
 {
   "meta": {
     "title": "Inspectre: CPU, placa-mãe, memória e GPU do seu PC, de graça",
-    "description": "Programa gratuito e de código aberto que mostra o hardware do PC no Windows 11: processador, placa-mãe, BIOS, TPM, memória por slot e placa de vídeo, com um bench de CPU. Inspirado no CPU-Z."
+    "description": "Programa gratuito e de código aberto que mostra o hardware do PC no Windows 11: processador, placa-mãe, BIOS, TPM, memória por slot e placa de vídeo, com um bench de CPU. Inspirado no CPU-Z.",
+    "releases": {
+      "title": "Versões do Inspectre: notas, downloads e SHA-256",
+      "description": "Todas as versões do Inspectre com data, o que mudou em cada uma e os instaladores para Windows x64, Windows ARM64 e Linux, com o SHA-256 de cada arquivo."
+    }
   },
   "nav": {
     "skip": "Pular para o conteúdo",
@@ -12,7 +16,8 @@
     "download": "Download",
     "faq": "Perguntas",
     "language": "Idioma",
-    "github": "GitHub"
+    "github": "GitHub",
+    "releases": "Versões"
   },
   "theme": "Alternar tema claro e escuro",
   "hero": {
@@ -114,12 +119,43 @@
   },
   "download": {
     "title": "Download",
-    "lead": "Escolha o instalador da sua plataforma. Todos saem do mesmo workflow público no GitHub Actions.",
-    "version": "Versão {version}, publicada em {date}.",
-    "notes": "Notas desta versão",
-    "all": "Todas as versões",
+    "lead": "Todos os arquivos saem do mesmo workflow público no GitHub Actions, a partir do código desta versão.",
+    "recommended": "Recomendado para o seu sistema",
+    "detected": "Pelo navegador, você está no {platform}.",
+    "undetected": "Não reconheci o seu sistema. O Inspectre roda no Windows 10 e 11 (x64 e ARM64) e no Linux x64: escolha o arquivo na lista.",
+    "button": "Baixar {kind}",
+    "meta": "Versão {version}, {size}, publicada em {date}",
+    "whatsNew": "O que há de novo na {version}",
+    "notesLink": "Ver as notas completas",
+    "allLink": "Todas as versões",
+    "requirements": {
+      "title": "Requisitos",
+      "windows": "Windows 10 ou 11, 64 bits (x64 ou ARM64). Testei no Windows 11.",
+      "webview": "WebView2 Runtime: já vem no Windows 11. No Windows 10, se faltar, o instalador baixa da Microsoft (precisa de internet nessa hora).",
+      "linux": "Linux x64 com WebKitGTK 4.1, como Ubuntu 22.04 e Debian 12 ou mais novos.",
+      "admin": "O app roda sem administrador. Só o estado \"TPM habilitado\" pede elevação."
+    },
+    "exeMsi": {
+      "title": "Instalador .exe ou pacote .msi?",
+      "exe": "O .exe é o que eu recomendo: instala só para o seu usuário, sem pedir administrador, e aparece em Configurações > Aplicativos para desinstalar.",
+      "msi": "O .msi instala para todos os usuários do PC e pede administrador. Serve para quem distribui por GPO, Intune ou outra ferramenta de implantação.",
+      "portable": "Ainda não existe versão portátil (.zip). No Linux, o AppImage roda sem instalar."
+    },
+    "files": {
+      "title": "Todos os arquivos da {version}",
+      "platform": "Plataforma",
+      "file": "Arquivo",
+      "size": "Tamanho",
+      "download": "Baixar",
+      "downloadFile": "Baixar {name}",
+      "copy": "Copiar o SHA-256 de {name}",
+      "copied": "SHA-256 copiado",
+      "noHash": "sem SHA-256",
+      "verify": "Para conferir um arquivo baixado, rode no PowerShell e compare com o SHA-256 da lista:"
+    },
     "empty": "Não consegui ler a última versão quando esta página foi gerada. Os instaladores estão na página de releases do GitHub.",
-    "smartscreen": "No Windows, se aparecer \"O Windows protegeu o computador\", clique em \"Mais informações\" e depois em \"Executar assim mesmo\".",
+    "emptyLink": "Abrir as releases no GitHub",
+    "smartscreen": "No Windows, se aparecer \"O Windows protegeu o computador\", clique em \"Mais informações\" e depois em \"Executar assim mesmo\". O instalador não tem assinatura de código.",
     "platforms": {
       "windowsX64": "Windows x64",
       "windowsArm64": "Windows ARM64",
@@ -181,5 +217,18 @@
     "changelog": "Changelog",
     "source": "Código no GitHub",
     "trademark": "CPU-Z é marca registrada da CPUID Inc. O Inspectre é um projeto independente, sem afiliação."
+  },
+  "releases": {
+    "title": "Versões",
+    "lead": "Cada versão do Inspectre, da mais nova para a mais antiga, com o que mudou, a data e os arquivos para baixar.",
+    "home": "Inspectre",
+    "latest": "Atual",
+    "prerelease": "Pré-versão",
+    "files": "Arquivos",
+    "noNotes": "Esta versão não tem notas.",
+    "noFiles": "Esta versão não tem instaladores.",
+    "emptyTitle": "Não consegui ler as versões",
+    "emptyText": "A lista vem da API do GitHub quando o site é gerado, e dessa vez ela não respondeu. As versões continuam no GitHub.",
+    "emptyButton": "Abrir as releases no GitHub"
   }
 }

@@ -22,8 +22,18 @@ describe('mapReleases', () => {
     ])
   })
 
+  it('keeps the SHA-256 GitHub computes for each file, without the prefix', () => {
+    const exe = releases.find(r => r.tag === 'v0.2.0')!.installers[0]!
+    expect(exe.sha256).toBe('3ddd5221bc84ebc021058f0faf04c6ef9683919cd48afb752108dfac6c592fee')
+    expect(releases.find(r => r.prerelease)!.installers[0]!.sha256).toBeNull()
+  })
+
+  it('keeps the release notes as written', () => {
+    expect(releases.find(r => r.tag === 'v0.2.0')!.notes).toContain('### Segurança')
+  })
+
   it('ignores files that are not installers', () => {
-    expect(mapInstallers([{ name: 'Inspectre_0.2.0_x64-setup.exe.sig', size: 1, browser_download_url: 'x' }])).toEqual([])
+    expect(mapInstallers([{ name: 'Inspectre_0.2.0_x64-setup.exe.sig', size: 1, digest: null, browser_download_url: 'x' }])).toEqual([])
   })
 })
 

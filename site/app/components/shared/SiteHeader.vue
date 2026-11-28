@@ -21,6 +21,7 @@ const links = computed(() => [
   { label: t('nav.screens'), to: `${home.value}#capturas` },
   { label: t('nav.download'), to: `${home.value}#download` },
   { label: t('nav.faq'), to: `${home.value}#perguntas` },
+  { label: t('nav.releases'), to: localePath('releases') },
 ])
 </script>
 
