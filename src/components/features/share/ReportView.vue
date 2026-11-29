@@ -2,10 +2,10 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import type { SharedReport } from '@/shared/share/schema';
+import type { SharedView } from '@/shared/share/share';
 import { describeReport } from '@/shared/share/view';
 
-const props = defineProps<{ report: SharedReport }>();
+const props = defineProps<{ report: SharedView }>();
 
 const { t } = useI18n();
 

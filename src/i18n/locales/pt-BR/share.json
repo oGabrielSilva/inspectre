@@ -12,15 +12,15 @@
   "selfReportedHint": "Qualquer pessoa pode montar um link com dados inventados. Use para mostrar e comparar, não como prova.",
   "options": {
     "sections": "O que entra",
-    "serials": "Incluir números de série",
-    "serialsHint": "Placa-mãe e módulos de memória. Desligado, o campo nem aparece no relatório."
+    "identifiers": "Incluir seriais e identificadores",
+    "identifiersHint": "Seriais da placa-mãe e da memória e o nome da máquina. Desligado, eles saem como null."
   },
   "preview": {
     "readable": "Legível",
     "json": "JSON exato",
-    "jsonHint": "Este é o texto exato que vai, comprimido, no link.",
+    "jsonHint": "Este é o texto exato que vai, comprimido, no link. É o mesmo formato da exportação em JSON.",
     "empty": "Nada selecionado.",
-    "noBench": "Sem resultado do bench. Rode o bench na aba Bench para incluir."
+    "noBench": "Sem execução do bench no histórico. Rode o bench na aba Bench para incluir."
   },
   "failed": "Não foi possível ler: {sections}. Essas seções ficam de fora.",
   "actions": {
@@ -38,18 +38,12 @@
   },
   "compare": {
     "title": "Comparar com um link",
-    "description": "Cole um link de relatório do Inspectre. Ele é lido aqui mesmo, sem acessar a internet.",
+    "description": "Cole um link de relatório do Inspectre para usar como base. Ele é lido aqui mesmo, sem acessar a internet.",
     "placeholder": "https://ogabrielsilva.github.io/inspectre/r/#v1.…",
-    "action": "Comparar",
-    "clear": "Limpar",
-    "needLocal": "Rode o bench para comparar com o seu resultado.",
+    "action": "Usar como base",
+    "group": "Link colado",
     "noBench": "Esse relatório não tem resultado do bench.",
-    "noRows": "Nenhuma carga em comum para comparar.",
-    "other": "Outro relatório",
-    "mine": "Este PC",
-    "diff": "Diferença",
-    "unknownCpu": "CPU não informada",
-    "createdOn": "Gerado em {date} pelo Inspectre {version}"
+    "source": "Base: {cpu}, gerado em {date} pelo Inspectre {version}"
   },
   "errors": {
     "format": "Isso não parece um link de relatório do Inspectre.",
@@ -59,6 +53,7 @@
     "invalid": "O conteúdo do link não é um relatório válido."
   },
   "sections": {
+    "os": "Sistema",
     "cpu": "CPU",
     "mainboard": "Placa-mãe",
     "memory": "Memória",
@@ -70,7 +65,6 @@
     "vendor": "Fabricante",
     "codename": "Codinome",
     "socket": "Soquete",
-    "familyModelStepping": "Família / modelo / stepping",
     "coresThreads": "Núcleos / threads",
     "baseClock": "Clock base",
     "maxClock": "Clock máximo",
@@ -105,12 +99,22 @@
     "singleThread": "1 thread",
     "multiThread": "Multi-thread",
     "threads": "Threads",
-    "scaling": "Escala"
+    "osName": "Sistema operacional",
+    "kernel": "Kernel",
+    "arch": "Arquitetura",
+    "hostname": "Nome da máquina",
+    "benchCpu": "CPU medida",
+    "benchDate": "Data do bench",
+    "benchVersion": "Versão do bench"
   },
   "values": {
     "yes": "Sim",
     "no": "Não",
-    "firmware": { "bios": "BIOS legado", "uefi": "UEFI", "unknown": "Desconhecido" },
+    "firmware": {
+      "bios": "BIOS legado",
+      "uefi": "UEFI",
+      "unknown": "Desconhecido"
+    },
     "channels": {
       "single": "Single",
       "dual": "Dual",

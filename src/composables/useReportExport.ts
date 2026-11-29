@@ -38,7 +38,8 @@ const PROBES: Array<[Exclude<ReportSectionId, 'bench'>, string]> = [
 
 const exporting = ref(false);
 
-async function collect(): Promise<{ data: ReportData; errors: ReportError[] }> {
+/** Lê todas as seções locais; usado pela exportação e pelo link compartilhável. */
+export async function collectReportData(): Promise<{ data: ReportData; errors: ReportError[] }> {
   const errors: ReportError[] = [];
   const read = async <T>(section: ReportSectionId, command: string): Promise<T | null> => {
     try {
@@ -74,7 +75,7 @@ async function exportReport(options: ExportOptions): Promise<ExportResult> {
   if (exporting.value) return { path: null, errors: [] };
   exporting.value = true;
   try {
-    const [{ data, errors }, appVersion] = await Promise.all([collect(), getVersion()]);
+    const [{ data, errors }, appVersion] = await Promise.all([collectReportData(), getVersion()]);
     const report = buildReport({
       data,
       errors,

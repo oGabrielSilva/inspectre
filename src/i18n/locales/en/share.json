@@ -1,0 +1,140 @@
+{
+  "trigger": "Share report",
+  "dialog": {
+    "title": "Share report",
+    "description": "Creates a link with the report inside it. Nothing is sent: the link only leaves your computer when you paste it somewhere."
+  },
+  "notice": {
+    "title": "Anyone with the link sees everything in the preview",
+    "description": "The whole report goes in the link, after the #. The page that opens the link does not receive this data, but a link you already sent cannot be deleted."
+  },
+  "selfReported": "Self-reported, not verified",
+  "selfReportedHint": "Anyone can build a link with made-up data. Use it to show and compare, not as proof.",
+  "options": {
+    "sections": "What goes in",
+    "identifiers": "Include serials and identifiers",
+    "identifiersHint": "Mainboard and memory serials and the computer name. When off, they go out as null."
+  },
+  "preview": {
+    "readable": "Readable",
+    "json": "Exact JSON",
+    "jsonHint": "This is the exact text that goes, compressed, in the link. It is the same format as the JSON export.",
+    "empty": "Nothing selected.",
+    "noBench": "No bench run in the history. Run the bench in the Bench tab to include it."
+  },
+  "failed": "Could not read: {sections}. Those sections are left out.",
+  "actions": {
+    "generate": "Create link and copy",
+    "copy": "Copy again",
+    "close": "Close"
+  },
+  "result": {
+    "label": "Generated link",
+    "size": "{chars} characters",
+    "copied": "Link copied. Nothing was sent.",
+    "copyFailed": "Could not copy. Select the link and copy it by hand.",
+    "tooLarge": "The report is too large for a link. Uncheck a section.",
+    "viewerPending": "The page that opens the link ships with the landing page."
+  },
+  "compare": {
+    "title": "Compare with a link",
+    "description": "Paste an Inspectre report link to use as the baseline. It is read right here, without going online.",
+    "placeholder": "https://ogabrielsilva.github.io/inspectre/r/#v1.…",
+    "action": "Use as baseline",
+    "group": "Pasted link",
+    "noBench": "This report has no bench result.",
+    "source": "Baseline: {cpu}, generated on {date} by Inspectre {version}"
+  },
+  "errors": {
+    "format": "This does not look like an Inspectre report link.",
+    "version": "The link comes from a newer version of Inspectre.",
+    "corrupt": "The link is cut off or corrupted.",
+    "too-large": "The link is too large.",
+    "invalid": "The link content is not a valid report."
+  },
+  "sections": {
+    "os": "System",
+    "cpu": "CPU",
+    "mainboard": "Mainboard",
+    "memory": "Memory",
+    "graphics": "Graphics",
+    "bench": "Bench"
+  },
+  "fields": {
+    "name": "Name",
+    "vendor": "Vendor",
+    "codename": "Codename",
+    "socket": "Socket",
+    "coresThreads": "Cores / threads",
+    "baseClock": "Base clock",
+    "maxClock": "Max clock",
+    "l1d": "L1 data cache",
+    "l1i": "L1 instruction cache",
+    "l2": "L2 cache",
+    "l3": "L3 cache",
+    "instructionSets": "Instructions",
+    "manufacturer": "Manufacturer",
+    "product": "Model",
+    "version": "Revision",
+    "serial": "Serial number",
+    "biosVendor": "BIOS",
+    "biosVersion": "BIOS version",
+    "biosDate": "BIOS date",
+    "firmware": "Firmware",
+    "secureBoot": "Secure Boot",
+    "tpm": "TPM",
+    "total": "Total",
+    "slots": "Slots used",
+    "channels": "Channels",
+    "ecc": "ECC",
+    "size": "Size",
+    "type": "Type",
+    "speed": "Speed",
+    "configuredSpeed": "Configured speed",
+    "partNumber": "Part number",
+    "gpuVendor": "Vendor",
+    "gpuKind": "Type",
+    "dedicatedMemory": "Dedicated memory",
+    "driver": "Driver",
+    "singleThread": "1 thread",
+    "multiThread": "Multi-thread",
+    "threads": "Threads",
+    "osName": "Operating system",
+    "kernel": "Kernel",
+    "arch": "Architecture",
+    "hostname": "Computer name",
+    "benchCpu": "Measured CPU",
+    "benchDate": "Bench date",
+    "benchVersion": "Bench version"
+  },
+  "values": {
+    "yes": "Yes",
+    "no": "No",
+    "firmware": {
+      "bios": "Legacy BIOS",
+      "uefi": "UEFI",
+      "unknown": "Unknown"
+    },
+    "channels": {
+      "single": "Single",
+      "dual": "Dual",
+      "triple": "Triple",
+      "quad": "Quad",
+      "unknown": "Unknown"
+    },
+    "gpuVendor": {
+      "nvidia": "NVIDIA",
+      "amd": "AMD",
+      "intel": "Intel",
+      "microsoft": "Microsoft",
+      "qualcomm": "Qualcomm",
+      "other": "Other"
+    },
+    "gpuKind": {
+      "dedicated": "Dedicated",
+      "integrated": "Integrated",
+      "software": "Software",
+      "unknown": "Unknown"
+    }
+  }
+}

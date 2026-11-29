@@ -1,58 +1,34 @@
 import { getVersion } from '@tauri-apps/api/app';
-import { invoke } from '@tauri-apps/api/core';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, shallowRef, watch } from 'vue';
 
-import { useBenchRunner } from '@/composables/useBenchRunner';
+import { collectReportData } from '@/composables/useReportExport';
+import type { ReportData, ReportError } from '@/shared/report/build';
 import { buildShareUrl, encodeReportPayload } from '@/shared/share/codec';
-import {
-  buildReport,
-  defaultShareOptions,
-  localDate,
-  serializeReport,
-  type ReportSection,
-  type ReportSources,
-} from '@/shared/share/report';
+import { buildShareReport, defaultShareOptions, serializeReport } from '@/shared/share/share';
 import { logger } from '@/utils/logger';
 
-type ProbeSection = Exclude<ReportSection, 'bench'>;
-
-const PROBES: Record<ProbeSection, string> = {
-  cpu: 'cpu_info',
-  mainboard: 'mainboard_info',
-  memory: 'memory_info',
-  graphics: 'graphics_info',
-};
+type Loaded = { data: ReportData; errors: ReportError[]; appVersion: string; now: Date };
 
 /**
  * Estado do painel "Compartilhar relatório".
  *
- * Nada aqui fala com a rede: os dados vêm dos probes locais, o link é montado
- * na memória e "copiar" só escreve na área de transferência. O relatório só
- * sai da máquina quando o usuário cola o link em algum lugar.
+ * Nada aqui fala com a rede: os dados vêm dos probes locais e do histórico do
+ * bench (a mesma coleta da exportação), o link é montado na memória e
+ * "copiar" só escreve na área de transferência. O relatório só sai da
+ * máquina quando o usuário cola o link em algum lugar.
  */
-export function useShareReport() {
-  const bench = useBenchRunner();
-  const probed = ref<Omit<ReportSources, 'bench'>>({
-    cpu: null,
-    mainboard: null,
-    memory: null,
-    graphics: null,
-  });
-  const failed = ref<ProbeSection[]>([]);
+export function useShareReport(locale: () => string) {
+  const loaded = shallowRef<Loaded | null>(null);
   const loading = ref(false);
-  const appVersion = ref('');
   const options = reactive(defaultShareOptions());
   const link = ref<string | null>(null);
 
   const report = computed(() =>
-    buildReport({ ...probed.value, bench: bench.report.value }, options, {
-      appVersion: appVersion.value,
-      createdOn: localDate(),
-    }),
+    loaded.value ? buildShareReport({ ...loaded.value, locale: locale() }, options) : null,
   );
 
   /** O texto exato que vai no link. */
-  const preview = computed(() => serializeReport(report.value));
+  const preview = computed(() => (report.value ? serializeReport(report.value) : ''));
 
   // Um link gerado antes de mudar as opções não bate mais com a prévia.
   watch(preview, () => {
@@ -62,32 +38,19 @@ export function useShareReport() {
   async function load() {
     loading.value = true;
     try {
-      const sections = Object.keys(PROBES) as ProbeSection[];
-      const [version, ...results] = await Promise.allSettled([
-        getVersion(),
-        ...sections.map((section) => invoke(PROBES[section])),
+      const [{ data, errors }, appVersion] = await Promise.all([
+        collectReportData(),
+        getVersion().catch(() => ''),
       ]);
-      appVersion.value = version.status === 'fulfilled' ? version.value : '';
-
-      const next = { ...probed.value };
-      const errors: ProbeSection[] = [];
-      sections.forEach((section, i) => {
-        const result = results[i]!;
-        if (result.status === 'fulfilled') {
-          (next as Record<ProbeSection, unknown>)[section] = result.value;
-        } else {
-          errors.push(section);
-          logger.warn('probe falhou no relatório', section, result.reason);
-        }
-      });
-      probed.value = next;
-      failed.value = errors;
+      // A hora fica fixa desde a leitura, para a prévia não mudar sozinha.
+      loaded.value = { data, errors, appVersion, now: new Date() };
     } finally {
       loading.value = false;
     }
   }
 
   async function generate(): Promise<string> {
+    if (!preview.value) throw new Error('relatório ainda não carregado');
     const url = buildShareUrl(await encodeReportPayload(preview.value));
     link.value = url;
     return url;
@@ -104,5 +67,5 @@ export function useShareReport() {
     }
   }
 
-  return { options, report, preview, link, loading, failed, load, generate, copy };
+  return { options, report, preview, link, loading, load, generate, copy };
 }

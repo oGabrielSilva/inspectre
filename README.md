@@ -30,7 +30,7 @@ Binário não assinado. Na primeira execução no Windows aparece o aviso "Windo
 - **Relatório**: exporta tudo que o app lê em TXT, HTML ou [JSON documentado](docs/relatorio-json.md), localmente, com seriais, nome da máquina e horário de boot ocultos por padrão.
 - **pt-BR e inglês**: segue o idioma do sistema e troca no cabeçalho.
 - **Captura integrada**: print do conteúdo da janela direto do app, salvo onde você escolher, sem chrome do Windows na imagem.
-- **Relatório compartilhável**: link com o relatório de hardware e o bench dentro dele, sem servidor e sem conta. Prévia do texto exato antes de gerar, números de série ocultos por padrão e comparação do bench com outro link. Detalhes em [docs/relatorio-compartilhavel.md](docs/relatorio-compartilhavel.md).
+- **Relatório compartilhável**: link com o relatório de hardware e o bench dentro dele, sem servidor e sem conta. Usa o mesmo JSON da exportação, com prévia do texto exato antes de gerar, seriais e identificadores ocultos por padrão e comparação do bench com outro link. Detalhes em [docs/relatorio-compartilhavel.md](docs/relatorio-compartilhavel.md).
 
 ![Aba Placa-mãe](public/inspectre/mainboard.png)
 
@@ -115,7 +115,7 @@ src/                       Frontend Vue 3
 data/bench-reference.json  CPUs de referência (só medições reais)
 docs/                      Formato do relatório JSON e da tabela de referência
   shared/generated/        Tipos gerados por ts-rs (não editar à mão)
-  shared/share/            Formato e link do relatório compartilhável
+  shared/share/            Link do relatório compartilhável
 
 src-tauri/
   src/commands/            Borda Tauri por domínio (captura, streams ao vivo, bench)

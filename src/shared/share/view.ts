@@ -1,34 +1,42 @@
-// Leitura de um relatório compartilhado: abrir o link, montar a versão
-// legível e comparar o bench. Serve ao app (prévia e "comparar com um link")
-// e à página `/r/` da landing page, que importa este módulo.
+// Leitura de um relatório compartilhado: abrir o link e montar a versão
+// legível. Serve ao app (prévia e comparação com um link) e à página `/r/`
+// da landing page, que importa este módulo.
 //
 // Tudo aqui é texto puro para o template; nada vira HTML, então conteúdo
 // malicioso num link aparece como texto e não executa.
 
+import { WORKLOADS } from '@/shared/bench/compare';
 import { formatBytes, formatCacheSize, formatMhz, formatThroughput } from '@/shared/format';
+import type { ReportSectionId } from '@/shared/report/build';
 
 import { decodeReportPayload, extractPayload, ShareLinkError } from './codec';
-import { parseReport, REPORT_SECTIONS, ReportFormatError, type ReportSection } from './report';
-import type { BenchWorkloadId, SharedBench, SharedReport } from './schema';
+import { parseSharedReport, SHARE_SECTIONS, SharedReportError, type SharedView } from './share';
 
 export type Translate = (key: string, params?: Record<string, unknown>) => string;
 
 export type ViewRow = { key: string; value: string };
 export type ViewGroup = { title: string | null; rows: ViewRow[] };
-export type ViewSection = { section: ReportSection; groups: ViewGroup[] };
+export type ViewSection = { section: ReportSectionId; groups: ViewGroup[] };
 
 export type OpenResult =
-  | { ok: true; report: SharedReport }
+  | { ok: true; report: SharedView }
   | { ok: false; code: 'format' | 'version' | 'corrupt' | 'too-large' | 'invalid' };
+
+/** Unidade de cada carga do bench (a mesma da comparação da aba Bench). */
+export const BENCH_UNITS: Record<string, string> = {
+  sha256: 'B/s',
+  aes256: 'B/s',
+  prime: 'numbers/s',
+};
 
 /** Abre um link (ou só o fragmento) sem lançar exceção. */
 export async function openReportLink(input: string): Promise<OpenResult> {
   try {
     const json = await decodeReportPayload(extractPayload(input));
-    return { ok: true, report: parseReport(json) };
+    return { ok: true, report: parseSharedReport(json) };
   } catch (error) {
     if (error instanceof ShareLinkError) return { ok: false, code: error.code };
-    if (error instanceof ReportFormatError) return { ok: false, code: 'invalid' };
+    if (error instanceof SharedReportError) return { ok: false, code: 'invalid' };
     throw error;
   }
 }
@@ -43,10 +51,11 @@ const yesNo = (t: Translate, value: boolean | null) =>
   value === null ? null : t(value ? 'share.values.yes' : 'share.values.no');
 const mhz = (value: number | null) => (value === null ? null : formatMhz(value));
 const cache = (kb: number | null) => (kb === null ? null : formatCacheSize(kb));
+const mts = (value: number | null) => (value === null ? null : `${value} MT/s`);
 
-export function describeReport(report: SharedReport, t: Translate): ViewSection[] {
+export function describeReport(report: SharedView, t: Translate): ViewSection[] {
   const out: ViewSection[] = [];
-  for (const section of REPORT_SECTIONS) {
+  for (const section of SHARE_SECTIONS) {
     const groups = describeSection(report, section, t);
     if (groups) out.push({ section, groups });
   }
@@ -54,11 +63,26 @@ export function describeReport(report: SharedReport, t: Translate): ViewSection[
 }
 
 function describeSection(
-  report: SharedReport,
-  section: ReportSection,
+  report: SharedView,
+  section: ReportSectionId,
   t: Translate,
 ): ViewGroup[] | null {
   switch (section) {
+    case 'os': {
+      const o = report.os;
+      if (!o) return null;
+      return [
+        {
+          title: null,
+          rows: rows([
+            ['osName', o.longVersion ?? o.name],
+            ['kernel', o.kernelVersion],
+            ['arch', o.arch],
+            ['hostname', o.hostname],
+          ]),
+        },
+      ];
+    }
     case 'cpu': {
       const c = report.cpu;
       if (!c) return null;
@@ -70,7 +94,6 @@ function describeSection(
             ['vendor', c.vendor],
             ['codename', c.codename],
             ['socket', c.socket],
-            ['familyModelStepping', `${c.family} / ${c.model} / ${c.stepping}`],
             ['coresThreads', `${c.cores} / ${c.threads}`],
             ['baseClock', mhz(c.baseClockMhz)],
             ['maxClock', mhz(c.maxClockMhz)],
@@ -94,10 +117,10 @@ function describeSection(
             ['product', b.product],
             ['version', b.version],
             ['serial', b.serial],
-            ['biosVendor', b.bios.vendor],
-            ['biosVersion', b.bios.version],
-            ['biosDate', b.bios.releaseDate],
-            ['firmware', t(`share.values.firmware.${b.bios.firmwareType}`)],
+            ['biosVendor', b.biosVendor],
+            ['biosVersion', b.biosVersion],
+            ['biosDate', b.biosDate],
+            ['firmware', t(`share.values.firmware.${b.firmwareType}`)],
             ['secureBoot', yesNo(t, b.secureBoot)],
             ['tpm', b.tpmSpecVersion],
           ]),
@@ -122,11 +145,8 @@ function describeSection(
           rows: rows([
             ['size', formatBytes(mod.sizeBytes)],
             ['type', mod.memoryType],
-            ['speed', mod.speedMhz === null ? null : `${mod.speedMhz} MT/s`],
-            [
-              'configuredSpeed',
-              mod.configuredSpeedMhz === null ? null : `${mod.configuredSpeedMhz} MT/s`,
-            ],
+            ['speed', mts(mod.speedMhz)],
+            ['configuredSpeed', mts(mod.configuredSpeedMhz)],
             ['manufacturer', mod.manufacturer],
             ['partNumber', mod.partNumber],
             ['serial', mod.serial],
@@ -150,54 +170,24 @@ function describeSection(
     case 'bench': {
       const b = report.bench;
       if (!b) return null;
-      return b.workloads.map((w) => ({
-        title: t(`bench.workloads.${w.id}`),
-        rows: rows([
-          ['singleThread', formatThroughput(w.singleThread, w.unit)],
-          ['multiThread', formatThroughput(w.multiThread, w.unit)],
-          ['threads', String(w.threads)],
-          ['scaling', `${w.scaling.toFixed(2)}x`],
-        ]),
-      }));
+      return [
+        {
+          title: null,
+          rows: rows([
+            ['benchCpu', b.cpuName],
+            ['benchDate', b.recordedOn],
+            ['benchVersion', String(b.summary.benchVersion)],
+            ['threads', String(b.threads)],
+          ]),
+        },
+        ...WORKLOADS.map((key) => ({
+          title: t(`bench.workloads.${key}`),
+          rows: rows([
+            ['singleThread', formatThroughput(b.summary.results[key].single, BENCH_UNITS[key]!)],
+            ['multiThread', formatThroughput(b.summary.results[key].multi, BENCH_UNITS[key]!)],
+          ]),
+        })),
+      ];
     }
   }
-}
-
-export type BenchComparisonRow = {
-  id: BenchWorkloadId;
-  mode: 'singleThread' | 'multiThread';
-  unit: string;
-  mine: number;
-  other: number;
-  /** mine / other; `null` quando o outro valor é zero. */
-  ratio: number | null;
-};
-
-/** Compara carga a carga; ignora o que não tem par com a mesma unidade. */
-export function compareBench(mine: SharedBench, other: SharedBench): BenchComparisonRow[] {
-  if (mine.benchVersion !== other.benchVersion) return [];
-  const out: BenchComparisonRow[] = [];
-  for (const w of mine.workloads) {
-    const o = other.workloads.find((x) => x.id === w.id);
-    if (!o || o.unit !== w.unit) continue;
-    for (const mode of ['singleThread', 'multiThread'] as const) {
-      out.push({
-        id: w.id,
-        mode,
-        unit: w.unit,
-        mine: w[mode],
-        other: o[mode],
-        ratio: o[mode] > 0 ? w[mode] / o[mode] : null,
-      });
-    }
-  }
-  return out;
-}
-
-/** Diferença relativa com sinal: 1.23 vira "+23%". */
-export function formatRatio(ratio: number | null): string {
-  if (ratio === null) return '';
-  const percent = Math.round((ratio - 1) * 100);
-  if (percent === 0) return '0%';
-  return `${percent > 0 ? '+' : ''}${percent}%`;
 }

@@ -1,20 +1,30 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 
-import { BOARD_SERIAL, sources } from '@/shared/share/__tests__/fixtures';
+import {
+  benchEntry,
+  BOARD_SERIAL,
+  cpu,
+  graphics,
+  HOSTNAME,
+  mainboard,
+  memory,
+  os,
+} from '@/shared/report/__tests__/fixtures';
 import { decodeReportPayload, extractPayload, VIEWER_URL } from '@/shared/share/codec';
 
 const invoke = vi.fn();
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: (...args: unknown[]) => invoke(...args) }));
-vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
 vi.mock('@tauri-apps/api/app', () => ({ getVersion: vi.fn(async () => '0.7.0') }));
 
 const byCommand: Record<string, unknown> = {
-  cpu_info: sources.cpu,
-  mainboard_info: sources.mainboard,
-  memory_info: sources.memory,
-  graphics_info: sources.graphics,
+  os_info: os,
+  cpu_info: cpu,
+  mainboard_info: mainboard,
+  memory_info: memory,
+  graphics_info: graphics,
+  bench_history: [benchEntry('novo'), benchEntry('antigo', 0.5)],
 };
 
 describe('useShareReport', () => {
@@ -37,27 +47,31 @@ describe('useShareReport', () => {
 
   async function loaded() {
     const { useShareReport } = await import('@/composables/useShareReport');
-    const share = useShareReport();
+    const share = useShareReport(() => 'pt-BR');
     await share.load();
     return share;
   }
 
-  it('carrega os quatro probes locais e não toca a rede', async () => {
+  it('lê só dados locais (probes e histórico do bench) e não toca a rede', async () => {
     const share = await loaded();
     expect(invoke.mock.calls.map((c) => c[0]).sort()).toEqual([
+      'bench_history',
       'cpu_info',
       'graphics_info',
       'mainboard_info',
       'memory_info',
+      'os_info',
     ]);
-    expect(share.report.value.appVersion).toBe('0.7.0');
+    expect(share.report.value?.generator.version).toBe('0.7.0');
+    expect(share.report.value?.bench?.id).toBe('novo');
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('começa sem seriais e sem link gerado', async () => {
+  it('começa sem identificadores e sem link gerado', async () => {
     const share = await loaded();
-    expect(share.options.includeSerials).toBe(false);
+    expect(share.options.includeIdentifiers).toBe(false);
     expect(share.preview.value).not.toContain(BOARD_SERIAL);
+    expect(share.preview.value).not.toContain(HOSTNAME);
     expect(share.link.value).toBeNull();
     expect(writeText).not.toHaveBeenCalled();
   });
@@ -68,6 +82,14 @@ describe('useShareReport', () => {
     expect(url.startsWith(`${VIEWER_URL}#v1.`)).toBe(true);
     expect(await decodeReportPayload(extractPayload(url))).toBe(share.preview.value);
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('a prévia não muda sozinha: a hora fica fixa desde a leitura', async () => {
+    const share = await loaded();
+    const before = share.preview.value;
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await nextTick();
+    expect(share.preview.value).toBe(before);
   });
 
   it('copiar só põe o link na área de transferência', async () => {
@@ -81,30 +103,19 @@ describe('useShareReport', () => {
   it('mudar uma opção descarta o link antigo, que não bate mais com a prévia', async () => {
     const share = await loaded();
     await share.generate();
-    share.options.includeSerials = true;
+    share.options.includeIdentifiers = true;
     await nextTick();
     expect(share.link.value).toBeNull();
     expect(share.preview.value).toContain(BOARD_SERIAL);
   });
 
-  it('um probe que falha só deixa a seção vazia', async () => {
+  it('um probe que falha deixa a seção vazia e registrada em errors', async () => {
     invoke.mockImplementation(async (command: string) => {
       if (command === 'memory_info') throw { code: 'wmi' };
       return byCommand[command];
     });
     const share = await loaded();
-    expect(share.report.value.memory).toBeNull();
-    expect(share.report.value.cpu).not.toBeNull();
-    expect(share.failed.value).toEqual(['memory']);
-  });
-
-  it('usa o último resultado do bench, quando existe', async () => {
-    const share = await loaded();
-    expect(share.report.value.bench).toBeNull();
-
-    const { useBenchRunner } = await import('@/composables/useBenchRunner');
-    useBenchRunner().report.value = sources.bench;
-    await nextTick();
-    expect(share.report.value.bench?.workloads).toHaveLength(3);
+    expect(share.report.value?.memory).toBeNull();
+    expect(share.report.value?.errors).toEqual([{ section: 'memory', code: 'wmi' }]);
   });
 });

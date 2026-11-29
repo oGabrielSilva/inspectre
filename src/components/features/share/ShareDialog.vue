@@ -5,13 +5,13 @@ import { useI18n } from 'vue-i18n';
 import ReportView from '@/components/features/share/ReportView.vue';
 import { useShareReport } from '@/composables/useShareReport';
 import { ShareLinkError } from '@/shared/share/codec';
-import { REPORT_SECTIONS } from '@/shared/share/report';
+import { parseSharedReport, SHARE_SECTIONS } from '@/shared/share/share';
 import { logger } from '@/utils/logger';
 
 const open = defineModel<boolean>('open', { default: false });
 
-const { t } = useI18n();
-const share = useShareReport();
+const { t, locale } = useI18n();
+const share = useShareReport(() => locale.value);
 const generating = ref(false);
 const status = ref<'copied' | 'copyFailed' | 'tooLarge' | null>(null);
 
@@ -35,10 +35,19 @@ const tabs = computed(() => [
   { label: t('share.preview.json'), slot: 'json' as const, icon: 'i-lucide-braces' },
 ]);
 
-const hasAnySection = computed(() => REPORT_SECTIONS.some((s) => share.report.value[s] !== null));
+const report = computed(() => share.report.value);
+
+const hasAnySection = computed(() =>
+  SHARE_SECTIONS.some((s) => report.value !== null && report.value[s] !== null),
+);
+
+// A versão legível sai do próprio JSON da prévia, lido como quem recebe o link.
+const readable = computed(() =>
+  share.preview.value ? parseSharedReport(share.preview.value) : null,
+);
 
 const failedLabel = computed(() =>
-  share.failed.value.map((s) => t(`share.sections.${s}`)).join(', '),
+  (report.value?.errors ?? []).map((e) => t(`share.sections.${e.section}`)).join(', '),
 );
 
 async function onGenerate() {
@@ -93,24 +102,24 @@ async function onCopyAgain() {
           <div class="text-xs font-medium">{{ t('share.options.sections') }}</div>
           <div class="flex flex-wrap gap-x-4 gap-y-2">
             <UCheckbox
-              v-for="section in REPORT_SECTIONS"
+              v-for="section in SHARE_SECTIONS"
               :key="section"
               v-model="share.options.sections[section]"
               :label="t(`share.sections.${section}`)"
             />
           </div>
           <USwitch
-            v-model="share.options.includeSerials"
-            :label="t('share.options.serials')"
-            :description="t('share.options.serialsHint')"
+            v-model="share.options.includeIdentifiers"
+            :label="t('share.options.identifiers')"
+            :description="t('share.options.identifiersHint')"
           />
         </div>
 
-        <p v-if="share.failed.value.length" class="text-error text-xs">
+        <p v-if="failedLabel" class="text-error text-xs">
           {{ t('share.failed', { sections: failedLabel }) }}
         </p>
         <p
-          v-if="share.options.sections.bench && !share.report.value.bench"
+          v-if="report && share.options.sections.bench && !report.bench"
           class="text-dimmed text-xs"
         >
           {{ t('share.preview.noBench') }}
@@ -119,7 +128,7 @@ async function onCopyAgain() {
         <UTabs :items="tabs" size="sm" variant="link">
           <template #readable>
             <div class="max-h-72 overflow-auto pt-2">
-              <ReportView v-if="hasAnySection" :report="share.report.value" />
+              <ReportView v-if="readable && hasAnySection" :report="readable" />
               <p v-else class="text-dimmed text-sm">{{ t('share.preview.empty') }}</p>
             </div>
           </template>
