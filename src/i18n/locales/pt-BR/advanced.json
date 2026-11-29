@@ -23,9 +23,12 @@
   },
   "install": {
     "title": "Como instalar o PawnIO",
-    "steps": "Baixe o instalador oficial em pawnio.eu, execute e reabra o Inspectre como administrador. O Inspectre não instala drivers sozinho.",
-    "open": "Abrir pawnio.eu",
-    "remove": "Para remover depois: Configurações > Aplicativos > PawnIO > Desinstalar, ou rode \"C:\\Program Files\\PawnIO\\uninstall.exe\"."
+    "steps": "Abra o Terminal ou o PowerShell e instale o pacote oficial pelo winget:",
+    "after": "Depois, abra o Inspectre como administrador. O Inspectre não instala drivers sozinho.",
+    "open": "Ou baixe o instalador em pawnio.eu",
+    "remove": "Para remover depois, rode o comando abaixo ou use Configurações > Aplicativos > PawnIO > Desinstalar.",
+    "copy": "Copiar",
+    "copied": "Copiado"
   },
   "risks": {
     "title": "Antes de ligar",

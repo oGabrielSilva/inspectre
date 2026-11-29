@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import AdvancedCommand from '@/components/features/advanced/AdvancedCommand.vue';
 import AdvancedCpuCard from '@/components/features/advanced/AdvancedCpuCard.vue';
 import AdvancedMemoryCard from '@/components/features/advanced/AdvancedMemoryCard.vue';
 import AdvancedSpdCard from '@/components/features/advanced/AdvancedSpdCard.vue';
@@ -9,6 +10,7 @@ import AppButton from '@/components/ui/AppButton.vue';
 import AppCard from '@/components/ui/AppCard.vue';
 import AppDataRow from '@/components/ui/AppDataRow.vue';
 import { useAdvancedMode } from '@/composables/useAdvancedMode';
+import { PAWNIO_INSTALL_COMMAND, PAWNIO_UNINSTALL_COMMAND } from '@/shared/pawnio';
 
 const { t } = useI18n();
 const { status, snapshot, loading, error, refresh, setEnabled, openOfficialSite } =
@@ -98,13 +100,18 @@ async function onConfirm() {
       >
         <div class="space-y-3 text-sm">
           <p>{{ t('advanced.install.steps') }}</p>
+          <AdvancedCommand :command="PAWNIO_INSTALL_COMMAND" />
+          <p class="text-muted">{{ t('advanced.install.after') }}</p>
           <AppButton
             :label="t('advanced.install.open')"
             icon="i-lucide-external-link"
+            color="neutral"
+            variant="link"
             size="sm"
             @click="openOfficialSite()"
           />
           <p class="text-muted">{{ t('advanced.install.remove') }}</p>
+          <AdvancedCommand :command="PAWNIO_UNINSTALL_COMMAND" />
         </div>
       </AppCard>
 

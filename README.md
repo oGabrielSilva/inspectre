@@ -72,11 +72,11 @@ Sem o modo avançado, os sensores de temperatura aparecem como `N/A` na maioria 
 
 Desligado por padrão. Na aba **Avançado**, o usuário liga o modo de forma explícita. O Inspectre não instala driver: ele usa o PawnIO que já estiver instalado.
 
-1. Instale o PawnIO pelo site oficial, [pawnio.eu](https://pawnio.eu). O instalador é o `PawnIO_setup.exe`, de [namazso/PawnIO.Setup](https://github.com/namazso/PawnIO.Setup).
+1. Instale o PawnIO pelo pacote oficial no winget: `winget install --id namazso.PawnIO --exact`. Também dá para baixar o instalador em [pawnio.eu](https://pawnio.eu).
 2. Abra o Inspectre como administrador. O driver só aceita conexões de administradores e do SYSTEM.
 3. Ligue o modo avançado na aba Avançado.
 
-Para remover o PawnIO, vá em Configurações > Aplicativos > PawnIO > Desinstalar, ou rode `C:\Program Files\PawnIO\uninstall.exe`.
+Para remover o PawnIO: `winget uninstall --id namazso.PawnIO --exact`, ou Configurações > Aplicativos > PawnIO > Desinstalar.
 
 Regras:
 

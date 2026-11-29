@@ -1,0 +1,3 @@
+# Blobs dos módulos ficam só na máquina de quem desenvolve; não vão para o git.
+*.bin
+COPYING
