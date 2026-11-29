@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// O cabeçalho do modal fica fixo e só o corpo rola: uma única área rolável,
+// com o texto das licenças quebrando linha em vez de rolar de lado.
 import { useI18n } from 'vue-i18n';
 
 import { useThirdPartyNotices } from '@/composables/useThirdPartyNotices';
@@ -11,7 +13,7 @@ const notices = useThirdPartyNotices();
   <UModal
     :title="t('shell.about.title')"
     :description="t('shell.about.description')"
-    :ui="{ content: 'max-w-2xl' }"
+    :ui="{ content: 'max-w-2xl', body: 'min-h-0 overflow-y-auto' }"
     @update:open="(open: boolean) => open && notices.load()"
   >
     <UButton
@@ -25,7 +27,7 @@ const notices = useThirdPartyNotices();
       <h3 class="mb-2 text-sm font-semibold">{{ t('shell.about.licenses') }}</h3>
       <pre
         v-if="notices.text.value"
-        class="bg-muted max-h-[60vh] overflow-auto rounded-md p-3 font-mono text-xs whitespace-pre-wrap"
+        class="bg-muted rounded-md p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap"
         >{{ notices.text.value }}</pre>
       <p v-else-if="notices.failed.value" class="text-error text-sm">
         {{ t('shell.about.loadFailed') }}
