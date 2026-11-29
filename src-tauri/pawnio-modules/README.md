@@ -13,7 +13,13 @@ Um arquivo que faltar vira "módulo ausente" na seção correspondente. O app co
 
 Origem: o release oficial de [namazso/PawnIO.Modules](https://github.com/namazso/PawnIO.Modules/releases), um zip com os `.bin` assinados. Os módulos são LGPL-2.1, e o binário assinado pode ser redistribuído. O driver oficial só carrega módulos assinados pela chave do autor, então um `.bin` alterado ou de outra origem é recusado pelo próprio driver.
 
-Os `.bin` **não vão para o git** (`.gitignore` desta pasta). Para desenvolver, baixe o release e copie os quatro arquivos para cá. Versão usada nos testes locais: `release_0_2_12.zip` (0.2.12, SHA-256 do zip `09698897ce19b92f1043a2e322cfcf0b1fe823e0b576971b178a65244fb0af9d`).
+Os `.bin` **não vão para o git** (`.gitignore` desta pasta). Para baixar, rode na raiz do repositório:
+
+```bash
+bash scripts/fetch-pawnio-modules.sh
+```
+
+O script baixa o `release_0_2_12.zip` oficial e confere o SHA-256 do zip (`09698897ce19b92f1043a2e322cfcf0b1fe823e0b576971b178a65244fb0af9d`) e de cada módulo. Se algum divergir, ele aborta sem copiar nada. O workflow de release roda o mesmo script antes do build Windows x64.
 
 | Arquivo           | SHA-256                                                            |
 | ----------------- | ------------------------------------------------------------------ |
@@ -22,4 +28,6 @@ Os `.bin` **não vão para o git** (`.gitignore` desta pasta). Para desenvolver,
 | `SmbusI801.bin`   | `a0f7d066e7efda28c0e754c1f52dbd8dc280d388ba8575b514a80cb67490530c` |
 | `SmbusPIIX4.bin`  | `91f9b4b1c39e3d399ce48477a89d8f6bd3e58a2241064a4daec3a1513dff56e5` |
 
-O pacote `namazso.PawnIO` do winget instala só o driver e o `PawnIOLib.dll`, sem módulos. Como os módulos chegam ao usuário final ainda está em aberto.
+Para atualizar a versão, troque `VERSION` e os hashes no script e nesta tabela.
+
+O pacote `namazso.PawnIO` do winget instala só o driver e o `PawnIOLib.dll`, sem módulos; por isso os módulos vêm no instalador do Inspectre. A licença e o aviso de terceiros estão em `src-tauri/licenses/LGPL-2.1.txt` e `src-tauri/THIRD_PARTY_NOTICES.md`.

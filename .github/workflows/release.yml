@@ -74,6 +74,14 @@ jobs:
       - name: Install frontend dependencies
         run: yarn install --frozen-lockfile
 
+      # Módulos assinados do PawnIO para o modo avançado, embutidos pelo
+      # build.rs. Versão e SHA-256 fixos no script; hash diferente falha o job.
+      # Só no Windows x64: o modo avançado não existe no ARM64 nem no Linux.
+      - name: Baixa os módulos do PawnIO
+        if: matrix.platform == 'windows-latest' && matrix.target == ''
+        shell: bash
+        run: bash scripts/fetch-pawnio-modules.sh
+
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

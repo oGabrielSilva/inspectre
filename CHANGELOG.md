@@ -14,6 +14,7 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
   - CPU: temperatura do pacote, TjMax, tensão (VID) e BCLK real. Intel via `IntelMSR`; AMD Zen via `AMDFamily17`. No Zen 4/5 (SVI3) a tensão fica de fora, porque só sai da tabela da SMU.
   - Timings em uso no AMD Zen (UMC pelo SMN): clock da DRAM, CL, tRCD, tRP, tRAS, tRC, command rate. Intel (MCHBAR) ainda não.
   - SPD por slot pelo SMBus (`SmbusI801`/`SmbusPIIX4`): tipo, densidade e timings JEDEC da página 0, mais a temperatura do hub SPD5118 no DDR5.
+- O instalador Windows x64 traz os quatro módulos assinados do PawnIO.Modules 0.2.12 (LGPL-2.1), baixados no release com SHA-256 fixo, mais o aviso de terceiros. O usuário instala só o driver: `winget install --id namazso.PawnIO --exact`.
 - Só leitura: o acesso ao driver passa por um guard que só monta leituras de MSR, SMN e "read byte data" nos endereços 0x50-0x57. Fabricante, part number e XMP/EXPO ficam em páginas do SPD que exigem escrita no SMBus, então não aparecem.
 
 ## [0.2.0] - 2026-11-28

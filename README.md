@@ -84,7 +84,12 @@ Regras:
 - **Nada de escrita no SMBus.** Por isso o SPD só é lido na página que já está selecionada, e só se for a página 0. Fabricante, part number e XMP/EXPO ficam em outras páginas e não aparecem.
 - **Falhas não derrubam o app.** Sem o driver, sem elevação ou sem um módulo, cada seção explica o que faltou e o resto continua funcionando.
 
-Os módulos assinados vêm do [PawnIO.Modules](https://github.com/namazso/PawnIO.Modules) (LGPL-2.1). O build embute os que estiverem em `src-tauri/pawnio-modules/`; veja o [README](src-tauri/pawnio-modules/README.md) da pasta.
+O usuário instala só o driver, pelo winget. Os módulos assinados que o Inspectre carrega (`IntelMSR`, `AMDFamily17`, `SmbusI801` e `SmbusPIIX4`, do [PawnIO.Modules](https://github.com/namazso/PawnIO.Modules) 0.2.12, LGPL-2.1) vêm dentro do instalador Windows x64.
+
+- No release, o workflow roda `scripts/fetch-pawnio-modules.sh`, que baixa o zip oficial, confere o SHA-256 do zip e de cada módulo e falha se algum divergir.
+- O `build.rs` embute os módulos no executável.
+- O aviso de terceiros (`src-tauri/THIRD_PARTY_NOTICES.md`) e a licença (`src-tauri/licenses/LGPL-2.1.txt`) vão junto no instalador.
+- O repositório não guarda binários. Para desenvolver com os módulos, rode `bash scripts/fetch-pawnio-modules.sh`; veja o [README](src-tauri/pawnio-modules/README.md) da pasta.
 
 Riscos conhecidos: o FACEIT bloqueia o PawnIO (issue #1 do repositório do driver). A documentação oficial não diz nada sobre Integridade de Memória (HVCI), sobre a lista de bloqueio de drivers da Microsoft nem sobre outros antitrapaças.
 
