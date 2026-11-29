@@ -7,7 +7,11 @@ export type MemoryInfo = { totalBytes: number, maxSupportedBytes: number | null,
 /**
  * `None` quando o total de slots é desconhecido (Linux sem acesso à SMBIOS).
  */
-slotsTotal: number | null, slotsPopulated: number, eccSupported: boolean, channels: ChannelInfo, modules: Array<MemoryModule>, 
+slotsTotal: number | null, slotsPopulated: number, eccSupported: boolean, 
+/**
+ * Clock real da DRAM (metade da taxa DDR configurada).
+ */
+dramFrequencyMhz: number | null, channels: ChannelInfo, modules: Array<MemoryModule>, 
 /**
  * Estado da leitura do SPD no Linux. `None` onde o SPD não é lido.
  */

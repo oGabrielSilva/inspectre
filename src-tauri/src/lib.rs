@@ -29,6 +29,7 @@ pub fn run() {
         .manage(MemoryLiveState::default())
         .manage(ReportState::default())
         .invoke_handler(tauri::generate_handler![
+            commands::about::third_party_notices,
             commands::advanced::advanced_snapshot,
             commands::advanced::advanced_status,
             commands::advanced::open_pawnio_site,

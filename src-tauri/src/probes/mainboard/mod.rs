@@ -16,6 +16,8 @@ use winreg::RegKey;
 use wmi::WMIConnection;
 
 use crate::error::InspectreError;
+#[cfg(not(target_os = "linux"))]
+use crate::probes::pci;
 #[cfg(windows)]
 use crate::util::format_cim_date;
 
@@ -35,6 +37,7 @@ pub fn read_snapshot() -> Result<MainboardInfo, InspectreError> {
         serial: None,
         chassis_manufacturer: None,
         chassis_model: None,
+        chipset: pci::pick_chipset(&pci::enumerate()),
         bios: BiosInfo {
             vendor: None,
             version: None,
@@ -90,6 +93,7 @@ pub fn read_snapshot() -> Result<MainboardInfo, InspectreError> {
         serial: baseboard.as_ref().and_then(|b| b.serial_number.clone()),
         chassis_manufacturer: chassis.as_ref().and_then(|c| c.manufacturer.clone()),
         chassis_model: chassis.as_ref().and_then(|c| c.model.clone()),
+        chipset: pci::pick_chipset(&pci::enumerate()),
         bios,
         security,
     })

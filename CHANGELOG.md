@@ -23,9 +23,19 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 - Só leitura: o acesso ao driver passa por um guard que só monta leituras de MSR, SMN e "read byte data" nos endereços 0x50-0x57. Fabricante, part number e XMP/EXPO ficam em páginas do SPD que exigem escrita no SMBus, então não aparecem.
 - Relatório compartilhável: o botão **Compartilhar relatório** gera um link com o relatório dentro dele, depois do `#`. Nada é enviado. A prévia mostra o JSON exato que vai no link (o mesmo formato `inspectre-report` da exportação), e seriais e identificadores ficam ocultos por padrão. Detalhes em [docs/relatorio-compartilhavel.md](docs/relatorio-compartilhavel.md).
 - Aba Bench: a comparação aceita um link colado como base. O link é lido localmente e aparece com o selo "Autodeclarado, não verificado".
+- Clock efetivo por núcleo no Windows, pelo contador PDH `Processor Information\% Processor Performance` × `Processor Frequency` (o mesmo número do Gerenciador de Tarefas, com turbo). Sem o PDH, volta ao sysinfo, e a tela diz de onde o clock veio.
+- Multiplicador derivado (clock efetivo do núcleo mais rápido / `ExtClock`, 100 MHz quando o WMI não informa), marcado como aproximado.
+- Núcleos P/E em CPUs híbridas, pela leaf 0x1A do CPUID lida em cada processador lógico. Os núcleos ganham rótulo P/E no card de uso.
+- Lista de instruções completa: AVX-512 por subconjunto, AVX-VNNI, AMX, VAES, VPCLMULQDQ, GFNI, SHA, ADX, VT-x/AMD-V e outras (até 66 nomes; eram 16).
+- Tabela de codenames maior (Intel desde Nehalem, AMD desde Bulldozer), com processo em nm e desempate por stepping em Kaby Lake / Coffee Lake.
+- Chipset (ponte norte e sul) e link PCIe atual e máximo da GPU, no Windows pelo SetupAPI e por um recorte do `pci.ids` embutido (BSD-3-Clause).
+- SMBIOS tipo 17 crua (`GetSystemFirmwareTable('RSMB')`): rank e tensões mínima e máxima por módulo, e frequência da DRAM.
+- GPU NVIDIA pela NVML (clocks, temperatura, uso, consumo, VRAM, VBIOS e núcleos CUDA), com `nvml.dll` carregada só se existir e inicializada uma vez por processo.
+- Diálogo "Sobre" com as licenças de terceiros; o mesmo texto vai como `THIRD-PARTY-NOTICES.txt` no instalador.
 
 ### Alterado
 
+- A velocidade dos módulos de memória aparece em MT/s, a unidade real da taxa DDR, em vez de GHz.
 - O resultado do bench traz `benchVersion`. Resultados de versões diferentes das cargas não são tratados como comparáveis.
 
 ## [0.2.0] - 2026-11-28

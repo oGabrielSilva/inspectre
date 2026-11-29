@@ -32,4 +32,4 @@ Com `--source DIR`, o script também baixa o código-fonte da tag (SHA-256 `7ef5
 
 Para atualizar a versão, troque `VERSION` e os hashes no script e nesta tabela.
 
-O pacote `namazso.PawnIO` do winget instala só o driver e o `PawnIOLib.dll`, sem módulos; por isso os módulos vêm no instalador do Inspectre. A licença e o aviso de terceiros estão em `src-tauri/licenses/LGPL-2.1.txt` e `src-tauri/THIRD_PARTY_NOTICES.md`.
+O pacote `namazso.PawnIO` do winget instala só o driver e o `PawnIOLib.dll`, sem módulos; por isso os módulos vêm no instalador do Inspectre. O aviso de terceiros, com a LGPL-2.1 completa, está em `src-tauri/data/THIRD-PARTY-NOTICES.txt`, junto com o do pci.ids.

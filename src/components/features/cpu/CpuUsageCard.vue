@@ -4,13 +4,21 @@ import { useI18n } from 'vue-i18n';
 import AppCard from '@/components/ui/AppCard.vue';
 import AppValue from '@/components/ui/AppValue.vue';
 import { formatMhz } from '@/shared/format';
+import type { CoreKind } from '@/shared/generated/CoreKind';
 import type { CpuLiveTick } from '@/shared/generated/CpuLiveTick';
 
-defineProps<{
+const props = defineProps<{
   live: CpuLiveTick | null;
+  coreKinds?: CoreKind[];
 }>();
 
 const { t } = useI18n();
+
+function coreLabel(index: number): string {
+  const label = t('cpu.fields.usage.core', { n: index });
+  const kind = props.coreKinds?.[index];
+  return kind ? `${label} ${t(`cpu.fields.usage.coreKind.${kind}`)}` : label;
+}
 </script>
 
 <template>
@@ -27,9 +35,9 @@ const { t } = useI18n();
         <div
           v-for="(usage, index) in live.usagePerCore"
           :key="index"
-          class="grid grid-cols-[3rem_1fr_4rem] items-center gap-2 text-xs"
+          class="grid grid-cols-[4rem_1fr_4rem] items-center gap-2 text-xs"
         >
-          <span class="text-dimmed">{{ t('cpu.fields.usage.core', { n: index }) }}</span>
+          <span class="text-dimmed">{{ coreLabel(index) }}</span>
           <UProgress :model-value="usage" :max="100" size="xs" color="primary" />
           <span class="text-default text-right font-mono tabular-nums">
             {{ usage.toFixed(0) }}%
@@ -45,7 +53,7 @@ const { t } = useI18n();
             :key="index"
             class="flex items-baseline justify-between"
           >
-            <span class="text-dimmed">{{ t('cpu.fields.usage.core', { n: index }) }}</span>
+            <span class="text-dimmed">{{ coreLabel(index) }}</span>
             <span class="text-default font-mono tabular-nums">{{ formatMhz(mhz) }}</span>
           </div>
         </div>

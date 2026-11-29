@@ -2,7 +2,8 @@
   "title": "Graphics",
   "sections": {
     "adapters": "Adapters",
-    "noAdapters": "No adapter detected"
+    "noAdapters": "No adapter detected",
+    "nvidia": "NVIDIA"
   },
   "fields": {
     "name": "Model",
@@ -21,7 +22,19 @@
     "revision": "Revision",
     "pcieCurrent": "Current PCIe link",
     "pcieMax": "Maximum PCIe link",
-    "temperature": "Temperature"
+    "temperature": "Temperature",
+    "nvidia": {
+      "gpuClock": "GPU clock",
+      "memoryClock": "Memory clock",
+      "maxGpuClock": "Max GPU clock",
+      "maxMemoryClock": "Max memory clock",
+      "gpuUtilization": "GPU usage",
+      "memoryUtilization": "Memory controller usage",
+      "power": "Power draw",
+      "memoryUsed": "VRAM in use",
+      "vbios": "VBIOS",
+      "cudaCores": "CUDA cores"
+    }
   },
   "vendors": {
     "nvidia": "NVIDIA",

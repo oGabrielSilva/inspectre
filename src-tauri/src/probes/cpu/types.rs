@@ -18,6 +18,8 @@ pub struct CpuInfo {
     pub ext_model: u8,
     pub cores: u16,
     pub threads: u16,
+    /// Núcleos P/E pela leaf 0x1A do CPUID; `None` em CPUs não híbridas.
+    pub hybrid: Option<HybridInfo>,
     pub hyperthreading: bool,
     pub virtualization_supported: bool,
     pub base_clock_mhz: Option<u32>,
@@ -59,4 +61,31 @@ pub struct CpuLiveTick {
     pub usage_avg: f32,
     pub usage_per_core: Vec<f32>,
     pub temperature_c: Option<f32>,
+    /// Clock efetivo do núcleo mais rápido / BCLK. Aproximado: o BCLK real
+    /// exige driver.
+    pub multiplier: Option<f32>,
+    /// `true` quando o clock por núcleo vem do contador PDH de desempenho
+    /// (efetivo, com turbo); `false` quando é o valor do sysinfo.
+    pub effective_clock: bool,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, TS, PartialEq, Eq)]
+#[ts(export)]
+#[serde(rename_all = "lowercase")]
+#[allow(dead_code)]
+pub enum CoreKind {
+    Performance,
+    Efficient,
+}
+
+#[derive(Debug, Clone, Serialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "camelCase")]
+pub struct HybridInfo {
+    pub performance_cores: u16,
+    pub efficient_cores: u16,
+    pub performance_threads: u16,
+    pub efficient_threads: u16,
+    /// Tipo de cada processador lógico, na ordem do sistema.
+    pub kinds_per_thread: Vec<CoreKind>,
 }

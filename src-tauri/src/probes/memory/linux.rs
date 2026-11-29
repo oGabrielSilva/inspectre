@@ -30,6 +30,8 @@ pub fn read_memory(root: &Path, total_bytes: u64) -> MemoryInfo {
         slots_total: None,
         slots_populated: slots,
         ecc_supported,
+        // O SPD dá a taxa máxima do módulo, não a configurada pelo firmware.
+        dram_frequency_mhz: None,
         channels: ChannelInfo {
             configuration: ChannelConfig::Unknown,
             detected: 0,
@@ -84,6 +86,9 @@ fn read_spd_modules(root: &Path) -> (Vec<MemoryModule>, SpdStatus) {
                     data_width: spd.data_width,
                     total_width: spd.total_width,
                     voltage_v: spd.voltage_v,
+                    rank: None,
+                    min_voltage_v: None,
+                    max_voltage_v: None,
                 }),
                 None => tracing::debug!(?dir, "SPD com tipo de memória não suportado"),
             },

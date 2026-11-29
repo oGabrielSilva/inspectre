@@ -22,10 +22,10 @@ Binário não assinado. Na primeira execução no Windows aparece o aviso "Windo
 
 ## Features
 
-- **CPU**: modelo, fabricante, núcleos físicos e lógicos, cache L1/L2/L3, instruction sets, frequência e uso por núcleo ao vivo via eventos emitidos pelo backend (sem polling do frontend).
-- **Placa-mãe**: fabricante, modelo, BIOS, UEFI vs BIOS legado, Secure Boot, TPM (presença e versão sem precisar de admin).
-- **Memória**: slots, módulos por slot (tipo, velocidade, fabricante, part number), configuração de canais lida dos rótulos de slot e banco, uso ao vivo.
-- **Gráficos**: adaptadores DXGI, memória dedicada e compartilhada, driver, resolução atual.
+- **CPU**: modelo, fabricante, codinome e processo, núcleos físicos e lógicos (P/E em CPUs híbridas), cache L1/L2/L3, lista completa de instruction sets, clock efetivo por núcleo (PDH, com turbo), multiplicador derivado e uso por núcleo ao vivo via eventos emitidos pelo backend (sem polling do frontend).
+- **Placa-mãe**: fabricante, modelo, chipset (ponte norte e sul), BIOS, UEFI vs BIOS legado, Secure Boot, TPM (presença e versão sem precisar de admin).
+- **Memória**: slots, módulos por slot (tipo, velocidade, rank, faixa de tensão, fabricante, part number) com a SMBIOS crua, frequência da DRAM, configuração de canais lida dos rótulos de slot e banco, uso ao vivo.
+- **Gráficos**: adaptadores DXGI, memória dedicada e compartilhada, driver, resolução atual, link PCIe atual e máximo e, em GPU NVIDIA, clocks, temperatura e uso pela NVML.
 - **Bench**: SHA-256, AES-256 e crivo de Eratóstenes em single e multi-thread (`rayon` scope), com fator de escalabilidade. Histórico local das execuções, comparação entre duas delas e com [CPUs de referência](docs/bench-referencia.md) enviadas pela comunidade.
 - **Relatório**: exporta tudo que o app lê em TXT, HTML ou [JSON documentado](docs/relatorio-json.md), localmente, com seriais, nome da máquina e horário de boot ocultos por padrão.
 - **pt-BR e inglês**: segue o idioma do sistema e troca no cabeçalho.
@@ -94,7 +94,7 @@ O usuário instala só o driver, pelo winget. Os módulos assinados que o Inspec
 
 - No release, o workflow roda `scripts/fetch-pawnio-modules.sh`, que baixa o zip oficial, confere o SHA-256 do zip e de cada módulo e falha se algum divergir.
 - O `build.rs` embute os módulos no executável.
-- O aviso de terceiros (`src-tauri/THIRD_PARTY_NOTICES.md`) e a licença (`src-tauri/licenses/LGPL-2.1.txt`) vão junto no instalador.
+- O aviso de terceiros (`src-tauri/data/THIRD-PARTY-NOTICES.txt`, o mesmo do pci.ids) traz a seção do PawnIO.Modules com o texto completo da LGPL-2.1. Ele vai no instalador e aparece no diálogo "Sobre".
 - Cada GitHub release traz anexo o código-fonte do PawnIO.Modules 0.2.12 (`PawnIO.Modules-0.2.12-source.zip`, com SHA-256 conferido), como pede a LGPL-2.1 §4. O upstream fica em [namazso/PawnIO.Modules](https://github.com/namazso/PawnIO.Modules/tree/0.2.12).
 - O build Windows x64 do release roda com `INSPECTRE_REQUIRE_PAWNIO_MODULES=1`, e o `build.rs` falha se faltar algum módulo. O CI roda o mesmo download e os testes Rust com os módulos embutidos.
 - O repositório não guarda binários. Para desenvolver com os módulos, rode `bash scripts/fetch-pawnio-modules.sh`; veja o [README](src-tauri/pawnio-modules/README.md) da pasta.

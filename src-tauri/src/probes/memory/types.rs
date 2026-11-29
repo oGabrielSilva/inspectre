@@ -11,6 +11,8 @@ pub struct MemoryInfo {
     pub slots_total: Option<u16>,
     pub slots_populated: u16,
     pub ecc_supported: bool,
+    /// Clock real da DRAM (metade da taxa DDR configurada).
+    pub dram_frequency_mhz: Option<u32>,
     pub channels: ChannelInfo,
     pub modules: Vec<MemoryModule>,
     /// Estado da leitura do SPD no Linux. `None` onde o SPD não é lido.
@@ -70,6 +72,10 @@ pub struct MemoryModule {
     pub data_width: Option<u16>,
     pub total_width: Option<u16>,
     pub voltage_v: Option<f32>,
+    /// Rank do módulo, da SMBIOS tipo 17 crua.
+    pub rank: Option<u8>,
+    pub min_voltage_v: Option<f32>,
+    pub max_voltage_v: Option<f32>,
 }
 
 #[derive(Debug, Clone, Serialize, TS)]

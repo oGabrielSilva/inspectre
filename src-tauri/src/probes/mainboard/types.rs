@@ -1,6 +1,8 @@
 use serde::Serialize;
 use ts_rs::TS;
 
+use crate::probes::pci::ChipsetInfo;
+
 #[derive(Debug, Clone, Serialize, TS)]
 #[ts(export)]
 #[serde(rename_all = "camelCase")]
@@ -11,6 +13,7 @@ pub struct MainboardInfo {
     pub serial: Option<String>,
     pub chassis_manufacturer: Option<String>,
     pub chassis_model: Option<String>,
+    pub chipset: ChipsetInfo,
     pub bios: BiosInfo,
     pub security: SecurityInfo,
 }

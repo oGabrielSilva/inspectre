@@ -83,6 +83,7 @@ pub fn read_graphics(root: &Path) -> GraphicsInfo {
             refresh_rate_hz: None,
             pcie_link: read_link(&device),
             temperature_c: device_temperature(&device),
+            nvidia: None,
         });
     }
 

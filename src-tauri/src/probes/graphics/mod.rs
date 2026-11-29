@@ -1,8 +1,12 @@
 mod linux;
+#[cfg_attr(not(windows), allow(dead_code))]
+mod nvml;
 mod types;
 
 #[allow(unused_imports)]
-pub use types::{GpuKind, GpuVendor, GraphicsAdapter, GraphicsInfo, PcieLink, Resolution};
+pub use types::{
+    GpuKind, GpuVendor, GraphicsAdapter, GraphicsInfo, NvidiaDetails, PcieLink, Resolution,
+};
 
 #[cfg(windows)]
 use serde::Deserialize;
@@ -14,6 +18,8 @@ use windows::Win32::Graphics::Dxgi::{
 use wmi::WMIConnection;
 
 use crate::error::InspectreError;
+#[cfg(windows)]
+use crate::probes::pci;
 #[cfg(windows)]
 use crate::util::format_cim_date;
 
@@ -48,10 +54,30 @@ pub fn read_snapshot() -> Result<GraphicsInfo, InspectreError> {
         wmi_controllers.iter().map(|c| c.name.as_deref()).collect();
     let matches = match_controllers(&adapter_names, &controller_names);
 
+    let pci_devices = pci::enumerate();
+    let mut pci_used = vec![false; pci_devices.len()];
+    let nvidia_gpus = nvml::read_all();
+    let mut nvidia_used = vec![false; nvidia_gpus.len()];
+
     let adapters = dxgi_adapters
         .into_iter()
         .zip(matches)
-        .map(|(dxgi, index)| merge_adapter(dxgi, index.map(|i| &wmi_controllers[i])))
+        .map(|(dxgi, index)| {
+            let ids = (dxgi.vendor_id, dxgi.device_id, dxgi.subsys_id);
+            let pci_device = pci::find_device(&pci_devices, &mut pci_used, ids.0, ids.1, ids.2)
+                .map(|i| &pci_devices[i]);
+            let link = pci_device.and_then(|d| d.link);
+            let bus = pci_device.and_then(|d| d.location).map(|(bus, _, _)| bus);
+            let nvidia = nvml::match_gpu(&nvidia_gpus, &mut nvidia_used, ids, bus)
+                .map(|i| nvidia_gpus[i].details.clone());
+            let mut adapter = merge_adapter(dxgi, index.map(|i| &wmi_controllers[i]), link);
+            adapter.temperature_c = nvidia
+                .as_ref()
+                .and_then(|n| n.temperature_c)
+                .map(|c| c as f32);
+            adapter.nvidia = nvidia;
+            adapter
+        })
         .collect();
 
     Ok(GraphicsInfo { adapters })
@@ -147,7 +173,11 @@ fn match_controllers(adapters: &[&str], controllers: &[Option<&str>]) -> Vec<Opt
 }
 
 #[cfg(windows)]
-fn merge_adapter(dxgi: DxgiAdapter, matched: Option<&VideoControllerRow>) -> GraphicsAdapter {
+fn merge_adapter(
+    dxgi: DxgiAdapter,
+    matched: Option<&VideoControllerRow>,
+    link: Option<PcieLink>,
+) -> GraphicsAdapter {
     let current_resolution = matched.and_then(|c| {
         match (
             c.current_horizontal_resolution,
@@ -193,9 +223,15 @@ fn merge_adapter(dxgi: DxgiAdapter, matched: Option<&VideoControllerRow>) -> Gra
         video_processor,
         current_resolution,
         refresh_rate_hz,
-        pcie_link: None,
+        pcie_link: visible_link(kind, link),
         temperature_c: None,
+        nvidia: None,
     }
+}
+
+#[cfg(windows)]
+fn visible_link(kind: GpuKind, link: Option<PcieLink>) -> Option<PcieLink> {
+    link.filter(|_| matches!(kind, GpuKind::Dedicated | GpuKind::Unknown))
 }
 
 #[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
@@ -378,6 +414,18 @@ mod tests {
             kind("Microsoft Basic Render Driver", 0x1414, 0),
             GpuKind::Software
         );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn link_so_aparece_em_gpu_que_nao_e_integrada() {
+        let link = pci::link_from_codes((Some(4), Some(8)), (Some(4), Some(16)));
+        assert!(link.is_some());
+        assert_eq!(visible_link(GpuKind::Dedicated, link), link);
+        assert_eq!(visible_link(GpuKind::Unknown, link), link);
+        assert_eq!(visible_link(GpuKind::Integrated, link), None);
+        assert_eq!(visible_link(GpuKind::Software, link), None);
+        assert_eq!(visible_link(GpuKind::Dedicated, None), None);
     }
 
     #[cfg(windows)]

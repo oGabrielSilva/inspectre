@@ -1,14 +1,17 @@
 import {
   formatBytes,
   formatCacheSize,
+  formatChipset,
   formatHex,
   formatMhz,
   formatPcieLink,
   formatTemperature,
   formatThroughput,
+  summarizeHybrid,
 } from '@/shared/format';
 import type { BenchResult } from '@/shared/generated/BenchResult';
 import type { CacheLevel } from '@/shared/generated/CacheLevel';
+import type { NvidiaDetails } from '@/shared/generated/NvidiaDetails';
 
 import type { InspectreReport } from './build';
 
@@ -39,6 +42,30 @@ export function reportSections(report: InspectreReport, t: Translate): ReportSec
     raw: T | null | undefined,
     format?: (v: T) => string,
   ): ReportRow => ({ label: t(label), value: value(path, raw, format) });
+
+  /** Bloco NVIDIA (NVML); só aparece em GPU NVIDIA com driver. */
+  function nvidiaRows(nvidia: NvidiaDetails | null, base: string): ReportRow[] {
+    if (!nvidia) return [];
+    const key = (field: string) => `graphics.fields.nvidia.${field}`;
+    return [
+      row(key('gpuClock'), `${base}.gpuClockMhz`, nvidia.gpuClockMhz, formatMhz),
+      row(key('maxGpuClock'), `${base}.maxGpuClockMhz`, nvidia.maxGpuClockMhz, formatMhz),
+      row(key('memoryClock'), `${base}.memoryClockMhz`, nvidia.memoryClockMhz, formatMhz),
+      row(key('maxMemoryClock'), `${base}.maxMemoryClockMhz`, nvidia.maxMemoryClockMhz, formatMhz),
+      row(
+        key('gpuUtilization'),
+        `${base}.gpuUtilizationPct`,
+        nvidia.gpuUtilizationPct,
+        (v) => `${v}%`,
+      ),
+      row(key('power'), `${base}.powerW`, nvidia.powerW, (v) => `${v.toFixed(1)} W`),
+      row(key('memoryUsed'), `${base}.memoryUsedBytes`, nvidia.memoryUsedBytes, (v) =>
+        formatBytes(v),
+      ),
+      row(key('cudaCores'), `${base}.cudaCores`, nvidia.cudaCores),
+      row(key('vbios'), `${base}.vbiosVersion`, nvidia.vbiosVersion),
+    ];
+  }
 
   const sections: ReportSection[] = [];
 
@@ -84,6 +111,7 @@ export function reportSections(report: InspectreReport, t: Translate): ReportSec
             row('cpu.fields.extModel', 'cpu.extModel', cpu.extModel, formatHex),
             row('cpu.fields.cores', 'cpu.cores', cpu.cores),
             row('cpu.fields.threads', 'cpu.threads', cpu.threads),
+            row('cpu.fields.hybrid', 'cpu.hybrid', cpu.hybrid, summarizeHybrid),
             row(
               'cpu.fields.hyperthreading',
               'cpu.hyperthreading',
@@ -146,6 +174,23 @@ export function reportSections(report: InspectreReport, t: Translate): ReportSec
               board.chassisManufacturer,
             ),
             row('mainboard.fields.chassisModel', 'mainboard.chassisModel', board.chassisModel),
+          ],
+        },
+        {
+          title: t('mainboard.sections.chipset'),
+          rows: [
+            row(
+              'mainboard.fields.chipset.northbridge',
+              'mainboard.chipset.northbridge',
+              board.chipset.northbridge,
+              formatChipset,
+            ),
+            row(
+              'mainboard.fields.chipset.southbridge',
+              'mainboard.chipset.southbridge',
+              board.chipset.southbridge,
+              formatChipset,
+            ),
           ],
         },
         {
@@ -221,6 +266,12 @@ export function reportSections(report: InspectreReport, t: Translate): ReportSec
               label: t('memory.fields.slots'),
               value: `${mem.slotsPopulated} / ${mem.slotsTotal ?? unavailable}`,
             },
+            row(
+              'memory.fields.dramFrequency',
+              'memory.dramFrequencyMhz',
+              mem.dramFrequencyMhz,
+              formatMhz,
+            ),
             row('memory.fields.channels', 'memory.channels', mem.channels.configuration, (v) =>
               t(`memory.states.${v}`),
             ),
@@ -260,6 +311,14 @@ export function reportSections(report: InspectreReport, t: Translate): ReportSec
                 `${base}.voltageV`,
                 module.voltageV,
                 (v) => `${v} V`,
+              ),
+              row('memory.fields.module.rank', `${base}.rank`, module.rank),
+              row(
+                'memory.fields.module.voltageRange',
+                `${base}.minVoltageV`,
+                module.minVoltageV !== null && module.maxVoltageV !== null
+                  ? `${module.minVoltageV.toFixed(2)}–${module.maxVoltageV.toFixed(2)} V`
+                  : null,
               ),
               row(
                 'memory.fields.module.width',
@@ -341,6 +400,7 @@ export function reportSections(report: InspectreReport, t: Translate): ReportSec
               adapter.temperatureC,
               formatTemperature,
             ),
+            ...nvidiaRows(adapter.nvidia, `${base}.nvidia`),
             row('graphics.fields.vendorId', `${base}.vendorId`, adapter.vendorId, (v) =>
               formatHex(v),
             ),
