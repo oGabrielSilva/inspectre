@@ -1,0 +1,131 @@
+[
+  {
+    "tag_name": "v0.2.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-11-28T20:57:21Z",
+    "html_url": "https://github.com/oGabrielSilva/inspectre/releases/tag/v0.2.0",
+    "body": "\n### Segurança\n\n- A captura de tela não aceita mais caminhos vindos do webview. O diálogo de salvar roda no Rust e o PNG é gravado direto no destino escolhido. O comando `save_capture`, que copiava qualquer arquivo para qualquer caminho, foi removido.\n- O nome da seção é sanitizado antes de virar nome de arquivo, o que fecha um path traversal.\n- O webview perdeu as permissões `opener:allow-open-path` com escopo `**`, `opener:default` e `dialog:default`. O botão \"Abrir\" chama `open_last_capture`, que só abre o último arquivo salvo.\n- Content Security Policy definida no `tauri.conf.json`.\n- O comando de desenvolvimento `save_icon_source` recusa chamadas em build de release.\n- `yarn audit` zerado, com vue-i18n 11.4.24, vite 6.4.6, vitest 5 e vue-tsc 3. `cargo update` aplicado nas dependências Rust.\n\n### Corrigido\n\n- TPM aparecia como ausente para usuário sem admin. Presença e versão agora vêm do TBS (`Tbsi_GetDeviceInfo`).\n- Configuração de canais de memória: o canal agora também é lido do `BankLabel` (MSI, por exemplo, usa \"P0 CHANNEL A\"). Sem rótulo, quatro pentes não viram mais \"quad channel\"; o resultado fica como desconhecido.\n- Tipo de memória SMBIOS segue a especificação (0x12 DDR, 0x13 DDR2, 0x14 DDR2 FB-DIMM). ECC não conta mais paridade.\n- APUs AMD (Radeon 780M, Vega, \"Radeon Graphics\") são classificadas como integradas. Duas GPUs do mesmo modelo não herdam mais o driver e a resolução da primeira.\n- Corrida nos streams ao vivo de CPU e memória: trocar de aba rápido podia deixar o stream rodando para sempre ou vazar o listener.\n- Erros do bench aparecem na tela, e não dá mais para rodar dois benches em paralelo saindo e voltando da aba.\n- O bench usa `black_box` para o otimizador não descartar o trabalho medido.\n\n### Alterado\n\n- Os streams ao vivo reaproveitam o `System` do sysinfo e a conexão WMI entre ticks. A memória não enumera mais todos os processos a cada segundo, e a temperatura deixa de ser consultada a cada tick quando o sensor não existe.\n- A tabela de módulos de memória mostra o banco abaixo do slot.\n- Cada aba é carregada sob demanda, e a aba Lab sai do bundle de release.\n- README com os pré-requisitos reais (Rust 1.95+, Node 22.13+) e os nomes reais dos instaladores Linux.\n\n### Infra\n\n- Novo workflow `CI` com Prettier, ESLint, vitest, build com vue-tsc, rustfmt, clippy, `cargo test` e checagem de sincronia dos tipos do ts-rs.\n- `.gitattributes` com `eol=lf`, para os tipos gerados não mudarem de fim de linha a cada `cargo test` no Windows.\n- Testes unitários para canais de memória, SMBIOS, ECC, TPM, GPU, captura, streams e bench.\n\n",
+    "assets": [
+      {
+        "name": "Inspectre-0.2.0-1.x86_64.rpm",
+        "size": 9539272,
+        "digest": "sha256:1b40139464b998fe1f077c74dac326544701d47def81ca1deba1028edff75c6c",
+        "browser_download_url": "https://github.com/oGabrielSilva/inspectre/releases/download/v0.2.0/Inspectre-0.2.0-1.x86_64.rpm"
+      },
+      {
+        "name": "Inspectre_0.2.0_amd64.AppImage",
+        "size": 87464440,
+        "digest": "sha256:31a6d01b6c065452b17ab9359b5df686e0fadf6d241b98850816d2c7b86fb5af",
+        "browser_download_url": "https://github.com/oGabrielSilva/inspectre/releases/download/v0.2.0/Inspectre_0.2.0_amd64.AppImage"
+      },
+      {
+        "name": "Inspectre_0.2.0_amd64.deb",
+        "size": 9533666,
+        "digest": "sha256:0fe7257f80c4492ebc2a7c8d8e1d4bbbfa6e4008eaa91ecfe475f99f8360585d",
+        "browser_download_url": "https://github.com/oGabrielSilva/inspectre/releases/download/v0.2.0/Inspectre_0.2.0_amd64.deb"
+      },
+      {
+        "name": "Inspectre_0.2.0_arm64-setup.exe",
+        "size": 3566077,
+        "digest": "sha256:7aae1538bd25d9725fc72db08253ca3d494b36dc4cb386e3ede05327c6ddc68a",
+        "browser_download_url": "https://github.com/oGabrielSilva/inspectre/releases/download/v0.2.0/Inspectre_0.2.0_arm64-setup.exe"
+      },
+      {
+        "name": "Inspectre_0.2.0_arm64.msi",
+        "size": 5603328,
+        "digest": "sha256:21857b65cbc5efa57e300eeecac281f082ff8fb24913088d3b867ebe60d6169f",
+        "browser_download_url": "https://github.com/oGabrielSilva/inspectre/releases/download/v0.2.0/Inspectre_0.2.0_arm64.msi"
+      },
+      {
+        "name": "Inspectre_0.2.0_x64-setup.exe",
+        "size": 3981963,
+        "digest": "sha256:3ddd5221bc84ebc021058f0faf04c6ef9683919cd48afb752108dfac6c592fee",
+        "browser_download_url": "https://github.com/oGabrielSilva/inspectre/releases/download/v0.2.0/Inspectre_0.2.0_x64-setup.exe"
+      },
+      {
+        "name": "Inspectre_0.2.0_x64.msi",
+        "size": 5943296,
+        "digest": "sha256:63e2e6d9ede13375dfdc5d64b68e791c4301bfe6250a0c77ca66641d5273b7d1",
+        "browser_download_url": "https://github.com/oGabrielSilva/inspectre/releases/download/v0.2.0/Inspectre_0.2.0_x64.msi"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.1.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-05-16T20:44:10Z",
+    "html_url": "https://github.com/oGabrielSilva/inspectre/releases/tag/v0.1.0",
+    "body": "Baixe o instalador correspondente à sua plataforma nos artefatos abaixo.",
+    "assets": [
+      {
+        "name": "Inspectre-0.1.0-1.x86_64.rpm",
+        "size": 8504404,
+        "digest": "sha256:16c62ebf1c24af5d2f4721e171129cffcef6accb53cf70df8e7e272f1ebca3e5",
+        "browser_download_url": "https://github.com/oGabrielSilva/inspectre/releases/download/v0.1.0/Inspectre-0.1.0-1.x86_64.rpm"
+      },
+      {
+        "name": "Inspectre_0.1.0_amd64.AppImage",
+        "size": 82434552,
+        "digest": "sha256:9d4a9bee7ad26c641179d0ca8fab888a41a452482e4e7007eded24315503a605",
+        "browser_download_url": "https://github.com/oGabrielSilva/inspectre/releases/download/v0.1.0/Inspectre_0.1.0_amd64.AppImage"
+      },
+      {
+        "name": "Inspectre_0.1.0_amd64.deb",
+        "size": 8503506,
+        "digest": "sha256:5ef77ce3174f4995dae0c630dab1f52bb41ceb108246766a89f35f4e5d007c5f",
+        "browser_download_url": "https://github.com/oGabrielSilva/inspectre/releases/download/v0.1.0/Inspectre_0.1.0_amd64.deb"
+      },
+      {
+        "name": "Inspectre_0.1.0_arm64-setup.exe",
+        "size": 3461667,
+        "digest": "sha256:4255ef6203588a85f74797cc6a11974102f79112d79862b7bbea9ee12c513543",
+        "browser_download_url": "https://github.com/oGabrielSilva/inspectre/releases/download/v0.1.0/Inspectre_0.1.0_arm64-setup.exe"
+      },
+      {
+        "name": "Inspectre_0.1.0_arm64.msi",
+        "size": 5455872,
+        "digest": "sha256:71ea53b2b3d8c1540eff28691183906f5df7843d1d9d5ec6ec5e06f3bd117810",
+        "browser_download_url": "https://github.com/oGabrielSilva/inspectre/releases/download/v0.1.0/Inspectre_0.1.0_arm64.msi"
+      },
+      {
+        "name": "Inspectre_0.1.0_x64-setup.exe",
+        "size": 3875985,
+        "digest": "sha256:1a113e061b8203f3ad062a527c7c5e4713138dffd8a4e7755144b8de1480efe5",
+        "browser_download_url": "https://github.com/oGabrielSilva/inspectre/releases/download/v0.1.0/Inspectre_0.1.0_x64-setup.exe"
+      },
+      {
+        "name": "Inspectre_0.1.0_x64.msi",
+        "size": 5795840,
+        "digest": "sha256:b836815172a98e15eb510f62d3372d41892a7e187140761237faadec1ccc712e",
+        "browser_download_url": "https://github.com/oGabrielSilva/inspectre/releases/download/v0.1.0/Inspectre_0.1.0_x64.msi"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.3.0-beta.1",
+    "draft": false,
+    "prerelease": true,
+    "published_at": "2026-12-01T00:00:00Z",
+    "html_url": "https://github.com/oGabrielSilva/inspectre/releases/tag/v0.3.0-beta.1",
+    "body": "Teste <script>alert(1)</script> com [link](https://example.test) e `codigo`.",
+    "assets": [
+      {
+        "name": "Inspectre_0.3.0-beta.1_x64-setup.exe",
+        "size": 5000000,
+        "digest": null,
+        "browser_download_url": "https://github.com/oGabrielSilva/inspectre/releases/download/v0.3.0-beta.1/Inspectre_0.3.0-beta.1_x64-setup.exe"
+      }
+    ]
+  },
+  {
+    "tag_name": "v9.9.9",
+    "draft": true,
+    "prerelease": false,
+    "published_at": "2026-12-02T00:00:00Z",
+    "html_url": "x",
+    "body": null,
+    "assets": []
+  }
+]

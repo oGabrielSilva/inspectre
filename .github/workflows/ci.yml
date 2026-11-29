@@ -46,6 +46,43 @@ jobs:
       - name: Build e typecheck
         run: yarn build
 
+  site:
+    name: Landing page
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: site/package.json
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: pnpm
+          cache-dependency-path: site/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: ESLint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Testes
+        run: pnpm test
+
+      - name: Build estático
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pnpm generate
+
   rust:
     name: Rust (Windows)
     runs-on: windows-latest
