@@ -1,11 +1,12 @@
 /**
- * Padrão dos nomes de campo que identificam a máquina, a peça física ou a
- * rede. A comparação ignora maiúsculas e vale em qualquer profundidade, para
+ * Padrão dos nomes de campo que identificam a máquina, a peça física, a rede
+ * ou a sessão (o horário de boot permite correlacionar relatórios da mesma
+ * máquina). A comparação ignora maiúsculas e vale em qualquer profundidade, para
  * que campos novos (`chassisSerial`, `systemUuid`, `MAC`...) já saiam
  * ocultos. Um teste lê os tipos gerados e falha se um campo suspeito escapar.
  */
 const IDENTIFIER_PATTERN =
-  /serial|uuid|guid|host_?name|^mac$|mac_?addr|ip_?addr|asset_?tag|processor_?id|imei|fingerprint/i;
+  /serial|uuid|guid|host_?name|^mac$|mac_?addr|ip_?addr|asset_?tag|processor_?id|imei|fingerprint|boot_?time|uptime/i;
 
 export function isIdentifierKey(key: string): boolean {
   return IDENTIFIER_PATTERN.test(key);

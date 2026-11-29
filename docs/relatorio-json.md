@@ -59,14 +59,18 @@ Cada seção é exatamente o que o comando Tauri correspondente devolve. Os tipo
 
 ### Privacidade
 
-Por padrão, todo campo que identifica a máquina, a peça física ou a rede é trocado por `null`. A busca é pelo nome do campo, em qualquer profundidade e sem diferenciar maiúsculas: qualquer nome que contenha `serial`, `uuid`, `guid`, `hostname`, `macAddress`/`mac`, `ipAddress`, `assetTag`, `processorId`, `imei` ou `fingerprint` (por exemplo `chassisSerial`, `systemUuid`, `MAC`).
+Por padrão, todo campo que identifica a máquina, a peça física ou a rede é trocado por `null`. A busca é pelo nome do campo, em qualquer profundidade e sem diferenciar maiúsculas: qualquer nome que contenha `serial`, `uuid`, `guid`, `hostname`, `macAddress`/`mac`, `ipAddress`, `assetTag`, `processorId`, `imei`, `fingerprint`, `bootTime` ou `uptime` (por exemplo `chassisSerial`, `systemUuid`, `MAC`, `bootTimeSec`).
 
-Hoje isso cobre o serial da placa-mãe, o serial de cada módulo de memória e o nome da máquina. Campos com esses nomes que versões futuras trouxerem já saem ocultos, e um teste lê os tipos gerados em `src/shared/generated/` e falha se aparecer um campo com cara de identificador que o padrão não cubra.
+Hoje isso cobre o serial da placa-mãe, o serial de cada módulo de memória, o nome da máquina e o horário de boot (`cpu.bootTimeSec`), que permitiria ligar relatórios diferentes à mesma máquina e sessão. IDs PCI (`vendorId`, `deviceId`, `subsysId`) e os dados da tela continuam no relatório: identificam o modelo, não a máquina. Campos com esses nomes que versões futuras trouxerem já saem ocultos, e um teste lê os tipos gerados em `src/shared/generated/` e falha se aparecer um campo com cara de identificador que o padrão não cubra.
 
 - `privacy.identifiersIncluded`: `true` só quando o usuário ligou "Incluir seriais e identificadores" naquela exportação. A opção volta a desligada sempre que o diálogo de exportação abre ou fecha.
 - `privacy.redactedFields`: caminhos dos campos que **tinham valor** e foram ocultados. Um campo que já era `null` não entra na lista. Com isso o leitor distingue "oculto" de "indisponível".
 
 O padrão está em `IDENTIFIER_PATTERN`, em `src/shared/report/redact.ts`.
+
+### Mudanças no formato 1 antes do lançamento
+
+- `cpu.bootTimeSec` passou a ser tratado como identificador: sai `null` por padrão e entra em `privacy.redactedFields`. Como a v0.4 ainda não foi lançada, `formatVersion` continua `1`.
 
 ## Exemplo mínimo
 

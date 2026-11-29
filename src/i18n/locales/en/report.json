@@ -45,7 +45,7 @@
       "json": "For other programs. Documented, versioned format."
     },
     "includeIdentifiers": "Include serials and identifiers",
-    "includeIdentifiersHelp": "Mainboard and memory module serial numbers and the computer name. Leave it off if you will share the file.",
+    "includeIdentifiersHelp": "Mainboard and memory module serial numbers, the computer name and the boot time. Leave it off if you will share the file.",
     "save": "Save report",
     "collecting": "Collecting…",
     "partial": {

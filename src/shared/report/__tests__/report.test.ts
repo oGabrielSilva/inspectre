@@ -83,6 +83,21 @@ describe('buildReport', () => {
     expect(report.privacy.redactedFields).toContain('mainboard.serial');
   });
 
+  it('oculta o horário de boot por padrão', () => {
+    const report = sample(false);
+    expect(report.cpu?.bootTimeSec).toBeNull();
+    expect(report.privacy.redactedFields).toContain('cpu.bootTimeSec');
+    for (const format of ['txt', 'html', 'json'] as const) {
+      expect(renderReport(report, format, translator('pt-BR'))).not.toContain('1700000000');
+    }
+  });
+
+  it('mostra o horário de boot só com identificadores incluídos', () => {
+    const report = sample(true);
+    expect(report.cpu?.bootTimeSec).toBe(1_700_000_000);
+    expect(renderReport(report, 'json', translator('pt-BR'))).toContain('1700000000');
+  });
+
   it('mantém identificadores quando o usuário pede', () => {
     const report = sample(true);
     expect(report.privacy.identifiersIncluded).toBe(true);
@@ -199,6 +214,8 @@ describe('cobertura de identificadores', () => {
       'assetTag',
       'processorId',
       'ipAddress',
+      'bootTimeSec',
+      'bootTime',
     ]) {
       expect(isIdentifierKey(key), key).toBe(true);
     }
@@ -224,7 +241,7 @@ describe('cobertura de identificadores', () => {
     // IDs de PCI e o id interno do histórico não identificam a máquina.
     const allowed = new Set(['id', 'vendorId', 'deviceId', 'subsysId']);
     const suspicious =
-      /serial|uuid|guid|host|mac|address|asset|fingerprint|imei|token|(^|[a-z])id$/i;
+      /serial|uuid|guid|host|mac|address|asset|fingerprint|imei|token|boot_?time|uptime|(^|[a-z])id$/i;
     const fields = Object.values(files).flatMap((source) =>
       [...source.matchAll(/(?:^|[{,]\s*)(\w+)\??:\s/gm)].map((m) => m[1]),
     );

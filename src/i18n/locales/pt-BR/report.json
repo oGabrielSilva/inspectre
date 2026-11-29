@@ -45,7 +45,7 @@
       "json": "Para outros programas. Formato documentado e versionado."
     },
     "includeIdentifiers": "Incluir seriais e identificadores",
-    "includeIdentifiersHelp": "Número de série da placa-mãe e dos módulos de memória e o nome da máquina. Deixe desligado se for compartilhar o arquivo.",
+    "includeIdentifiersHelp": "Número de série da placa-mãe e dos módulos de memória, o nome da máquina e o horário de boot. Deixe desligado se for compartilhar o arquivo.",
     "save": "Salvar relatório",
     "collecting": "Coletando…",
     "partial": {

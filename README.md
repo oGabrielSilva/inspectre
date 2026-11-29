@@ -27,7 +27,7 @@ Binário não assinado. Na primeira execução no Windows aparece o aviso "Windo
 - **Memória**: slots, módulos por slot (tipo, velocidade, fabricante, part number), configuração de canais lida dos rótulos de slot e banco, uso ao vivo.
 - **Gráficos**: adaptadores DXGI, memória dedicada e compartilhada, driver, resolução atual.
 - **Bench**: SHA-256, AES-256 e crivo de Eratóstenes em single e multi-thread (`rayon` scope), com fator de escalabilidade. Histórico local das execuções, comparação entre duas delas e com [CPUs de referência](docs/bench-referencia.md) enviadas pela comunidade.
-- **Relatório**: exporta tudo que o app lê em TXT, HTML ou [JSON documentado](docs/relatorio-json.md), localmente, com seriais e nome da máquina ocultos por padrão.
+- **Relatório**: exporta tudo que o app lê em TXT, HTML ou [JSON documentado](docs/relatorio-json.md), localmente, com seriais, nome da máquina e horário de boot ocultos por padrão.
 - **pt-BR e inglês**: segue o idioma do sistema e troca no cabeçalho.
 - **Captura integrada**: print do conteúdo da janela direto do app, salvo onde você escolher, sem chrome do Windows na imagem.
 
