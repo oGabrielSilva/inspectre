@@ -14,6 +14,8 @@ import {
 import { referenceSummary } from '@/shared/bench/reference';
 import { REFERENCE_ENTRIES } from '@/shared/bench/referenceTable';
 import { formatPercent, formatThroughput } from '@/shared/format';
+import type { SharedView } from '@/shared/share/share';
+import { openReportLink, type OpenResult } from '@/shared/share/view';
 
 const { t, locale } = useI18n();
 const { entries } = useBenchHistory();
@@ -48,7 +50,43 @@ const referenceOptions = computed<Option[]>(() =>
   })),
 );
 
-const allOptions = computed(() => [...historyOptions.value, ...referenceOptions.value]);
+// Link de relatório colado pelo usuário: decodificado aqui mesmo, sem rede.
+const linkInput = ref('');
+const linkOpening = ref(false);
+const linkResult = ref<OpenResult | null>(null);
+const linkReport = computed<SharedView | null>(() =>
+  linkResult.value?.ok ? linkResult.value.report : null,
+);
+
+const linkOptions = computed<Option[]>(() => {
+  const bench = linkReport.value?.bench;
+  if (!bench) return [];
+  return [
+    {
+      value: 'l:link',
+      label: `${bench.cpuName} · ${t('share.compare.group')}`,
+      summary: bench.summary,
+      unit: (key) => UNITS[key],
+    },
+  ];
+});
+
+async function onOpenLink() {
+  if (!linkInput.value.trim() || linkOpening.value) return;
+  linkOpening.value = true;
+  try {
+    linkResult.value = await openReportLink(linkInput.value);
+    if (linkOptions.value.length) baselineId.value = 'l:link';
+  } finally {
+    linkOpening.value = false;
+  }
+}
+
+const allOptions = computed(() => [
+  ...historyOptions.value,
+  ...referenceOptions.value,
+  ...linkOptions.value,
+]);
 
 const runId = ref<string | undefined>();
 const baselineId = ref<string | undefined>();
@@ -77,6 +115,12 @@ const baselineItems = computed(() => {
     groups.push([
       { type: 'label' as const, label: t('bench.compare.groups.reference') },
       ...referenceOptions.value.map(({ label, value }) => ({ label, value })),
+    ]);
+  }
+  if (linkOptions.value.length) {
+    groups.push([
+      { type: 'label' as const, label: t('share.compare.group') },
+      ...linkOptions.value.map(({ label, value }) => ({ label, value })),
     ]);
   }
   return groups;
@@ -121,6 +165,53 @@ function deltaLabel(delta: Delta): string {
             class="w-full"
           />
         </UFormField>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-medium">{{ t('share.compare.title') }}</div>
+        <p class="text-dimmed text-xs">{{ t('share.compare.description') }}</p>
+        <div class="flex gap-2">
+          <UInput
+            v-model="linkInput"
+            class="flex-1"
+            size="sm"
+            icon="i-lucide-link"
+            :placeholder="t('share.compare.placeholder')"
+            @keydown.enter="onOpenLink"
+          />
+          <UButton
+            size="sm"
+            color="neutral"
+            variant="outline"
+            :label="t('share.compare.action')"
+            :loading="linkOpening"
+            :disabled="!linkInput.trim()"
+            @click="onOpenLink"
+          />
+        </div>
+        <p v-if="linkResult && !linkResult.ok" class="text-error text-xs">
+          {{ t(`share.errors.${linkResult.code}`) }}
+        </p>
+        <p v-else-if="linkReport && !linkReport.bench" class="text-dimmed text-xs">
+          {{ t('share.compare.noBench') }}
+        </p>
+        <div
+          v-if="baselineId === 'l:link' && linkReport?.bench"
+          class="flex flex-wrap items-center gap-2"
+        >
+          <UBadge color="neutral" variant="outline" icon="i-lucide-badge-info">
+            {{ t('share.selfReported') }}
+          </UBadge>
+          <span class="text-dimmed text-xs">
+            {{
+              t('share.compare.source', {
+                cpu: linkReport.bench.cpuName,
+                date: linkReport.generatedOn,
+                version: linkReport.appVersion,
+              })
+            }}
+          </span>
+        </div>
       </div>
 
       <p v-if="!comparison" class="text-dimmed text-sm">{{ t('bench.compare.needBaseline') }}</p>

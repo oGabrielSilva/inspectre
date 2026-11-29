@@ -28,6 +28,9 @@ const AdvancedPage = defineAsyncComponent(
 const LabIconsPage = defineAsyncComponent(
   () => import('@/components/features/lab/LabIconsPage.vue'),
 );
+const ShareDialog = defineAsyncComponent(
+  () => import('@/components/features/share/ShareDialog.vue'),
+);
 
 type Section = 'cpu' | 'mainboard' | 'memory' | 'graphics' | 'bench' | 'advanced' | 'lab';
 
@@ -52,6 +55,14 @@ const open = ref(true);
 const active = ref<Section>('cpu');
 const filter = ref('');
 const capturing = ref(false);
+// O painel só é montado (e os probes só rodam) depois do primeiro clique.
+const shareOpen = ref(false);
+const shareMounted = ref(false);
+
+function onShare() {
+  shareMounted.value = true;
+  shareOpen.value = true;
+}
 
 async function onCapture() {
   if (capturing.value) return;
@@ -206,6 +217,13 @@ const navItems = computed<NavigationMenuItem[]>(() => {
             @click="exportOpen = true"
           />
           <UButton
+            icon="i-lucide-share-2"
+            color="neutral"
+            variant="link"
+            :aria-label="t('share.trigger')"
+            @click="onShare"
+          />
+          <UButton
             icon="i-lucide-camera"
             color="neutral"
             variant="link"
@@ -220,5 +238,7 @@ const navItems = computed<NavigationMenuItem[]>(() => {
         <ReportExportModal v-model:open="exportOpen" />
       </div>
     </div>
+
+    <ShareDialog v-if="shareMounted" v-model:open="shareOpen" />
   </UApp>
 </template>

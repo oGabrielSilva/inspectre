@@ -21,6 +21,8 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
   - SPD por slot pelo SMBus (`SmbusI801`/`SmbusPIIX4`): tipo, densidade e timings JEDEC da página 0, mais a temperatura do hub SPD5118 no DDR5.
 - O instalador Windows x64 traz os quatro módulos assinados do PawnIO.Modules 0.2.12 (LGPL-2.1), baixados no release com SHA-256 fixo, mais o aviso de terceiros. O usuário instala só o driver: `winget install --id namazso.PawnIO --exact`.
 - Só leitura: o acesso ao driver passa por um guard que só monta leituras de MSR, SMN e "read byte data" nos endereços 0x50-0x57. Fabricante, part number e XMP/EXPO ficam em páginas do SPD que exigem escrita no SMBus, então não aparecem.
+- Relatório compartilhável: o botão **Compartilhar relatório** gera um link com o relatório dentro dele, depois do `#`. Nada é enviado. A prévia mostra o JSON exato que vai no link (o mesmo formato `inspectre-report` da exportação), e seriais e identificadores ficam ocultos por padrão. Detalhes em [docs/relatorio-compartilhavel.md](docs/relatorio-compartilhavel.md).
+- Aba Bench: a comparação aceita um link colado como base. O link é lido localmente e aparece com o selo "Autodeclarado, não verificado".
 
 ### Alterado
 
