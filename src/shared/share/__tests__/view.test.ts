@@ -90,4 +90,19 @@ describe('openReportLink', () => {
     const notReport = buildShareUrl(await encodeReportPayload('{"format":"outra-coisa"}'));
     expect(await openReportLink(notReport)).toEqual({ ok: false, code: 'invalid' });
   });
+
+  it('HTML e script num link chegam à visualização como texto puro', async () => {
+    const { report } = view();
+    const evil = '<img src=x onerror=alert(1)><script>alert(2)</script>';
+    const raw = JSON.parse(serializeReport(report));
+    raw.cpu.name = evil;
+    raw.memory.modules[0].partNumber = evil;
+    const url = buildShareUrl(await encodeReportPayload(JSON.stringify(raw)));
+
+    const opened = await openReportLink(url);
+    expect(opened.ok).toBe(true);
+    if (!opened.ok) return;
+    const rows = describeReport(opened.report, t).flatMap((s) => s.groups.flatMap((g) => g.rows));
+    expect(rows.filter((r) => r.value === evil)).toHaveLength(2);
+  });
 });

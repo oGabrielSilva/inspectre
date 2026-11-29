@@ -34,7 +34,8 @@
     "copied": "Link copiado. Nada foi enviado.",
     "copyFailed": "Não deu para copiar. Selecione o link e copie à mão.",
     "tooLarge": "O relatório ficou grande demais para um link. Desmarque alguma seção.",
-    "viewerPending": "A página que abre o link entra junto com a landing page."
+    "viewerPending": "A página que abre o link entra junto com a landing page.",
+    "unsupported": "Este sistema não tem o recurso de compressão que o link usa (CompressionStream). Atualize o WebView para gerar links."
   },
   "compare": {
     "title": "Comparar com um link",
@@ -50,7 +51,8 @@
     "version": "O link é de uma versão mais nova do Inspectre.",
     "corrupt": "O link está cortado ou corrompido.",
     "too-large": "O link é grande demais.",
-    "invalid": "O conteúdo do link não é um relatório válido."
+    "invalid": "O conteúdo do link não é um relatório válido.",
+    "unsupported": "Este sistema não tem o recurso de compressão que o link usa (CompressionStream). Atualize o WebView ou o navegador."
   },
   "sections": {
     "os": "Sistema",

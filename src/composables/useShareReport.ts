@@ -22,6 +22,7 @@ export function useShareReport(locale: () => string) {
   const loading = ref(false);
   const options = reactive(defaultShareOptions());
   const link = ref<string | null>(null);
+  const generating = ref(false);
 
   const report = computed(() =>
     loaded.value ? buildShareReport({ ...loaded.value, locale: locale() }, options) : null,
@@ -49,11 +50,23 @@ export function useShareReport(locale: () => string) {
     }
   }
 
-  async function generate(): Promise<string> {
-    if (!preview.value) throw new Error('relatório ainda não carregado');
-    const url = buildShareUrl(await encodeReportPayload(preview.value));
-    link.value = url;
-    return url;
+  /**
+   * Monta o link com o texto da prévia. Se a prévia mudar enquanto comprime
+   * (o usuário desligou os seriais, por exemplo), o resultado é descartado e
+   * devolve `null`: o link nunca leva algo diferente do que está na tela.
+   */
+  async function generate(): Promise<string | null> {
+    const text = preview.value;
+    if (!text) throw new Error('relatório ainda não carregado');
+    generating.value = true;
+    try {
+      const url = buildShareUrl(await encodeReportPayload(text));
+      if (preview.value !== text) return null;
+      link.value = url;
+      return url;
+    } finally {
+      generating.value = false;
+    }
   }
 
   async function copy(): Promise<boolean> {
@@ -67,5 +80,5 @@ export function useShareReport(locale: () => string) {
     }
   }
 
-  return { options, report, preview, link, loading, load, generate, copy };
+  return { options, report, preview, link, loading, generating, load, generate, copy };
 }

@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   buildShareUrl,
   decodeReportPayload,
   encodeReportPayload,
   extractPayload,
+  isShareLinkSupported,
   LINK_VERSION_PREFIX,
   MAX_JSON_BYTES,
   MAX_PAYLOAD_CHARS,
@@ -91,5 +92,25 @@ describe('codec do link', () => {
 
   it('recusa gerar link de relatório grande demais', async () => {
     expect(await codeOf(encodeReportPayload(' '.repeat(MAX_JSON_BYTES + 1)))).toBe('too-large');
+  });
+});
+
+describe('sem CompressionStream (WebKitGTK antigo)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('avisa que o recurso não existe, com código próprio', async () => {
+    const payload = await encodeReportPayload(json);
+    vi.stubGlobal('CompressionStream', undefined);
+    vi.stubGlobal('DecompressionStream', undefined);
+
+    expect(isShareLinkSupported()).toBe(false);
+    expect(await codeOf(encodeReportPayload(json))).toBe('unsupported');
+    expect(await codeOf(decodeReportPayload(payload))).toBe('unsupported');
+  });
+
+  it('com o recurso presente, está disponível', () => {
+    expect(isShareLinkSupported()).toBe(true);
   });
 });

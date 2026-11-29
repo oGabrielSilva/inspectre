@@ -22,7 +22,7 @@ export const MAX_PAYLOAD_CHARS = 16_384;
 /** Maior JSON aceito depois de descomprimir (protege contra bomba de compressão). */
 export const MAX_JSON_BYTES = 65_536;
 
-export type ShareLinkErrorCode = 'format' | 'version' | 'corrupt' | 'too-large';
+export type ShareLinkErrorCode = 'format' | 'version' | 'corrupt' | 'too-large' | 'unsupported';
 
 export class ShareLinkError extends Error {
   readonly code: ShareLinkErrorCode;
@@ -34,7 +34,16 @@ export class ShareLinkError extends Error {
   }
 }
 
+/** O link depende de CompressionStream/DecompressionStream (faltam em WebKitGTK antigo). */
+export function isShareLinkSupported(): boolean {
+  return (
+    typeof globalThis.CompressionStream === 'function' &&
+    typeof globalThis.DecompressionStream === 'function'
+  );
+}
+
 export async function encodeReportPayload(json: string): Promise<string> {
+  if (!isShareLinkSupported()) throw new ShareLinkError('unsupported');
   const bytes = new TextEncoder().encode(json);
   if (bytes.byteLength > MAX_JSON_BYTES) throw new ShareLinkError('too-large');
   const compressed = await pipeThrough(bytes, new CompressionStream('deflate'));
@@ -48,6 +57,7 @@ export async function decodeReportPayload(payload: string): Promise<string> {
   if (!match) throw new ShareLinkError('format');
   if (`v${match[1]}.` !== LINK_VERSION_PREFIX) throw new ShareLinkError('version');
   if (payload.length > MAX_PAYLOAD_CHARS) throw new ShareLinkError('too-large');
+  if (!isShareLinkSupported()) throw new ShareLinkError('unsupported');
 
   const compressed = fromBase64Url(payload.slice(LINK_VERSION_PREFIX.length));
   let bytes: Uint8Array;

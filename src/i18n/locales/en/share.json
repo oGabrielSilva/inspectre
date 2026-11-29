@@ -34,7 +34,8 @@
     "copied": "Link copied. Nothing was sent.",
     "copyFailed": "Could not copy. Select the link and copy it by hand.",
     "tooLarge": "The report is too large for a link. Uncheck a section.",
-    "viewerPending": "The page that opens the link ships with the landing page."
+    "viewerPending": "The page that opens the link ships with the landing page.",
+    "unsupported": "This system lacks the compression feature links use (CompressionStream). Update the WebView to create links."
   },
   "compare": {
     "title": "Compare with a link",
@@ -50,7 +51,8 @@
     "version": "The link comes from a newer version of Inspectre.",
     "corrupt": "The link is cut off or corrupted.",
     "too-large": "The link is too large.",
-    "invalid": "The link content is not a valid report."
+    "invalid": "The link content is not a valid report.",
+    "unsupported": "This system lacks the compression feature links use (CompressionStream). Update the WebView or the browser."
   },
   "sections": {
     "os": "System",

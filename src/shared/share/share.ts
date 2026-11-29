@@ -179,15 +179,32 @@ function optText(value: unknown, path: string): string | null {
   return value === null || value === undefined ? null : text(value, path);
 }
 
-function num(value: unknown, path: string): number {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+// Tetos generosos: valores reais ficam muito abaixo, e números absurdos num
+// link são recusados em vez de quebrar a formatação.
+const LIMIT = {
+  count: 4096,
+  mhz: 100_000,
+  kb: 1 << 30,
+  bytes: Number.MAX_SAFE_INTEGER,
+  throughput: 1e15,
+  version: 1000,
+} as const;
+
+function num(value: unknown, path: string, max: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > max) {
     throw new SharedReportError(path);
   }
   return value;
 }
 
-function optNum(value: unknown, path: string): number | null {
-  return value === null || value === undefined ? null : num(value, path);
+function int(value: unknown, path: string, max: number): number {
+  const n = num(value, path, max);
+  if (!Number.isInteger(n)) throw new SharedReportError(path);
+  return n;
+}
+
+function optNum(value: unknown, path: string, max: number): number | null {
+  return value === null || value === undefined ? null : num(value, path, max);
 }
 
 function bool(value: unknown, path: string): boolean {
@@ -250,14 +267,14 @@ export function parseSharedReport(json: string): SharedView {
     mainboard: section(root.mainboard, 'mainboard', parseMainboard),
     memory: section(root.memory, 'memory', parseMemory),
     graphics: section(root.graphics, 'graphics', parseGraphics),
-    bench: section(root.bench, 'bench', parseBench),
+    bench: optionalBench(root.bench),
   };
 }
 
 function cacheSize(cache: Obj, key: string, p: string): number | null {
   const level = cache[key];
   if (level === null || level === undefined) return null;
-  return num(obj(level, `${p}.${key}`).sizeKb, `${p}.${key}.sizeKb`);
+  return int(obj(level, `${p}.${key}`).sizeKb, `${p}.${key}.sizeKb`, LIMIT.kb);
 }
 
 function parseCpu(o: Obj, p: string): NonNullable<SharedView['cpu']> {
@@ -267,10 +284,10 @@ function parseCpu(o: Obj, p: string): NonNullable<SharedView['cpu']> {
     vendor: text(o.vendor, `${p}.vendor`),
     codename: optText(o.codename, `${p}.codename`),
     socket: optText(o.socket, `${p}.socket`),
-    cores: num(o.cores, `${p}.cores`),
-    threads: num(o.threads, `${p}.threads`),
-    baseClockMhz: optNum(o.baseClockMhz, `${p}.baseClockMhz`),
-    maxClockMhz: optNum(o.maxClockMhz, `${p}.maxClockMhz`),
+    cores: int(o.cores, `${p}.cores`, LIMIT.count),
+    threads: int(o.threads, `${p}.threads`, LIMIT.count),
+    baseClockMhz: optNum(o.baseClockMhz, `${p}.baseClockMhz`, LIMIT.mhz),
+    maxClockMhz: optNum(o.maxClockMhz, `${p}.maxClockMhz`, LIMIT.mhz),
     cacheKb: {
       l1d: cacheSize(cache, 'l1Data', `${p}.cache`),
       l1i: cacheSize(cache, 'l1Inst', `${p}.cache`),
@@ -304,9 +321,9 @@ function parseMainboard(o: Obj, p: string): NonNullable<SharedView['mainboard']>
 function parseMemory(o: Obj, p: string): NonNullable<SharedView['memory']> {
   const channels = obj(o.channels, `${p}.channels`);
   return {
-    totalBytes: num(o.totalBytes, `${p}.totalBytes`),
-    slotsTotal: num(o.slotsTotal, `${p}.slotsTotal`),
-    slotsPopulated: num(o.slotsPopulated, `${p}.slotsPopulated`),
+    totalBytes: int(o.totalBytes, `${p}.totalBytes`, LIMIT.bytes),
+    slotsTotal: int(o.slotsTotal, `${p}.slotsTotal`, LIMIT.count),
+    slotsPopulated: int(o.slotsPopulated, `${p}.slotsPopulated`, LIMIT.count),
     channels: oneOf(
       channels.configuration,
       ['single', 'dual', 'triple', 'quad', 'unknown'],
@@ -317,10 +334,10 @@ function parseMemory(o: Obj, p: string): NonNullable<SharedView['memory']> {
       const m = obj(v, mp);
       return {
         slot: text(m.slot, `${mp}.slot`),
-        sizeBytes: num(m.sizeBytes, `${mp}.sizeBytes`),
+        sizeBytes: int(m.sizeBytes, `${mp}.sizeBytes`, LIMIT.bytes),
         memoryType: optText(m.memoryType, `${mp}.memoryType`),
-        speedMhz: optNum(m.speedMhz, `${mp}.speedMhz`),
-        configuredSpeedMhz: optNum(m.configuredSpeedMhz, `${mp}.configuredSpeedMhz`),
+        speedMhz: optNum(m.speedMhz, `${mp}.speedMhz`, LIMIT.mhz),
+        configuredSpeedMhz: optNum(m.configuredSpeedMhz, `${mp}.configuredSpeedMhz`, LIMIT.mhz),
         manufacturer: optText(m.manufacturer, `${mp}.manufacturer`),
         partNumber: optText(m.partNumber, `${mp}.partNumber`),
         serial: optText(m.serial, `${mp}.serial`),
@@ -341,11 +358,28 @@ function parseGraphics(o: Obj, p: string): NonNullable<SharedView['graphics']> {
           `${ap}.vendor`,
         ),
         kind: oneOf(a.kind, ['dedicated', 'integrated', 'software', 'unknown'], `${ap}.kind`),
-        dedicatedMemoryBytes: num(a.dedicatedMemoryBytes, `${ap}.dedicatedMemoryBytes`),
+        dedicatedMemoryBytes: int(
+          a.dedicatedMemoryBytes,
+          `${ap}.dedicatedMemoryBytes`,
+          LIMIT.bytes,
+        ),
         driverVersion: optText(a.driverVersion, `${ap}.driverVersion`),
       };
     }),
   };
+}
+
+/**
+ * O bench é opcional: um bench de versão futura (cargas novas) ou malformado
+ * só some da visualização, e o resto do relatório abre normalmente.
+ */
+function optionalBench(value: unknown): SharedView['bench'] {
+  try {
+    return section(value, 'bench', parseBench);
+  } catch (error) {
+    if (error instanceof SharedReportError) return null;
+    throw error;
+  }
 }
 
 function parseBench(o: Obj, p: string): NonNullable<SharedView['bench']> {
@@ -357,18 +391,25 @@ function parseBench(o: Obj, p: string): NonNullable<SharedView['bench']> {
     const single = obj(r.singleThread, `${p}.report.${key}.singleThread`);
     const multi = obj(r.multiThread, `${p}.report.${key}.multiThread`);
     results[key] = {
-      single: num(single.throughput, `${p}.report.${key}.singleThread.throughput`),
-      multi: num(multi.throughput, `${p}.report.${key}.multiThread.throughput`),
+      single: num(
+        single.throughput,
+        `${p}.report.${key}.singleThread.throughput`,
+        LIMIT.throughput,
+      ),
+      multi: num(multi.throughput, `${p}.report.${key}.multiThread.throughput`, LIMIT.throughput),
     };
     threads = Math.max(
       threads,
-      num(multi.threadCount, `${p}.report.${key}.multiThread.threadCount`),
+      int(multi.threadCount, `${p}.report.${key}.multiThread.threadCount`, LIMIT.count),
     );
   }
   return {
     cpuName: text(o.cpuName, `${p}.cpuName`),
     recordedOn: isoDate(o.recordedAt, `${p}.recordedAt`),
     threads,
-    summary: { benchVersion: num(report.benchVersion, `${p}.report.benchVersion`), results },
+    summary: {
+      benchVersion: int(report.benchVersion, `${p}.report.benchVersion`, LIMIT.version),
+      results,
+    },
   };
 }

@@ -12,8 +12,8 @@ const open = defineModel<boolean>('open', { default: false });
 
 const { t, locale } = useI18n();
 const share = useShareReport(() => locale.value);
-const generating = ref(false);
-const status = ref<'copied' | 'copyFailed' | 'tooLarge' | null>(null);
+const generating = computed(() => share.generating.value);
+const status = ref<'copied' | 'copyFailed' | 'tooLarge' | 'unsupported' | null>(null);
 
 watch(
   open,
@@ -52,20 +52,20 @@ const failedLabel = computed(() =>
 
 async function onGenerate() {
   if (generating.value) return;
-  generating.value = true;
   status.value = null;
   try {
-    await share.generate();
+    // `null`: a prévia mudou durante a geração; nada é copiado.
+    if (!(await share.generate())) return;
     status.value = (await share.copy()) ? 'copied' : 'copyFailed';
   } catch (error) {
     if (error instanceof ShareLinkError && error.code === 'too-large') {
       status.value = 'tooLarge';
+    } else if (error instanceof ShareLinkError && error.code === 'unsupported') {
+      status.value = 'unsupported';
     } else {
       logger.error('falha ao gerar link', error);
       status.value = 'copyFailed';
     }
-  } finally {
-    generating.value = false;
   }
 }
 
@@ -105,11 +105,13 @@ async function onCopyAgain() {
               v-for="section in SHARE_SECTIONS"
               :key="section"
               v-model="share.options.sections[section]"
+              :disabled="generating"
               :label="t(`share.sections.${section}`)"
             />
           </div>
           <USwitch
             v-model="share.options.includeIdentifiers"
+            :disabled="generating"
             :label="t('share.options.identifiers')"
             :description="t('share.options.identifiersHint')"
           />

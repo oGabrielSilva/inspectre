@@ -30,7 +30,8 @@ O link só acrescenta duas coisas:
 - Nada sai da máquina sem ação do usuário: "gerar" monta o link na memória e "copiar" escreve na área de transferência. O relatório só sai quando o usuário cola o link em algum lugar.
 - Seriais, nome da máquina e os demais nomes de `IDENTIFIER_KEYS` saem como `null`, a não ser que o usuário ligue **Incluir seriais e identificadores**. `privacy.redactedFields` lista o que foi ocultado.
 - A prévia mostra o JSON exato, e a versão legível é lida desse mesmo JSON, como quem recebe o link vai ler.
-- Mudar qualquer opção descarta o link gerado, para que o link copiado sempre bata com a prévia.
+- Mudar qualquer opção descarta o link gerado, para que o link copiado sempre bata com a prévia. As opções ficam travadas durante a geração, e uma geração cuja prévia mudou no meio é descartada sem copiar.
+- Sem `CompressionStream`/`DecompressionStream` (WebKitGTK antigo), o painel e a comparação mostram uma mensagem própria em vez de falhar.
 - A hora de `generatedAt` fica fixa desde a leitura dos dados, para a prévia não mudar sozinha.
 - Limite: quem tem o link vê tudo, e um link que já foi enviado não tem como ser apagado. O painel avisa isso.
 - O link leva tudo o que a exportação em JSON leva, inclusive campos que não identificam a peça mas ajudam a reconhecer a máquina: o horário em que ela foi ligada (`cpu.bootTimeSec`), IDs PCI do adaptador de vídeo, resolução e frequência da tela, a hora exata da geração e da execução do bench. Tirá-los do link exigiria mudar o formato da exportação (veja "Pendências").
@@ -45,6 +46,9 @@ O link só acrescenta duas coisas:
   - `format` e `formatVersion` conferidos;
   - só os campos que a visualização mostra são lidos, cada um com o tipo conferido, e o resto é descartado;
   - textos de até 256 caracteres, listas limitadas;
+  - contagens (núcleos, threads, slots) precisam ser inteiras, e todo número tem teto (clocks, bytes, vazão do bench);
+  - um bench de versão futura ou malformado só some da visualização, e o resto do relatório abre;
+  - chaves como `__proto__` são ignoradas, porque só campos conhecidos são lidos para objetos novos;
   - nada renderizado como HTML.
 
 ## Comparação do bench
@@ -62,8 +66,10 @@ A landing page está no branch `feat/landing-page` (Nuxt 4, em `site/`), ainda f
 3. Renderizar com `describeReport` (mesma lógica do `ReportView.vue` do app), com o selo "Autodeclarado, não verificado" sempre visível.
 4. Campo "comparar com outro link" usando `compareBench` e a tabela de referência.
 5. `noindex` na rota, para buscadores não indexarem relatórios.
-6. Não carregar analytics nem script de terceiros nessa rota.
-7. Reusar as chaves `share.*` do app nos textos (pt-BR e en).
+6. Nenhum script de terceiros nem analytics nessa rota.
+7. CSP estrita na página: só `'self'` para scripts, sem `unsafe-inline` nem `unsafe-eval`, `connect-src 'none'` (a página não precisa de rede para ler o link).
+8. Renderizar só pelo `describeReport`, com interpolação de texto; nunca `v-html` nem `innerHTML`.
+9. Reusar as chaves `share.*` do app nos textos (pt-BR e en).
 
 Até lá, o link aponta para uma rota que ainda não existe. O painel avisa isso.
 

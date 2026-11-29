@@ -163,4 +163,48 @@ describe('parseSharedReport', () => {
       ),
     ).toThrow(SharedReportError);
   });
+
+  it('exige inteiros nas contagens e recusa números extremos', () => {
+    const cpuField = (key: string, value: unknown) =>
+      json((raw) => ((raw.cpu as Record<string, unknown>)[key] = value));
+    expect(() => parseSharedReport(cpuField('cores', 8.5))).toThrow(SharedReportError);
+    expect(() => parseSharedReport(cpuField('threads', 1e9))).toThrow(SharedReportError);
+    expect(() => parseSharedReport(cpuField('maxClockMhz', 1e12))).toThrow(SharedReportError);
+    expect(() =>
+      parseSharedReport(
+        json((raw) => ((raw.memory as Record<string, unknown>).totalBytes = 1e300)),
+      ),
+    ).toThrow(SharedReportError);
+  });
+
+  it('bench de versão futura ou com cargas desconhecidas só some, o resto abre', () => {
+    const future = parseSharedReport(
+      json((raw) => {
+        const bench = raw.bench as { report: Record<string, unknown> };
+        bench.report = { benchVersion: 2, novaCarga: { singleThread: {}, multiThread: {} } };
+      }),
+    );
+    expect(future.bench).toBeNull();
+    expect(future.cpu?.name).toBe(cpu.name);
+
+    const huge = parseSharedReport(
+      json((raw) => {
+        const bench = raw.bench as { report: { sha256: { singleThread: { throughput: number } } } };
+        bench.report.sha256.singleThread.throughput = Number.MAX_VALUE;
+      }),
+    );
+    expect(huge.bench).toBeNull();
+  });
+
+  it('chaves __proto__ no link não contaminam objetos', () => {
+    const malicious = json().replace(
+      '"format": "inspectre-report"',
+      '"__proto__": { "polluted": true }, "format": "inspectre-report"',
+    );
+    const view = parseSharedReport(malicious);
+    expect(view.cpu?.name).toBe(cpu.name);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect(Object.getPrototypeOf(view)).toBe(Object.prototype);
+    expect((view as unknown as Record<string, unknown>).polluted).toBeUndefined();
+  });
 });

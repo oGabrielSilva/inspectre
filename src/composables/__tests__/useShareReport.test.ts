@@ -78,7 +78,7 @@ describe('useShareReport', () => {
 
   it('o link gerado contém exatamente o texto da prévia', async () => {
     const share = await loaded();
-    const url = await share.generate();
+    const url = (await share.generate())!;
     expect(url.startsWith(`${VIEWER_URL}#v1.`)).toBe(true);
     expect(await decodeReportPayload(extractPayload(url))).toBe(share.preview.value);
     expect(fetchSpy).not.toHaveBeenCalled();
@@ -107,6 +107,30 @@ describe('useShareReport', () => {
     await nextTick();
     expect(share.link.value).toBeNull();
     expect(share.preview.value).toContain(BOARD_SERIAL);
+  });
+
+  it('desligar os identificadores durante a geração descarta o link, sem copiar', async () => {
+    const share = await loaded();
+    share.options.includeIdentifiers = true;
+    await nextTick();
+    expect(share.preview.value).toContain(BOARD_SERIAL);
+
+    const pending = share.generate();
+    share.options.includeIdentifiers = false;
+    await nextTick();
+
+    expect(await pending).toBeNull();
+    expect(share.link.value).toBeNull();
+    expect(await share.copy()).toBe(false);
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it('marca a geração em andamento, para o painel travar as opções', async () => {
+    const share = await loaded();
+    const pending = share.generate();
+    expect(share.generating.value).toBe(true);
+    await pending;
+    expect(share.generating.value).toBe(false);
   });
 
   it('um probe que falha deixa a seção vazia e registrada em errors', async () => {

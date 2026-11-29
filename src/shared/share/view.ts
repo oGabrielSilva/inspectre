@@ -9,7 +9,12 @@ import { WORKLOADS } from '@/shared/bench/compare';
 import { formatBytes, formatCacheSize, formatMhz, formatThroughput } from '@/shared/format';
 import type { ReportSectionId } from '@/shared/report/build';
 
-import { decodeReportPayload, extractPayload, ShareLinkError } from './codec';
+import {
+  decodeReportPayload,
+  extractPayload,
+  ShareLinkError,
+  type ShareLinkErrorCode,
+} from './codec';
 import { parseSharedReport, SHARE_SECTIONS, SharedReportError, type SharedView } from './share';
 
 export type Translate = (key: string, params?: Record<string, unknown>) => string;
@@ -19,8 +24,7 @@ export type ViewGroup = { title: string | null; rows: ViewRow[] };
 export type ViewSection = { section: ReportSectionId; groups: ViewGroup[] };
 
 export type OpenResult =
-  | { ok: true; report: SharedView }
-  | { ok: false; code: 'format' | 'version' | 'corrupt' | 'too-large' | 'invalid' };
+  { ok: true; report: SharedView } | { ok: false; code: ShareLinkErrorCode | 'invalid' };
 
 /** Unidade de cada carga do bench (a mesma da comparação da aba Bench). */
 export const BENCH_UNITS: Record<string, string> = {
