@@ -2,12 +2,24 @@
 # Baixa os módulos oficiais assinados do PawnIO.Modules para
 # src-tauri/pawnio-modules/, onde o build.rs os embute no binário.
 # Versão e hashes fixos: qualquer diferença aborta o script.
-# Usado pelo workflow de release; também serve para desenvolver localmente.
+# Usado pelo CI e pelo workflow de release; também serve para desenvolver.
+#
+# Uso: fetch-pawnio-modules.sh [--source DIR]
+#   --source DIR  também baixa o código-fonte da tag (exigência da LGPL-2.1
+#                 para quem redistribui os binários), conferido por SHA-256,
+#                 e o grava em DIR/PawnIO.Modules-<versão>-source.zip.
 set -euo pipefail
+
+source_dir=""
+if [ "${1:-}" = "--source" ]; then
+  source_dir="${2:?--source exige uma pasta}"
+fi
 
 VERSION="0.2.12"
 URL="https://github.com/namazso/PawnIO.Modules/releases/download/${VERSION}/release_${VERSION//./_}.zip"
 ZIP_SHA256="09698897ce19b92f1043a2e322cfcf0b1fe823e0b576971b178a65244fb0af9d"
+SOURCE_URL="https://github.com/namazso/PawnIO.Modules/archive/refs/tags/${VERSION}.zip"
+SOURCE_SHA256="7ef5858098c1ff117319037401662182c3cc16d17cac900ede5370ed62fb64c6"
 
 # Os quatro módulos que o Inspectre carrega, com o SHA-256 de cada um.
 MODULES=(
@@ -46,3 +58,11 @@ for entry in "${MODULES[@]}"; do
   cp "${work}/x/${name}" "${dest}/${name}"
 done
 echo "PawnIO.Modules ${VERSION}: ${#MODULES[@]} módulos em ${dest}"
+
+if [ -n "$source_dir" ]; then
+  curl --fail --silent --show-error --location --output "${work}/source.zip" "$SOURCE_URL"
+  check "${work}/source.zip" "$SOURCE_SHA256"
+  mkdir -p "$source_dir"
+  cp "${work}/source.zip" "${source_dir}/PawnIO.Modules-${VERSION}-source.zip"
+  echo "Código-fonte em ${source_dir}/PawnIO.Modules-${VERSION}-source.zip"
+fi

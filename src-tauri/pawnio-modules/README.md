@@ -28,6 +28,8 @@ O script baixa o `release_0_2_12.zip` oficial e confere o SHA-256 do zip (`09698
 | `SmbusI801.bin`   | `a0f7d066e7efda28c0e754c1f52dbd8dc280d388ba8575b514a80cb67490530c` |
 | `SmbusPIIX4.bin`  | `91f9b4b1c39e3d399ce48477a89d8f6bd3e58a2241064a4daec3a1513dff56e5` |
 
+Com `--source DIR`, o script também baixa o código-fonte da tag (SHA-256 `7ef5858098c1ff117319037401662182c3cc16d17cac900ede5370ed62fb64c6`), que o release anexa para cumprir a LGPL-2.1. Com `INSPECTRE_REQUIRE_PAWNIO_MODULES=1`, o `build.rs` falha se faltar algum `.bin`.
+
 Para atualizar a versão, troque `VERSION` e os hashes no script e nesta tabela.
 
 O pacote `namazso.PawnIO` do winget instala só o driver e o `PawnIOLib.dll`, sem módulos; por isso os módulos vêm no instalador do Inspectre. A licença e o aviso de terceiros estão em `src-tauri/licenses/LGPL-2.1.txt` e `src-tauri/THIRD_PARTY_NOTICES.md`.

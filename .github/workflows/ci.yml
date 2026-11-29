@@ -106,6 +106,13 @@ jobs:
         shell: bash
         run: mkdir -p ../dist
 
+      # O mesmo download do release, para provar que o script (curl, unzip,
+      # sha256sum) roda no windows-latest e que os hashes fixos ainda batem.
+      # Os testes abaixo rodam com os módulos embutidos.
+      - name: Baixa os módulos do PawnIO
+        shell: bash
+        run: bash ../scripts/fetch-pawnio-modules.sh --source "$RUNNER_TEMP/pawnio-source"
+
       - name: rustfmt
         run: cargo fmt --check
 
@@ -114,6 +121,8 @@ jobs:
 
       - name: Testes
         run: cargo test
+        env:
+          INSPECTRE_REQUIRE_PAWNIO_MODULES: '1'
 
       - name: Tipos gerados pelo ts-rs em sincronia
         shell: bash
