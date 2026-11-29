@@ -15,6 +15,8 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 - A aba Gráficos mostra o link PCIe atual e máximo e a temperatura da GPU quando o sistema informa.
 - A aba Memória explica quando o SPD não pode ser lido: falta o driver, faltam os dispositivos I2C ou precisa de root.
 - Job de CI com clippy e testes no Linux, que também imprime o snapshot do hardware do runner.
+- Relatório compartilhável: o botão **Compartilhar relatório** gera um link com o relatório dentro dele, depois do `#`. Nada é enviado. A prévia mostra o JSON exato que vai no link (o mesmo formato `inspectre-report` da exportação), e seriais e identificadores ficam ocultos por padrão. Detalhes em [docs/relatorio-compartilhavel.md](docs/relatorio-compartilhavel.md).
+- Aba Bench: a comparação aceita um link colado como base. O link é lido localmente e aparece com o selo "Autodeclarado, não verificado".
 - Clock efetivo por núcleo no Windows, pelo contador PDH `Processor Information\% Processor Performance` × `Processor Frequency` (o mesmo número do Gerenciador de Tarefas, com turbo). Sem o PDH, volta ao sysinfo, e a tela diz de onde o clock veio.
 - Multiplicador derivado (clock efetivo do núcleo mais rápido / `ExtClock`, 100 MHz quando o WMI não informa), marcado como aproximado.
 - Núcleos P/E em CPUs híbridas, pela leaf 0x1A do CPUID lida em cada processador lógico. Os núcleos ganham rótulo P/E no card de uso.
@@ -28,9 +30,6 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 ### Alterado
 
 - A velocidade dos módulos de memória aparece em MT/s, a unidade real da taxa DDR, em vez de GHz.
-
-### Alterado
-
 - O resultado do bench traz `benchVersion`. Resultados de versões diferentes das cargas não são tratados como comparáveis.
 
 ## [0.2.0] - 2026-11-28
