@@ -1,20 +1,37 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import AppButton from '@/components/ui/AppButton.vue';
 import AppCard from '@/components/ui/AppCard.vue';
+import { useBenchHistory } from '@/composables/useBenchHistory';
 import { useBenchRunner } from '@/composables/useBenchRunner';
 import { useFeedback } from '@/composables/useFeedback';
 import { formatThroughput } from '@/shared/format';
 import type { BenchResult } from '@/shared/generated/BenchResult';
 
+import BenchCompareCard from './BenchCompareCard.vue';
+import BenchHistoryCard from './BenchHistoryCard.vue';
+import BenchReferenceCard from './BenchReferenceCard.vue';
+
 const { t, te } = useI18n();
 const { running, report, progress, error, start } = useBenchRunner();
 const feedback = useFeedback();
+const history = useBenchHistory();
+
+onMounted(() => history.load());
 
 watch(error, (value) => {
   if (value) feedback.error({ code: value.code });
+});
+
+watch(history.error, (value) => {
+  if (value) feedback.error({ code: value.code });
+});
+
+// O backend grava cada execução no histórico; recarrega quando uma termina.
+watch(report, (value) => {
+  if (value) void history.load();
 });
 
 const phaseLabel = computed(() => {
@@ -102,7 +119,7 @@ function totalDurationLabel(): string {
               <td class="py-2 pr-3">
                 <div class="font-medium">{{ t(`bench.workloads.${entry?.key}`) }}</div>
                 <div class="text-dimmed font-mono text-[10px]">
-                  {{ entry?.result.multiThread.threadCount }} threads
+                  {{ t('bench.fields.threads', { n: entry?.result.multiThread.threadCount ?? 0 }) }}
                 </div>
               </td>
               <td class="py-2 pr-3 text-right font-mono tabular-nums">
@@ -131,5 +148,9 @@ function totalDurationLabel(): string {
         {{ t('bench.fields.totalDuration') }}: {{ totalDurationLabel() }}
       </div>
     </AppCard>
+
+    <BenchCompareCard />
+    <BenchHistoryCard />
+    <BenchReferenceCard />
   </div>
 </template>

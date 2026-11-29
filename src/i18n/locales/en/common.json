@@ -1,0 +1,13 @@
+{
+  "actions": {
+    "refresh": "Refresh",
+    "export": "Export",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "states": {
+    "loading": "Loading…",
+    "unavailable": "N/A",
+    "placeholder": "Under construction."
+  }
+}

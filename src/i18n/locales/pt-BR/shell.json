@@ -25,5 +25,6 @@
     "description": "Inspetor de hardware gratuito e de código aberto, sob a licença MIT.",
     "licenses": "Licenças de terceiros",
     "loadFailed": "Não foi possível carregar os avisos de licença."
-  }
+  },
+  "language": "Idioma"
 }

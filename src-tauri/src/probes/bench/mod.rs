@@ -1,3 +1,4 @@
+pub mod history;
 mod types;
 mod workloads;
 
@@ -10,6 +11,11 @@ use tauri::{AppHandle, Emitter};
 use crate::error::InspectreError;
 
 const TOTAL_PHASES: u8 = 6;
+
+/// Versão das cargas SHA-256, AES-256 e crivo. Mudou o que alguma delas mede
+/// (tamanho do bloco, limite do crivo, algoritmo)? Suba este número: o
+/// histórico e a tabela de referência só comparam resultados da mesma versão.
+pub const BENCH_VERSION: u32 = 1;
 
 pub fn run_full_report(app: AppHandle, duration_secs: u64) -> Result<BenchReport, InspectreError> {
     let duration = Duration::from_secs(duration_secs.clamp(1, 30));
@@ -46,6 +52,7 @@ pub fn run_full_report(app: AppHandle, duration_secs: u64) -> Result<BenchReport
     emit_progress(&app, "done", TOTAL_PHASES);
 
     Ok(BenchReport {
+        bench_version: BENCH_VERSION,
         sha256: sha,
         aes256: aes,
         prime,

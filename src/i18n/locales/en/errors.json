@@ -1,0 +1,26 @@
+{
+  "sensor_unavailable": {
+    "title": "Sensor unavailable",
+    "description": "The requested sensor could not be read."
+  },
+  "wmi": {
+    "title": "System query failed",
+    "description": "The Windows inventory query did not respond."
+  },
+  "probe": {
+    "title": "Read failed",
+    "description": "Could not get the component data."
+  },
+  "busy": {
+    "title": "Operation in progress",
+    "description": "Wait for the current run to finish."
+  },
+  "internal": {
+    "title": "Internal error",
+    "description": "Something went wrong. Try again."
+  },
+  "capture": {
+    "title": "Could not capture the screen",
+    "description": "Make sure the window is not minimized and try again."
+  }
+}

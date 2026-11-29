@@ -52,6 +52,13 @@ export function formatUptime(seconds: number): string {
   return `${m}m`;
 }
 
+export function formatPercent(value: number | null, unavailable = '-'): string {
+  if (value === null || !Number.isFinite(value)) return unavailable;
+  const rounded = Math.round(value * 10) / 10;
+  if (rounded === 0) return '0.0%';
+  return `${rounded > 0 ? '+' : ''}${rounded.toFixed(1)}%`;
+}
+
 /** "PCIe 4.0 x16 (16 GT/s)"; omite o que o sistema não informou. */
 export function formatPcieLink(
   generation: number | null,

@@ -1,0 +1,30 @@
+{
+  "sections": {
+    "cpu": "CPU",
+    "mainboard": "Mainboard",
+    "memory": "Memory",
+    "graphics": "Graphics",
+    "bench": "Bench",
+    "lab": "Lab"
+  },
+  "search": {
+    "placeholder": "Search"
+  },
+  "toggleSidebar": "Toggle menu",
+  "capture": {
+    "trigger": "Capture screen",
+    "open": "Open",
+    "success": {
+      "title": "Screen saved",
+      "description": "File saved to {path}."
+    }
+  },
+  "language": "Language",
+  "about": {
+    "trigger": "About and licenses",
+    "title": "About Inspectre",
+    "description": "Free and open-source hardware inspector, under the MIT license.",
+    "licenses": "Third-party licenses",
+    "loadFailed": "Could not load the license notices."
+  }
+}
