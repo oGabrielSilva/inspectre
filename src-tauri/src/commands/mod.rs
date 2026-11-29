@@ -1,3 +1,4 @@
+pub mod about;
 pub mod bench;
 pub mod capture;
 pub mod cpu;

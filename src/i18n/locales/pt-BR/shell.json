@@ -18,5 +18,12 @@
       "title": "Tela salva",
       "description": "Arquivo salvo em {path}."
     }
+  },
+  "about": {
+    "trigger": "Sobre e licenças",
+    "title": "Sobre o Inspectre",
+    "description": "Inspetor de hardware gratuito e de código aberto, sob a licença MIT.",
+    "licenses": "Licenças de terceiros",
+    "loadFailed": "Não foi possível carregar os avisos de licença."
   }
 }
