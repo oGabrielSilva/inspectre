@@ -22,5 +22,13 @@
   "capture": {
     "title": "Could not capture the screen",
     "description": "Make sure the window is not minimized and try again."
+  },
+  "driver_unavailable": {
+    "title": "PawnIO unavailable",
+    "description": "The PawnIO driver was not found or did not load."
+  },
+  "advanced_disabled": {
+    "title": "Advanced mode is off",
+    "description": "Turn on advanced mode to read this data."
   }
 }

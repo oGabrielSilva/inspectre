@@ -1,3 +1,4 @@
+pub mod advanced;
 pub mod bench;
 pub mod cpu;
 pub mod graphics;

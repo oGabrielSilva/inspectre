@@ -74,9 +74,19 @@ jobs:
       - name: Install frontend dependencies
         run: yarn install --frozen-lockfile
 
+      # Módulos assinados do PawnIO para o modo avançado, embutidos pelo
+      # build.rs. Versão e SHA-256 fixos no script; hash diferente falha o job.
+      # Só no Windows x64: o modo avançado não existe no ARM64 nem no Linux.
+      - name: Baixa os módulos do PawnIO
+        if: matrix.platform == 'windows-latest' && matrix.target == ''
+        shell: bash
+        run: bash scripts/fetch-pawnio-modules.sh --source "$RUNNER_TEMP/pawnio-source"
+
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # No x64, o build.rs falha se faltar algum módulo do PawnIO.
+          INSPECTRE_REQUIRE_PAWNIO_MODULES: ${{ matrix.platform == 'windows-latest' && matrix.target == '' && '1' || '' }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: 'Inspectre ${{ github.ref_name }}'
@@ -107,3 +117,12 @@ jobs:
             gh release delete-asset "$TAG" "$old_name" --yes || true
             gh release upload "$TAG" "$tmp_path" --clobber
           done
+
+      # LGPL-2.1 §4: quem distribui os módulos em binário oferece o fonte.
+      - name: Anexa o código-fonte do PawnIO.Modules
+        if: matrix.platform == 'windows-latest' && matrix.target == ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: gh release upload "$TAG" "$RUNNER_TEMP"/pawnio-source/*.zip --clobber

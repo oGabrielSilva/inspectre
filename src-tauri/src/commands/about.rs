@@ -26,4 +26,22 @@ mod tests {
             assert!(text.contains(clause), "faltou: {clause}");
         }
     }
+
+    #[test]
+    fn avisos_trazem_os_modulos_do_pawnio_e_a_lgpl_completa() {
+        let text = third_party_notices();
+        assert!(text.contains("PawnIO.Modules 0.2.12"));
+        assert!(text.contains("Copyright (C) 2025 namazso <admin@namazso.eu>"));
+        assert!(text.contains("Copyright (C) 2025 Steve-Tech <me@stevetech.au>"));
+        assert!(text.contains("PawnIO.Modules-0.2.12-source.zip"));
+        assert!(text.contains("https://github.com/namazso/PawnIO.Modules/tree/0.2.12"));
+        for clause in [
+            "GNU LESSER GENERAL PUBLIC LICENSE",
+            "Version 2.1, February 1999",
+            "NO WARRANTY",
+            "END OF TERMS AND CONDITIONS",
+        ] {
+            assert!(text.contains(clause), "faltou: {clause}");
+        }
+    }
 }

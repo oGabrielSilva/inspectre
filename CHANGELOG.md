@@ -15,6 +15,12 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 - A aba Gráficos mostra o link PCIe atual e máximo e a temperatura da GPU quando o sistema informa.
 - A aba Memória explica quando o SPD não pode ser lido: falta o driver, faltam os dispositivos I2C ou precisa de root.
 - Job de CI com clippy e testes no Linux, que também imprime o snapshot do hardware do runner.
+- Modo avançado (aba Avançado), opcional e desligado por padrão. Usa o driver [PawnIO](https://pawnio.eu) que o próprio usuário instalou: o Inspectre acha a instalação pelo registro, carrega o `PawnIOLib.dll` e os módulos oficiais assinados. Não instala driver nenhum.
+  - CPU: temperatura do pacote, TjMax, tensão (VID) e BCLK real. Intel via `IntelMSR`; AMD Zen via `AMDFamily17`. No Zen 4/5 (SVI3) a tensão fica de fora, porque só sai da tabela da SMU.
+  - Timings em uso no AMD Zen (UMC pelo SMN): clock da DRAM, CL, tRCD, tRP, tRAS, tRC, command rate. Intel (MCHBAR) ainda não.
+  - SPD por slot pelo SMBus (`SmbusI801`/`SmbusPIIX4`): tipo, densidade e timings JEDEC da página 0, mais a temperatura do hub SPD5118 no DDR5.
+- O instalador Windows x64 traz os quatro módulos assinados do PawnIO.Modules 0.2.12 (LGPL-2.1), baixados no release com SHA-256 fixo, mais o aviso de terceiros. O usuário instala só o driver: `winget install --id namazso.PawnIO --exact`.
+- Só leitura: o acesso ao driver passa por um guard que só monta leituras de MSR, SMN e "read byte data" nos endereços 0x50-0x57. Fabricante, part number e XMP/EXPO ficam em páginas do SPD que exigem escrita no SMBus, então não aparecem.
 - Relatório compartilhável: o botão **Compartilhar relatório** gera um link com o relatório dentro dele, depois do `#`. Nada é enviado. A prévia mostra o JSON exato que vai no link (o mesmo formato `inspectre-report` da exportação), e seriais e identificadores ficam ocultos por padrão. Detalhes em [docs/relatorio-compartilhavel.md](docs/relatorio-compartilhavel.md).
 - Aba Bench: a comparação aceita um link colado como base. O link é lido localmente e aparece com o selo "Autodeclarado, não verificado".
 - Clock efetivo por núcleo no Windows, pelo contador PDH `Processor Information\% Processor Performance` × `Processor Frequency` (o mesmo número do Gerenciador de Tarefas, com turbo). Sem o PDH, volta ao sysinfo, e a tela diz de onde o clock veio.

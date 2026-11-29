@@ -5,6 +5,7 @@
     "memory": "Memory",
     "graphics": "Graphics",
     "bench": "Bench",
+    "advanced": "Advanced",
     "lab": "Lab"
   },
   "search": {

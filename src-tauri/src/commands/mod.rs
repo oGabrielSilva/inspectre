@@ -1,4 +1,5 @@
 pub mod about;
+pub mod advanced;
 pub mod bench;
 pub mod capture;
 pub mod cpu;

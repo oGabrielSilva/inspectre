@@ -23,6 +23,9 @@ const GraphicsPage = defineAsyncComponent(
   () => import('@/components/features/graphics/GraphicsPage.vue'),
 );
 const BenchPage = defineAsyncComponent(() => import('@/components/features/bench/BenchPage.vue'));
+const AdvancedPage = defineAsyncComponent(
+  () => import('@/components/features/advanced/AdvancedPage.vue'),
+);
 const LabIconsPage = defineAsyncComponent(
   () => import('@/components/features/lab/LabIconsPage.vue'),
 );
@@ -30,7 +33,7 @@ const ShareDialog = defineAsyncComponent(
   () => import('@/components/features/share/ShareDialog.vue'),
 );
 
-type Section = 'cpu' | 'mainboard' | 'memory' | 'graphics' | 'bench' | 'lab';
+type Section = 'cpu' | 'mainboard' | 'memory' | 'graphics' | 'bench' | 'advanced' | 'lab';
 
 const isDev = import.meta.env.DEV;
 
@@ -102,6 +105,11 @@ const sections = computed(() => {
     { id: 'memory' as Section, label: t('shell.sections.memory'), icon: 'i-lucide-memory-stick' },
     { id: 'graphics' as Section, label: t('shell.sections.graphics'), icon: 'i-lucide-monitor' },
     { id: 'bench' as Section, label: t('shell.sections.bench'), icon: 'i-lucide-gauge' },
+    {
+      id: 'advanced' as Section,
+      label: t('shell.sections.advanced'),
+      icon: 'i-lucide-shield-half',
+    },
   ];
   if (isDev) {
     base.push({
@@ -125,6 +133,8 @@ const sectionComponent = computed(() => {
       return GraphicsPage;
     case 'bench':
       return BenchPage;
+    case 'advanced':
+      return AdvancedPage;
     case 'lab':
       return LabIconsPage;
     default:

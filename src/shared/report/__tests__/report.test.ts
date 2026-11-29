@@ -290,9 +290,10 @@ describe('cobertura de identificadores', () => {
       query: '?raw',
       import: 'default',
     });
-    // IDs de PCI e o id interno do histórico não identificam a máquina;
-    // `hybrid` (núcleos P/E) só termina em "id".
-    const allowed = new Set(['id', 'vendorId', 'deviceId', 'subsysId', 'hybrid']);
+    // IDs de PCI, o id interno do histórico e o endereço do SPD no SMBus
+    // (0x50-0x57, posição do slot) não identificam a máquina; `hybrid`
+    // (núcleos P/E) só termina em "id".
+    const allowed = new Set(['id', 'vendorId', 'deviceId', 'subsysId', 'hybrid', 'smbusAddress']);
     const suspicious =
       /serial|uuid|guid|host|mac|address|asset|fingerprint|imei|token|boot_?time|uptime|(^|[a-z])id$/i;
     const fields = Object.values(files).flatMap((source) =>
