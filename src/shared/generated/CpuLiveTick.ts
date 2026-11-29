@@ -2,7 +2,8 @@
 
 export type CpuLiveTick = { mhzAvg: number | null, mhzPerCore: Array<number>, usageAvg: number, usagePerCore: Array<number>, temperatureC: number | null, 
 /**
- * Clock efetivo / BCLK. Aproximado: o BCLK real exige driver.
+ * Clock efetivo do núcleo mais rápido / BCLK. Aproximado: o BCLK real
+ * exige driver.
  */
 multiplier: number | null, 
 /**

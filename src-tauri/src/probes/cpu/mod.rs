@@ -256,6 +256,7 @@ impl CpuSampler {
         };
 
         let mhz_avg = clock::average_mhz(&mhz_per_core);
+        let multiplier = clock::derive_multiplier(mhz_per_core.iter().max().copied(), self.bus_mhz);
         let usage_avg = if usage_per_core.is_empty() {
             0.0
         } else {
@@ -268,7 +269,7 @@ impl CpuSampler {
             usage_avg,
             usage_per_core,
             temperature_c: self.temperature(),
-            multiplier: clock::derive_multiplier(mhz_avg, self.bus_mhz),
+            multiplier,
             effective_clock,
         }
     }
@@ -443,9 +444,11 @@ mod tests {
         let mut sampler = CpuSampler::new();
         let tick = sampler.tick();
         assert!(tick.effective_clock, "PDH deveria responder sem admin");
-        let mhz = tick.mhz_avg.expect("clock médio") as f32;
+        // Multiplicador do núcleo mais rápido: num híbrido a média misturaria
+        // núcleos P e E e não corresponderia a nenhum deles.
+        let mhz = *tick.mhz_per_core.iter().max().expect("clock por núcleo") as f32;
         let multiplier = tick.multiplier.expect("multiplicador");
         let bus = sampler.bus_mhz.unwrap_or(clock::DEFAULT_BUS_MHZ) as f32;
-        assert!((multiplier * bus - mhz).abs() <= bus);
+        assert!((multiplier * bus - mhz).abs() <= bus * 0.05 + 0.01);
     }
 }

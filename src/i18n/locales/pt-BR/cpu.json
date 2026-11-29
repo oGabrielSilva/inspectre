@@ -40,7 +40,7 @@
       "max": "Máxima",
       "bus": "Barramento",
       "multiplier": "Multiplicador",
-      "multiplierHint": "Clock efetivo dividido pelo barramento. O BCLK real exige driver.",
+      "multiplierHint": "Clock efetivo do núcleo mais rápido dividido pelo barramento. O BCLK real exige driver.",
       "effective": "Clock efetivo (PDH), com turbo",
       "nominal": "Clock informado pelo sistema, pode não refletir o turbo"
     },

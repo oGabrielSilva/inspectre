@@ -61,7 +61,8 @@ pub struct CpuLiveTick {
     pub usage_avg: f32,
     pub usage_per_core: Vec<f32>,
     pub temperature_c: Option<f32>,
-    /// Clock efetivo / BCLK. Aproximado: o BCLK real exige driver.
+    /// Clock efetivo do núcleo mais rápido / BCLK. Aproximado: o BCLK real
+    /// exige driver.
     pub multiplier: Option<f32>,
     /// `true` quando o clock por núcleo vem do contador PDH de desempenho
     /// (efetivo, com turbo); `false` quando é o valor do sysinfo.
