@@ -3,7 +3,11 @@ import type { ChannelInfo } from "./ChannelInfo";
 import type { MemoryModule } from "./MemoryModule";
 import type { SpdStatus } from "./SpdStatus";
 
-export type MemoryInfo = { totalBytes: number, maxSupportedBytes: number | null, slotsTotal: number, slotsPopulated: number, eccSupported: boolean, channels: ChannelInfo, modules: Array<MemoryModule>, 
+export type MemoryInfo = { totalBytes: number, maxSupportedBytes: number | null, 
+/**
+ * `None` quando o total de slots é desconhecido (Linux sem acesso à SMBIOS).
+ */
+slotsTotal: number | null, slotsPopulated: number, eccSupported: boolean, channels: ChannelInfo, modules: Array<MemoryModule>, 
 /**
  * Estado da leitura do SPD no Linux. `None` onde o SPD não é lido.
  */

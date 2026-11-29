@@ -200,17 +200,26 @@ pub fn per_core_mhz(root: &Path) -> Vec<u32> {
 }
 
 /// Clock base (`base_frequency`, só no `intel_pstate`) e máximo
-/// (`cpuinfo_max_freq`, já com o boost) do `cpu0`, em MHz.
+/// (`cpuinfo_max_freq`, já com o boost), em MHz. Pega o maior entre todas as
+/// CPUs: nos híbridos da Intel e com o `amd-pstate`, os núcleos preferidos
+/// sobem mais que o `cpu0`.
 pub fn clock_limits(root: &Path) -> (Option<u32>, Option<u32>) {
-    let cpufreq = join(root, "sys/devices/system/cpu/cpu0/cpufreq");
-    let mhz = |name: &str| read_u64(&cpufreq.join(name)).map(|khz| (khz / 1000) as u32);
-    (mhz("base_frequency"), mhz("cpuinfo_max_freq"))
+    let cpus = cpu_dirs(root);
+    let max_of = |name: &str| {
+        cpus.iter()
+            .filter_map(|(_, dir)| read_u64(&dir.join("cpufreq").join(name)))
+            .max()
+            .map(|khz| (khz / 1000) as u32)
+    };
+    (max_of("base_frequency"), max_of("cpuinfo_max_freq"))
 }
 
 /// Chips do hwmon que medem a CPU, em ordem de preferência, com o rótulo do
 /// sensor preferido (`None` = `temp1`).
 const CPU_CHIPS: [(&str, &[&str]); 5] = [
-    ("k10temp", &["Tctl", "Tdie"]),
+    // O k10temp só expõe o Tdie quando o Tctl tem offset (Zen1/Zen+ X e
+    // Threadripper, de +10 a +27 °C); nesse caso o Tdie é a temperatura real.
+    ("k10temp", &["Tdie", "Tctl"]),
     ("zenpower", &["Tdie", "Tctl"]),
     ("coretemp", &["Package id 0"]),
     ("cpu_thermal", &[]),
@@ -344,7 +353,8 @@ mod tests {
     fn clock_base_e_maximo() {
         assert_eq!(
             clock_limits(&fixture("intel-desktop")),
-            (Some(3500), Some(5400))
+            (Some(3500), Some(5800)),
+            "o núcleo preferido (cpu2) tem o maior clock máximo"
         );
         assert_eq!(clock_limits(&fixture("amd-desktop")), (None, Some(5180)));
         assert_eq!(clock_limits(&fixture("wsl2-ryzen-8700g")), (None, None));
@@ -361,6 +371,13 @@ mod tests {
     fn temperatura_do_pacote_no_coretemp() {
         let input = find_temperature_input(&fixture("intel-desktop")).expect("coretemp");
         assert_eq!(read_temperature(&input), Some(52.0));
+    }
+
+    #[test]
+    fn tdie_antes_do_tctl_com_offset() {
+        // Zen1/Zen+ X e Threadripper: Tctl = Tdie + offset, e só aí o kernel expõe o Tdie.
+        let input = find_temperature_input(&fixture("amd-zen1-x")).expect("k10temp");
+        assert_eq!(read_temperature(&input), Some(57.125));
     }
 
     #[test]

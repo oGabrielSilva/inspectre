@@ -4,4 +4,8 @@ import type { GpuVendor } from "./GpuVendor";
 import type { PcieLink } from "./PcieLink";
 import type { Resolution } from "./Resolution";
 
-export type GraphicsAdapter = { name: string, vendor: GpuVendor, vendorId: number, deviceId: number, subsysId: number, revision: number, kind: GpuKind, dedicatedMemoryBytes: number, sharedMemoryBytes: number, driverVersion: string | null, driverDate: string | null, videoProcessor: string | null, currentResolution: Resolution | null, refreshRateHz: number | null, pcieLink: PcieLink | null, temperatureC: number | null, };
+export type GraphicsAdapter = { name: string, vendor: GpuVendor, vendorId: number, deviceId: number, subsysId: number, revision: number, kind: GpuKind, 
+/**
+ * `None` quando o sistema não informa (no Linux só o `amdgpu` expõe VRAM e GTT).
+ */
+dedicatedMemoryBytes: number | null, sharedMemoryBytes: number | null, driverVersion: string | null, driverDate: string | null, videoProcessor: string | null, currentResolution: Resolution | null, refreshRateHz: number | null, pcieLink: PcieLink | null, temperatureC: number | null, };

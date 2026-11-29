@@ -10,7 +10,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use super::types::{GpuVendor, GraphicsAdapter, GraphicsInfo};
+use super::types::{GpuKind, GpuVendor, GraphicsAdapter, GraphicsInfo};
 use super::{classify_kind, classify_vendor};
 use crate::probes::pci::{find_pci_ids, lookup_names, read_link};
 use crate::probes::sysfs::{join, numbered_entries, read_hex, read_trimmed, read_u64};
@@ -53,9 +53,17 @@ pub fn read_graphics(root: &Path) -> GraphicsInfo {
             device_id,
         );
 
-        let dedicated = read_u64(&device.join("mem_info_vram_total")).unwrap_or(0);
-        let shared = read_u64(&device.join("mem_info_gtt_total")).unwrap_or(0);
-        let kind = classify_kind(&name, vendor, dedicated, false);
+        let dedicated = read_u64(&device.join("mem_info_vram_total"));
+        let shared = read_u64(&device.join("mem_info_gtt_total"));
+        let mut kind = classify_kind(&name, vendor, dedicated, false);
+        // A GPU integrada da Intel fica sempre em 00:02.0. Uma Intel em outro
+        // endereço é placa dedicada (Arc), mesmo sem nome no pci.ids.
+        if vendor == GpuVendor::Intel
+            && kind == GpuKind::Integrated
+            && slot.is_some_and(|s| !s.ends_with(":00:02.0"))
+        {
+            kind = GpuKind::Dedicated;
+        }
 
         adapters.push(GraphicsAdapter {
             name,
@@ -132,7 +140,6 @@ fn device_temperature(device: &Path) -> Option<f32> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::probes::graphics::GpuKind;
     use crate::probes::sysfs::fixture;
 
     #[test]
@@ -147,8 +154,8 @@ mod tests {
         assert_eq!(gpu.subsys_id, 0x15BF_1849);
         assert_eq!(gpu.revision, 0xC1);
         assert_eq!(gpu.kind, GpuKind::Integrated);
-        assert_eq!(gpu.dedicated_memory_bytes, 512 * 1024 * 1024);
-        assert_eq!(gpu.shared_memory_bytes, 16_106_127_360);
+        assert_eq!(gpu.dedicated_memory_bytes, Some(512 * 1024 * 1024));
+        assert_eq!(gpu.shared_memory_bytes, Some(16_106_127_360));
         assert_eq!(gpu.video_processor.as_deref(), Some("Phoenix1"));
         assert_eq!(gpu.driver_version.as_deref(), Some("amdgpu"));
         assert_eq!(gpu.temperature_c, Some(41.0));
@@ -171,6 +178,11 @@ mod tests {
         let dgpu = &info.adapters[1];
         assert_eq!(dgpu.name, "NVIDIA 10DE:2786");
         assert_eq!(dgpu.kind, GpuKind::Dedicated);
+        assert_eq!(
+            dgpu.dedicated_memory_bytes, None,
+            "o driver da NVIDIA não informa VRAM"
+        );
+        assert_eq!(dgpu.shared_memory_bytes, None);
         assert_eq!(dgpu.video_processor, None);
         assert_eq!(dgpu.driver_version.as_deref(), Some("nvidia 565.77"));
         assert_eq!(dgpu.subsys_id, 0x8935_1043);
@@ -178,6 +190,29 @@ mod tests {
             dgpu.pcie_link.and_then(|l| l.max_generation),
             Some(4),
             "link máximo mesmo com a GPU em Gen1 no repouso"
+        );
+    }
+
+    #[test]
+    fn intel_arc_dedicada_sem_vram_no_sysfs() {
+        let info = read_graphics(&fixture("intel-arc"));
+        assert_eq!(info.adapters.len(), 3);
+
+        let igpu = &info.adapters[0];
+        assert_eq!(igpu.name, "Intel AlderLake-S GT1");
+        assert_eq!(igpu.kind, GpuKind::Integrated);
+
+        let arc = &info.adapters[1];
+        assert_eq!(arc.name, "Intel DG2 [Arc A770]");
+        assert_eq!(arc.kind, GpuKind::Dedicated);
+        assert_eq!(arc.dedicated_memory_bytes, None);
+
+        let battlemage = &info.adapters[2];
+        assert_eq!(battlemage.name, "Intel 8086:E20B");
+        assert_eq!(
+            battlemage.kind,
+            GpuKind::Dedicated,
+            "sem nome no pci.ids, a Intel fora de 00:02.0 é dedicada"
         );
     }
 

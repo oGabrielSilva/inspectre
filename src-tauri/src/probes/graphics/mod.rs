@@ -174,7 +174,7 @@ fn merge_adapter(dxgi: DxgiAdapter, matched: Option<&VideoControllerRow>) -> Gra
     let kind = classify_kind(
         &dxgi.name,
         vendor,
-        dxgi.dedicated_memory_bytes,
+        Some(dxgi.dedicated_memory_bytes),
         dxgi.is_software,
     );
 
@@ -186,8 +186,8 @@ fn merge_adapter(dxgi: DxgiAdapter, matched: Option<&VideoControllerRow>) -> Gra
         subsys_id: dxgi.subsys_id,
         revision: dxgi.revision,
         kind,
-        dedicated_memory_bytes: dxgi.dedicated_memory_bytes,
-        shared_memory_bytes: dxgi.shared_memory_bytes,
+        dedicated_memory_bytes: Some(dxgi.dedicated_memory_bytes),
+        shared_memory_bytes: Some(dxgi.shared_memory_bytes),
         driver_version,
         driver_date,
         video_processor,
@@ -216,7 +216,12 @@ fn classify_vendor(vendor_id: u32) -> GpuVendor {
 /// Linux o nome vem do `pci.ids`, que usa o codinome do chip (Phoenix1,
 /// Rembrandt), daí a lista de codinomes de APU.
 #[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
-fn classify_kind(raw_name: &str, vendor: GpuVendor, dedicated: u64, is_software: bool) -> GpuKind {
+fn classify_kind(
+    raw_name: &str,
+    vendor: GpuVendor,
+    dedicated: Option<u64>,
+    is_software: bool,
+) -> GpuKind {
     const GIB: u64 = 1024 * 1024 * 1024;
     const AMD_APU_CODENAMES: [&str; 12] = [
         "RAVEN",
@@ -238,6 +243,8 @@ fn classify_kind(raw_name: &str, vendor: GpuVendor, dedicated: u64, is_software:
     }
 
     let name = raw_name.to_uppercase();
+    let vram_known = dedicated;
+    let dedicated = dedicated.unwrap_or(0);
     match vendor {
         GpuVendor::Nvidia => GpuKind::Dedicated,
         GpuVendor::Qualcomm => GpuKind::Integrated,
@@ -245,7 +252,8 @@ fn classify_kind(raw_name: &str, vendor: GpuVendor, dedicated: u64, is_software:
             let discrete_arc = ["ARC(TM) A", "ARC(TM) B", "ARC A", "ARC B", "ARC PRO"]
                 .iter()
                 .any(|needle| name.contains(needle));
-            if discrete_arc && dedicated >= 2 * GIB {
+            // No Linux só o `amdgpu` informa VRAM; sem o dado, o nome basta.
+            if discrete_arc && vram_known.is_none_or(|vram| vram >= 2 * GIB) {
                 GpuKind::Dedicated
             } else {
                 GpuKind::Integrated
@@ -283,7 +291,20 @@ mod tests {
     const MIB: u64 = 1024 * 1024;
 
     fn kind(name: &str, vendor_id: u32, dedicated: u64) -> GpuKind {
-        classify_kind(name, classify_vendor(vendor_id), dedicated, false)
+        classify_kind(name, classify_vendor(vendor_id), Some(dedicated), false)
+    }
+
+    #[test]
+    fn arc_dedicada_sem_vram_conhecida() {
+        let arc = classify_kind("Intel DG2 [Arc A770]", GpuVendor::Intel, None, false);
+        assert_eq!(arc, GpuKind::Dedicated);
+        let igpu = classify_kind(
+            "Intel Meteor Lake-P [Intel Arc Graphics]",
+            GpuVendor::Intel,
+            None,
+            false,
+        );
+        assert_eq!(igpu, GpuKind::Integrated);
     }
 
     #[test]

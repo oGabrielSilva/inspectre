@@ -84,7 +84,12 @@ fn format_dmi_date(raw: &str) -> Option<String> {
     let mut parts = raw.trim().split('/');
     let month: u8 = parts.next()?.parse().ok()?;
     let day: u8 = parts.next()?.parse().ok()?;
-    let year: u16 = parts.next()?.parse().ok()?;
+    let year_raw = parts.next()?;
+    let mut year: u16 = year_raw.parse().ok()?;
+    // Firmware antigo grava o ano com dois dígitos ("01/02/99").
+    if year_raw.len() == 2 {
+        year += if year >= 80 { 1900 } else { 2000 };
+    }
     if parts.next().is_some() || !(1..=12).contains(&month) || !(1..=31).contains(&day) {
         return None;
     }
@@ -156,6 +161,8 @@ mod tests {
     fn data_do_dmi() {
         assert_eq!(format_dmi_date("09/12/2024").as_deref(), Some("2024-09-12"));
         assert_eq!(format_dmi_date("1/2/2020").as_deref(), Some("2020-01-02"));
+        assert_eq!(format_dmi_date("01/02/99").as_deref(), Some("1999-01-02"));
+        assert_eq!(format_dmi_date("12/31/05").as_deref(), Some("2005-12-31"));
         assert_eq!(format_dmi_date("2024-09-12"), None);
         assert_eq!(format_dmi_date(""), None);
     }

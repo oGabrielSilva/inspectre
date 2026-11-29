@@ -19,8 +19,9 @@ pub struct GraphicsAdapter {
     pub subsys_id: u32,
     pub revision: u32,
     pub kind: GpuKind,
-    pub dedicated_memory_bytes: u64,
-    pub shared_memory_bytes: u64,
+    /// `None` quando o sistema não informa (no Linux só o `amdgpu` expõe VRAM e GTT).
+    pub dedicated_memory_bytes: Option<u64>,
+    pub shared_memory_bytes: Option<u64>,
     pub driver_version: Option<String>,
     pub driver_date: Option<String>,
     pub video_processor: Option<String>,

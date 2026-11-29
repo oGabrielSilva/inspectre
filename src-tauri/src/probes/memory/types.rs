@@ -7,7 +7,8 @@ use ts_rs::TS;
 pub struct MemoryInfo {
     pub total_bytes: u64,
     pub max_supported_bytes: Option<u64>,
-    pub slots_total: u16,
+    /// `None` quando o total de slots é desconhecido (Linux sem acesso à SMBIOS).
+    pub slots_total: Option<u16>,
     pub slots_populated: u16,
     pub ecc_supported: bool,
     pub channels: ChannelInfo,

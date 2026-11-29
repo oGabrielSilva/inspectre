@@ -27,7 +27,7 @@ pub fn read_memory(root: &Path, total_bytes: u64) -> MemoryInfo {
         total_bytes,
         max_supported_bytes: None,
         // Sem a SMBIOS (0400, só root) não dá para saber os slots vazios.
-        slots_total: slots,
+        slots_total: None,
         slots_populated: slots,
         ecc_supported,
         channels: ChannelInfo {
@@ -64,14 +64,14 @@ fn read_spd_modules(root: &Path) -> (Vec<MemoryModule>, SpdStatus) {
     }
     devices.sort_by_key(|(bus, addr, _)| (*bus, *addr));
 
+    let multiple_buses = devices.windows(2).any(|pair| pair[0].0 != pair[1].0);
     let mut modules = Vec::new();
     let mut denied = 0;
     for (bus, addr, dir) in &devices {
         match read_bytes(&dir.join("eeprom")) {
             Access::Ok(bytes) => match parse_spd(&bytes) {
                 Some(spd) => modules.push(MemoryModule {
-                    // SPDs ficam de 0x50 a 0x57, um por slot.
-                    slot: format!("Slot #{}", addr.saturating_sub(0x50) + 1),
+                    slot: slot_label(*bus, *addr, multiple_buses),
                     bank: Some(format!("I2C {bus}-{addr:04x}")),
                     size_bytes: spd.size_bytes,
                     memory_type: Some(spd.memory_type.to_string()),
@@ -94,6 +94,17 @@ fn read_spd_modules(root: &Path) -> (Vec<MemoryModule>, SpdStatus) {
 
     let status = spd_status(drivers_loaded, modules.len(), denied);
     (modules, status)
+}
+
+/// SPDs ficam de 0x50 a 0x57, um por slot. Com mais de um segmento SMBus o
+/// mesmo endereço se repete, então o barramento entra no rótulo.
+fn slot_label(bus: u32, addr: u16, multiple_buses: bool) -> String {
+    let slot = addr.saturating_sub(0x50) + 1;
+    if multiple_buses {
+        format!("Slot #{slot} (I2C {bus})")
+    } else {
+        format!("Slot #{slot}")
+    }
 }
 
 /// Status a partir do que foi encontrado. Ler um EEPROM basta para `Read`.
@@ -151,7 +162,10 @@ mod tests {
         assert_eq!(info.spd_status, Some(SpdStatus::Read));
         assert_eq!(info.total_bytes, 31 * GIB);
         assert_eq!(info.slots_populated, 2);
-        assert_eq!(info.slots_total, 2);
+        assert_eq!(
+            info.slots_total, None,
+            "sem SMBIOS os slots vazios são desconhecidos"
+        );
         assert!(!info.ecc_supported);
         assert_eq!(info.modules.len(), 2);
         let first = &info.modules[0];
@@ -179,6 +193,21 @@ mod tests {
             info.modules[0].part_number.as_deref(),
             Some("CMK16GX4M2B3200C16")
         );
+    }
+
+    #[test]
+    fn varios_barramentos_entram_no_rotulo() {
+        let root = temp_root(
+            "spd-multibus",
+            &[
+                ("spd5118", "0-0050", ddr5_udimm_kingston()),
+                ("spd5118", "1-0050", ddr5_udimm_kingston()),
+            ],
+        );
+        let info = read_memory(&root, 31 * GIB);
+        fs::remove_dir_all(&root).ok();
+        let slots: Vec<&str> = info.modules.iter().map(|m| m.slot.as_str()).collect();
+        assert_eq!(slots, ["Slot #1 (I2C 0)", "Slot #1 (I2C 1)"]);
     }
 
     #[test]

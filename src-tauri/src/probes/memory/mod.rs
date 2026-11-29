@@ -33,7 +33,7 @@ pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
     Ok(MemoryInfo {
         total_bytes: sys.total_memory(),
         max_supported_bytes: None,
-        slots_total: 0,
+        slots_total: None,
         slots_populated: 0,
         ecc_supported: false,
         channels: ChannelInfo {
@@ -86,7 +86,7 @@ pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
     Ok(MemoryInfo {
         total_bytes,
         max_supported_bytes,
-        slots_total,
+        slots_total: Some(slots_total),
         slots_populated,
         ecc_supported,
         channels,
