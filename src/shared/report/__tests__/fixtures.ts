@@ -105,6 +105,7 @@ export const memory: MemoryInfo = {
       voltageV: 1.35,
     },
   ],
+  spdStatus: null,
 };
 
 export const graphics: GraphicsInfo = {
@@ -124,6 +125,15 @@ export const graphics: GraphicsInfo = {
       videoProcessor: 'NVIDIA GeForce RTX 3070',
       currentResolution: { width: 2560, height: 1440 },
       refreshRateHz: 144,
+      pcieLink: {
+        currentSpeedGts: 2.5,
+        currentWidth: 16,
+        currentGeneration: 1,
+        maxSpeedGts: 16,
+        maxWidth: 16,
+        maxGeneration: 4,
+      },
+      temperatureC: 41.5,
     },
   ],
 };

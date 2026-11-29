@@ -152,6 +152,17 @@ describe('renderReport', () => {
     expect(text).toMatch(/Número de série\s+oculto/);
   });
 
+  it('txt traz link PCIe e temperatura da GPU e aceita total de slots desconhecido', () => {
+    const report = sample(false);
+    report.memory = { ...report.memory!, slotsTotal: null };
+    const text = renderReport(report, 'txt', translator('pt-BR'));
+    expect(text).toMatch(/Link PCIe atual\s+PCIe 1\.0 x16 \(2\.5 GT\/s\)/);
+    expect(text).toMatch(/Link PCIe máximo\s+PCIe 4\.0 x16 \(16 GT\/s\)/);
+    expect(text).toContain('41.5 °C');
+    expect(text).toMatch(/Slots populados\s+2 \/ N\/A/);
+    expect(text).not.toContain('null');
+  });
+
   it('txt alinha os rótulos numa coluna', () => {
     const lines = renderReport(sample(false), 'txt', translator('pt-BR'))
       .split('\n')

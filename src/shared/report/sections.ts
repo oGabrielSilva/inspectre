@@ -3,6 +3,8 @@ import {
   formatCacheSize,
   formatHex,
   formatMhz,
+  formatPcieLink,
+  formatTemperature,
   formatThroughput,
 } from '@/shared/format';
 import type { BenchResult } from '@/shared/generated/BenchResult';
@@ -217,7 +219,7 @@ export function reportSections(report: InspectreReport, t: Translate): ReportSec
             ),
             {
               label: t('memory.fields.slots'),
-              value: `${mem.slotsPopulated} / ${mem.slotsTotal}`,
+              value: `${mem.slotsPopulated} / ${mem.slotsTotal ?? unavailable}`,
             },
             row('memory.fields.channels', 'memory.channels', mem.channels.configuration, (v) =>
               t(`memory.states.${v}`),
@@ -312,6 +314,32 @@ export function reportSections(report: InspectreReport, t: Translate): ReportSec
               `${base}.refreshRateHz`,
               adapter.refreshRateHz,
               (v) => `${v} Hz`,
+            ),
+            row(
+              'graphics.fields.pcieCurrent',
+              `${base}.pcieLink`,
+              adapter.pcieLink &&
+                formatPcieLink(
+                  adapter.pcieLink.currentGeneration,
+                  adapter.pcieLink.currentWidth,
+                  adapter.pcieLink.currentSpeedGts,
+                ),
+            ),
+            row(
+              'graphics.fields.pcieMax',
+              `${base}.pcieLink`,
+              adapter.pcieLink &&
+                formatPcieLink(
+                  adapter.pcieLink.maxGeneration,
+                  adapter.pcieLink.maxWidth,
+                  adapter.pcieLink.maxSpeedGts,
+                ),
+            ),
+            row(
+              'graphics.fields.temperature',
+              `${base}.temperatureC`,
+              adapter.temperatureC,
+              formatTemperature,
             ),
             row('graphics.fields.vendorId', `${base}.vendorId`, adapter.vendorId, (v) =>
               formatHex(v),
