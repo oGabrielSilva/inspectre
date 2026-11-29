@@ -22,12 +22,12 @@
     "revision": "Revisão",
     "pcieCurrent": "Link PCIe atual",
     "pcieMax": "Link PCIe máximo",
+    "temperature": "Temperatura",
     "nvidia": {
       "gpuClock": "Clock da GPU",
       "memoryClock": "Clock da memória",
       "maxGpuClock": "Clock máximo da GPU",
       "maxMemoryClock": "Clock máximo da memória",
-      "temperature": "Temperatura",
       "gpuUtilization": "Uso da GPU",
       "memoryUtilization": "Uso do controlador de memória",
       "power": "Consumo",

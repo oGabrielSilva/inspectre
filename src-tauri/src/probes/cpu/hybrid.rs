@@ -4,7 +4,7 @@
 //! montar o mapa inteiro, uma thread curta é fixada em cada processador lógico
 //! (`SetThreadAffinityMask`, sem admin) e lê a leaf ali.
 
-// As funções puras só têm uso no código Windows até a v0.5 (Linux nativo).
+// Só o Windows lê a leaf 0x1A por enquanto; no Linux, a leitura P/E ainda falta.
 #![cfg_attr(not(windows), allow(dead_code))]
 
 use super::types::{CoreKind, HybridInfo};

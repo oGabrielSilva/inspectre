@@ -7,13 +7,32 @@ use ts_rs::TS;
 pub struct MemoryInfo {
     pub total_bytes: u64,
     pub max_supported_bytes: Option<u64>,
-    pub slots_total: u16,
+    /// `None` quando o total de slots é desconhecido (Linux sem acesso à SMBIOS).
+    pub slots_total: Option<u16>,
     pub slots_populated: u16,
     pub ecc_supported: bool,
     /// Clock real da DRAM (metade da taxa DDR configurada).
     pub dram_frequency_mhz: Option<u32>,
     pub channels: ChannelInfo,
     pub modules: Vec<MemoryModule>,
+    /// Estado da leitura do SPD no Linux. `None` onde o SPD não é lido.
+    pub spd_status: Option<SpdStatus>,
+}
+
+/// Por que os módulos vieram (ou não) do SPD no Linux.
+#[derive(Debug, Clone, Copy, Serialize, TS, PartialEq, Eq)]
+#[ts(export)]
+#[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
+pub enum SpdStatus {
+    /// Pelo menos um EEPROM foi lido.
+    Read,
+    /// O EEPROM existe mas só root lê.
+    NeedsRoot,
+    /// Nem `ee1004` (DDR4) nem `spd5118` (DDR5) estão carregados.
+    ModuleMissing,
+    /// O driver está carregado, mas nenhum dispositivo SPD foi criado no barramento I2C.
+    NoDevices,
 }
 
 #[derive(Debug, Clone, Serialize, TS)]

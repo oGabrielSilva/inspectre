@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n';
 import AppCard from '@/components/ui/AppCard.vue';
 import AppDataRow from '@/components/ui/AppDataRow.vue';
 import AppValue from '@/components/ui/AppValue.vue';
-import { formatUptime } from '@/shared/format';
+import { formatTemperature, formatUptime } from '@/shared/format';
 import type { CpuLiveTick } from '@/shared/generated/CpuLiveTick';
 
 const props = defineProps<{
@@ -31,10 +31,6 @@ onUnmounted(() => {
 const uptimeSec = computed(() => Math.max(0, now.value - props.bootTimeSec));
 
 const temperatureC = computed(() => props.live?.temperatureC ?? null);
-
-function formatTemperature(value: NonNullable<unknown>) {
-  return `${(value as number).toFixed(1)} °C`;
-}
 </script>
 
 <template>

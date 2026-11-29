@@ -66,6 +66,10 @@ export function formatPcieLink(
   return parts.join(' ');
 }
 
+export function formatTemperature(celsius: NonNullable<unknown>): string {
+  return `${Number(celsius).toFixed(1)} °C`;
+}
+
 export function formatTransferRate(mts: number): string {
   return `${mts} MT/s`;
 }

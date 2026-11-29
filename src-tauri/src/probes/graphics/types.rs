@@ -19,17 +19,20 @@ pub struct GraphicsAdapter {
     pub subsys_id: u32,
     pub revision: u32,
     pub kind: GpuKind,
-    pub dedicated_memory_bytes: u64,
-    pub shared_memory_bytes: u64,
+    /// `None` quando o sistema não informa (no Linux só o `amdgpu` expõe VRAM e GTT).
+    pub dedicated_memory_bytes: Option<u64>,
+    pub shared_memory_bytes: Option<u64>,
     pub driver_version: Option<String>,
     pub driver_date: Option<String>,
     pub video_processor: Option<String>,
     pub current_resolution: Option<Resolution>,
     pub refresh_rate_hz: Option<u32>,
-    /// Link PCIe atual e máximo pelo SetupAPI. `None` em GPU integrada, cujo
-    /// "link" é a malha interna do SoC.
+    /// Link PCIe atual e máximo: SetupAPI no Windows, sysfs no Linux. No
+    /// Windows fica `None` em GPU integrada, cujo "link" é a malha interna.
     pub pcie_link: Option<PcieLink>,
-    /// Clocks, temperatura e uso pela NVML. Só em GPU NVIDIA com driver.
+    /// Temperatura da GPU: hwmon no Linux, NVML no Windows (só NVIDIA).
+    pub temperature_c: Option<f32>,
+    /// Clocks, uso e consumo pela NVML. Só em GPU NVIDIA com driver.
     pub nvidia: Option<NvidiaDetails>,
 }
 

@@ -6,12 +6,16 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 
 ### Adicionado
 
+- Probes nativos no Linux, sem root: CPU por CPUID ou `/proc/cpuinfo`, caches em sysfs, clock por núcleo pelo cpufreq e temperatura pelo hwmon (`k10temp`, `zenpower`, `coretemp`); placa-mãe e BIOS por `/sys/class/dmi/id`, UEFI, Secure Boot e TPM; GPU por `/sys/class/drm` com link PCIe, VRAM e temperatura do `amdgpu`; módulos de memória pelo SPD dos drivers `ee1004` e `spd5118`.
+- A aba Gráficos mostra o link PCIe atual e máximo e a temperatura da GPU quando o sistema informa.
+- A aba Memória explica quando o SPD não pode ser lido: falta o driver, faltam os dispositivos I2C ou precisa de root.
+- Job de CI com clippy e testes no Linux, que também imprime o snapshot do hardware do runner.
 - Clock efetivo por núcleo no Windows, pelo contador PDH `Processor Information\% Processor Performance` × `Processor Frequency` (o mesmo número do Gerenciador de Tarefas, com turbo). Sem o PDH, volta ao sysinfo, e a tela diz de onde o clock veio.
 - Multiplicador derivado (clock efetivo do núcleo mais rápido / `ExtClock`, 100 MHz quando o WMI não informa), marcado como aproximado.
 - Núcleos P/E em CPUs híbridas, pela leaf 0x1A do CPUID lida em cada processador lógico. Os núcleos ganham rótulo P/E no card de uso.
 - Lista de instruções completa: AVX-512 por subconjunto, AVX-VNNI, AMX, VAES, VPCLMULQDQ, GFNI, SHA, ADX, VT-x/AMD-V e outras (até 66 nomes; eram 16).
 - Tabela de codenames maior (Intel desde Nehalem, AMD desde Bulldozer), com processo em nm e desempate por stepping em Kaby Lake / Coffee Lake.
-- Chipset (ponte norte e sul) e link PCIe atual e máximo da GPU, pelo SetupAPI e por um recorte do `pci.ids` embutido (BSD-3-Clause).
+- Chipset (ponte norte e sul) e link PCIe atual e máximo da GPU, no Windows pelo SetupAPI e por um recorte do `pci.ids` embutido (BSD-3-Clause).
 - SMBIOS tipo 17 crua (`GetSystemFirmwareTable('RSMB')`): rank e tensões mínima e máxima por módulo, e frequência da DRAM.
 - GPU NVIDIA pela NVML (clocks, temperatura, uso, consumo, VRAM, VBIOS e núcleos CUDA), com `nvml.dll` carregada só se existir e inicializada uma vez por processo.
 - Diálogo "Sobre" com as licenças de terceiros; o mesmo texto vai como `THIRD-PARTY-NOTICES.txt` no instalador.

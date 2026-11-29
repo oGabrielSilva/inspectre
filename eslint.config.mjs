@@ -15,6 +15,8 @@ export default [
       'src/shared/generated/**',
       'auto-imports.d.ts',
       'components.d.ts',
+      // The landing page is its own Nuxt project, with its own ESLint config (site/eslint.config.mjs).
+      'site/**',
     ],
   },
   js.configs.recommended,

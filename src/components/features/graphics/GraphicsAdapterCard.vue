@@ -4,7 +4,13 @@ import { useI18n } from 'vue-i18n';
 
 import AppCard from '@/components/ui/AppCard.vue';
 import AppValue from '@/components/ui/AppValue.vue';
-import { formatBytes, formatHex, formatMhz, formatPcieLink } from '@/shared/format';
+import {
+  formatBytes,
+  formatHex,
+  formatMhz,
+  formatPcieLink,
+  formatTemperature,
+} from '@/shared/format';
 import type { GraphicsAdapter } from '@/shared/generated/GraphicsAdapter';
 
 const props = defineProps<{
@@ -29,6 +35,10 @@ const kindColor = computed(() => {
   }
 });
 
+function formatMemory(bytes: NonNullable<unknown>): string {
+  return formatBytes(bytes as number);
+}
+
 const resolutionLabel = computed(() => {
   const r = props.adapter.currentResolution;
   return r ? `${r.width} × ${r.height}` : null;
@@ -46,6 +56,7 @@ const maxLinkLabel = computed(() => {
   return link ? formatPcieLink(link.maxGeneration, link.maxWidth, link.maxSpeedGts) : null;
 });
 
+// A temperatura da NVIDIA aparece na linha geral de temperatura do adapter.
 const nvidiaRows = computed(() => {
   const n = props.adapter.nvidia;
   if (!n) return [];
@@ -60,7 +71,6 @@ const nvidiaRows = computed(() => {
     { key: 'maxGpuClock', value: mhz(n.maxGpuClockMhz) },
     { key: 'memoryClock', value: mhz(n.memoryClockMhz) },
     { key: 'maxMemoryClock', value: mhz(n.maxMemoryClockMhz) },
-    { key: 'temperature', value: n.temperatureC === null ? null : `${n.temperatureC} °C` },
     { key: 'gpuUtilization', value: pct(n.gpuUtilizationPct) },
     { key: 'memoryUtilization', value: pct(n.memoryUtilizationPct) },
     { key: 'power', value: n.powerW === null ? null : `${n.powerW.toFixed(1)} W` },
@@ -91,13 +101,13 @@ const refreshLabel = computed(() =>
       <div>
         <dt class="text-dimmed">{{ t('graphics.fields.dedicatedMemory') }}</dt>
         <dd class="text-default font-mono tabular-nums">
-          {{ formatBytes(adapter.dedicatedMemoryBytes) }}
+          <AppValue :value="adapter.dedicatedMemoryBytes" :format="formatMemory" />
         </dd>
       </div>
       <div>
         <dt class="text-dimmed">{{ t('graphics.fields.sharedMemory') }}</dt>
         <dd class="text-default font-mono tabular-nums">
-          {{ formatBytes(adapter.sharedMemoryBytes) }}
+          <AppValue :value="adapter.sharedMemoryBytes" :format="formatMemory" />
         </dd>
       </div>
       <div>
@@ -140,6 +150,12 @@ const refreshLabel = computed(() =>
         <dt class="text-dimmed">{{ t('graphics.fields.pcieMax') }}</dt>
         <dd class="text-default font-mono tabular-nums">
           <AppValue :value="maxLinkLabel" />
+        </dd>
+      </div>
+      <div>
+        <dt class="text-dimmed">{{ t('graphics.fields.temperature') }}</dt>
+        <dd class="text-default font-mono tabular-nums">
+          <AppValue :value="adapter.temperatureC" :format="formatTemperature" />
         </dd>
       </div>
       <div>

@@ -9,13 +9,14 @@ import {
 } from '@/shared/format';
 
 describe('formatPcieLink', () => {
-  it('mostra versão, lanes e taxa de transferência', () => {
+  it('mostra geração, largura e taxa', () => {
     expect(formatPcieLink(4, 16, 16)).toBe('PCIe 4.0 x16 (16 GT/s)');
-    expect(formatPcieLink(5, 4, 32)).toBe('PCIe 5.0 x4 (32 GT/s)');
+    expect(formatPcieLink(1, 16, 2.5)).toBe('PCIe 1.0 x16 (2.5 GT/s)');
   });
 
-  it('omite o que não foi informado', () => {
-    expect(formatPcieLink(null, 16, null)).toBe('PCIe x16');
+  it('omite o que o sysfs não informou', () => {
+    expect(formatPcieLink(null, 8, null)).toBe('PCIe x8');
+    expect(formatPcieLink(3, null, 8)).toBe('PCIe 3.0 (8 GT/s)');
     expect(formatPcieLink(null, null, null)).toBeNull();
   });
 });

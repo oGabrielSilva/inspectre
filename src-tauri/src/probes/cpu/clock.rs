@@ -5,7 +5,7 @@
 //! 100 com turbo). Multiplicado por `Processor Frequency` (o nominal em MHz),
 //! dá o clock efetivo, o mesmo número que o Gerenciador de Tarefas mostra.
 
-// As funções puras só têm uso no código Windows até a v0.5 (Linux nativo).
+// As funções puras só têm uso no código Windows (no Linux o clock vem do cpufreq).
 #![cfg_attr(not(windows), allow(dead_code))]
 
 /// BCLK assumido quando o WMI não informa `ExtClock`. Plataformas x86 desde

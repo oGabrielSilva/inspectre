@@ -1,20 +1,25 @@
-//! Enumeração PCI sem driver: SetupAPI para os dispositivos e o link PCIe,
-//! `pci.ids` para os nomes.
+//! Enumeração PCI sem driver: SetupAPI no Windows e sysfs no Linux para os
+//! dispositivos e o link PCIe, `pci.ids` para os nomes.
 
-// As funções puras só têm uso no código Windows até a v0.5 (Linux nativo).
+// As funções do SetupAPI só têm uso no código Windows.
 #![cfg_attr(not(windows), allow(dead_code))]
 
 mod ids;
+mod linux;
 #[cfg(windows)]
 mod setupapi;
 mod types;
 
 #[allow(unused_imports)]
+pub use linux::{find_pci_ids, lookup_names, read_link, PciNames};
+#[allow(unused_imports)]
 pub use types::{ChipsetDevice, ChipsetInfo, PciDevice};
 
 use crate::probes::graphics::PcieLink;
 
-/// Dispositivos PCI presentes. Fora do Windows fica vazio até a v0.5 (sysfs).
+/// Dispositivos PCI presentes, com classe e localização para o chipset. Fora
+/// do Windows fica vazio por enquanto: a aba Gráficos do Linux lê o link pelo
+/// sysfs (`linux::read_link`), e a ponte norte/sul ainda não tem leitura lá.
 #[cfg(windows)]
 pub fn enumerate() -> Vec<PciDevice> {
     setupapi::enumerate()

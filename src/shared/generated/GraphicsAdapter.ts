@@ -5,13 +5,21 @@ import type { NvidiaDetails } from "./NvidiaDetails";
 import type { PcieLink } from "./PcieLink";
 import type { Resolution } from "./Resolution";
 
-export type GraphicsAdapter = { name: string, vendor: GpuVendor, vendorId: number, deviceId: number, subsysId: number, revision: number, kind: GpuKind, dedicatedMemoryBytes: number, sharedMemoryBytes: number, driverVersion: string | null, driverDate: string | null, videoProcessor: string | null, currentResolution: Resolution | null, refreshRateHz: number | null, 
+export type GraphicsAdapter = { name: string, vendor: GpuVendor, vendorId: number, deviceId: number, subsysId: number, revision: number, kind: GpuKind, 
 /**
- * Link PCIe atual e máximo pelo SetupAPI. `None` em GPU integrada, cujo
- * "link" é a malha interna do SoC.
+ * `None` quando o sistema não informa (no Linux só o `amdgpu` expõe VRAM e GTT).
+ */
+dedicatedMemoryBytes: number | null, sharedMemoryBytes: number | null, driverVersion: string | null, driverDate: string | null, videoProcessor: string | null, currentResolution: Resolution | null, refreshRateHz: number | null, 
+/**
+ * Link PCIe atual e máximo: SetupAPI no Windows, sysfs no Linux. No
+ * Windows fica `None` em GPU integrada, cujo "link" é a malha interna.
  */
 pcieLink: PcieLink | null, 
 /**
- * Clocks, temperatura e uso pela NVML. Só em GPU NVIDIA com driver.
+ * Temperatura da GPU: hwmon no Linux, NVML no Windows (só NVIDIA).
+ */
+temperatureC: number | null, 
+/**
+ * Clocks, uso e consumo pela NVML. Só em GPU NVIDIA com driver.
  */
 nvidia: NvidiaDetails | null, };

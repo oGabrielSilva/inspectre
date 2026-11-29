@@ -35,7 +35,12 @@ const eccLabel = computed(() =>
   props.data.eccSupported ? t('memory.states.supported') : t('memory.states.unsupported'),
 );
 
-const slotsLabel = computed(() => `${props.data.slotsPopulated} / ${props.data.slotsTotal}`);
+// No Linux, sem a SMBIOS, o total de slots é desconhecido: mostra só os populados.
+const slotsLabel = computed(() =>
+  props.data.slotsTotal === null
+    ? `${props.data.slotsPopulated}`
+    : `${props.data.slotsPopulated} / ${props.data.slotsTotal}`,
+);
 </script>
 
 <template>
