@@ -1,0 +1,85 @@
+{
+  "title": "Advanced mode",
+  "intro": "Reads sensors and registers that only the kernel can reach (CPU voltage and temperature, memory timings, SPD and real BCLK) through PawnIO, an open-source signed driver. The mode starts off and only reads: Inspectre never writes to MSRs or to the SMBus.",
+  "toggle": {
+    "label": "Enable advanced mode",
+    "on": "On",
+    "off": "Off"
+  },
+  "confirm": {
+    "title": "Enable advanced mode?",
+    "description": "Inspectre will load signed official modules into the PawnIO driver you installed and only read from them. Inspectre must be run as administrator. You can turn it off at any time.",
+    "confirm": "Enable",
+    "cancel": "Cancel"
+  },
+  "status": {
+    "title": "PawnIO driver",
+    "version": "Version",
+    "location": "Folder",
+    "installed": "Installed",
+    "not_installed": "Not installed",
+    "broken": "Incomplete installation",
+    "unsupported_platform": "Available on Windows x64 only"
+  },
+  "install": {
+    "title": "How to install PawnIO",
+    "steps": "Open Terminal or PowerShell and install the official package with winget:",
+    "after": "Then open Inspectre as administrator. Inspectre never installs drivers on its own.",
+    "open": "Or download the installer from pawnio.eu",
+    "remove": "To remove it later, run the command below or use Settings > Apps > PawnIO > Uninstall.",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "risks": {
+    "title": "Before enabling",
+    "admin": "The driver only accepts administrators: without elevation every section shows \"access denied\".",
+    "anticheat": "Some game anti-cheats block PawnIO (FACEIT does, according to the driver's author). Close the game or uninstall PawnIO if that happens.",
+    "hvci": "The official documentation does not say how the driver behaves with Memory Integrity (HVCI) or with Microsoft's vulnerable driver blocklist."
+  },
+  "sections": {
+    "cpu": "CPU",
+    "memory": "Timings in use",
+    "spd": "SPD per slot"
+  },
+  "fields": {
+    "packageTemperature": "Package temperature",
+    "tjMax": "TjMax",
+    "coreVoltage": "Core voltage (VID)",
+    "bclk": "Real BCLK",
+    "baseMultiplier": "Base multiplier",
+    "dramClock": "DRAM clock",
+    "cl": "CL",
+    "trcdRd": "tRCD (read)",
+    "trcdWr": "tRCD (write)",
+    "trp": "tRP",
+    "tras": "tRAS",
+    "trc": "tRC",
+    "commandRate": "Command rate",
+    "slot": "Address",
+    "kind": "Type",
+    "density": "Die density",
+    "jedec": "JEDEC base",
+    "dimmTemperature": "Module temperature"
+  },
+  "spd": {
+    "empty": "No SPD answered on the SMBus.",
+    "xmpNote": "Manufacturer, part number and XMP/EXPO profiles live in SPD pages that can only be opened with an SMBus write, which Inspectre never does. Those details appear on the Memory tab, from Windows (SMBIOS).",
+    "limit": {
+      "page_not_zero": "The SPD is on another page; switching would require a write.",
+      "two_byte_addressing": "Hub in 2-byte addressing mode; reading is not supported.",
+      "bad_crc": "CRC mismatch; data ignored.",
+      "page_changed": "The SPD page changed while reading (another program?); data discarded."
+    }
+  },
+  "issue": {
+    "access_denied": "Access denied. Open Inspectre as administrator.",
+    "unsupported": "Not supported on this CPU or platform.",
+    "module_missing": "This copy of Inspectre does not include the PawnIO modules. Install Inspectre from the official releases page.",
+    "module_load": "PawnIO refused to load the module. Update PawnIO and try again.",
+    "read_failed": "The read failed.",
+    "library": "The installed PawnIO could not be used. Reinstall PawnIO and try again."
+  },
+  "actions": {
+    "refresh": "Refresh"
+  }
+}

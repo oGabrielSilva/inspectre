@@ -1,0 +1,62 @@
+{
+  "title": "System report",
+  "hidden": "hidden",
+  "sections": {
+    "os": "Operating system",
+    "errors": "Collection failures"
+  },
+  "sectionNames": {
+    "os": "Operating system",
+    "cpu": "Processor",
+    "mainboard": "Mainboard",
+    "memory": "Memory",
+    "graphics": "Graphics",
+    "bench": "Bench"
+  },
+  "fields": {
+    "generatedAt": "Generated at",
+    "osName": "System",
+    "osVersion": "Version",
+    "kernel": "Kernel",
+    "arch": "Architecture",
+    "hostname": "Computer name",
+    "recordedAt": "Measured at",
+    "cpuName": "Measured processor",
+    "appVersion": "Inspectre version",
+    "benchVersion": "Bench version"
+  },
+  "privacy": {
+    "hidden": "Serials and identifiers hidden.",
+    "included": "Serials and identifiers included at the user's request."
+  },
+  "export": {
+    "trigger": "Export report",
+    "title": "Export report",
+    "description": "Creates a local file with everything Inspectre reads from this machine. Nothing is sent to the internet.",
+    "format": "Format",
+    "formats": {
+      "txt": "Text",
+      "html": "HTML",
+      "json": "JSON"
+    },
+    "formatHints": {
+      "txt": "To paste in a forum or chat.",
+      "html": "To open in a browser or print.",
+      "json": "For other programs. Documented, versioned format."
+    },
+    "includeIdentifiers": "Include serials and identifiers",
+    "includeIdentifiersHelp": "Mainboard and memory module serial numbers, the computer name and the boot time. Leave it off if you will share the file.",
+    "save": "Save report",
+    "collecting": "Collecting…",
+    "partial": {
+      "title": "Report saved with gaps",
+      "description": "Some sections could not be read and were left out: {sections}."
+    },
+    "success": {
+      "title": "Report saved",
+      "description": "File saved to {path}."
+    },
+    "open": "Open",
+    "fileStem": "inspectre-report"
+  }
+}

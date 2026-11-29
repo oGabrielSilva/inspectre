@@ -1,0 +1,42 @@
+{
+  "title": "Mainboard",
+  "sections": {
+    "board": "Mainboard",
+    "system": "System",
+    "bios": "BIOS",
+    "security": "Security"
+  },
+  "fields": {
+    "manufacturer": "Manufacturer",
+    "product": "Model",
+    "version": "Version",
+    "serial": "Serial number",
+    "chassisManufacturer": "System manufacturer",
+    "chassisModel": "System model",
+    "bios": {
+      "vendor": "Vendor",
+      "version": "Version",
+      "smbiosVersion": "SMBIOS",
+      "releaseDate": "Release date",
+      "firmwareType": "Firmware mode"
+    },
+    "security": {
+      "secureBoot": "Secure Boot",
+      "tpmPresent": "TPM present",
+      "tpmEnabled": "TPM enabled",
+      "tpmSpecVersion": "TPM version"
+    }
+  },
+  "states": {
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "present": "Present",
+    "absent": "Absent",
+    "bios": "Legacy BIOS",
+    "uefi": "UEFI",
+    "unknown": "Unknown"
+  },
+  "actions": {
+    "refresh": "Refresh"
+  }
+}

@@ -68,8 +68,9 @@ pub enum SpdLimit {
 #[ts(export)]
 #[serde(rename_all = "camelCase")]
 pub struct SpdSlot {
-    /// Endereço SMBus (0x50-0x57).
-    pub address: u8,
+    /// Endereço do SPD no SMBus (0x50-0x57): posição do slot no barramento,
+    /// não identifica a máquina.
+    pub smbus_address: u8,
     pub kind: SpdKind,
     /// Densidade de cada die em Gbit.
     pub die_density_gbit: Option<u32>,
@@ -114,7 +115,7 @@ fn ddr4_time(mtb: u32, ftb: u8) -> u32 {
 /// Interpreta a página 0 (256 bytes) de um SPD DDR4.
 pub fn parse_ddr4_page0(address: u8, page: &[u8]) -> SpdSlot {
     let mut slot = SpdSlot {
-        address,
+        smbus_address: address,
         kind: SpdKind::Ddr4,
         die_density_gbit: None,
         timings: None,
@@ -163,7 +164,7 @@ pub fn parse_ddr4_page0(address: u8, page: &[u8]) -> SpdSlot {
 /// Interpreta os primeiros 128 bytes (página 0) de um SPD DDR5.
 pub fn parse_ddr5_page0(address: u8, page: &[u8]) -> SpdSlot {
     let mut slot = SpdSlot {
-        address,
+        smbus_address: address,
         kind: SpdKind::Ddr5,
         die_density_gbit: None,
         timings: None,

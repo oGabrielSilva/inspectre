@@ -8,9 +8,10 @@ import type { SpdTimings } from "./SpdTimings";
  */
 export type SpdSlot = { 
 /**
- * Endereço SMBus (0x50-0x57).
+ * Endereço do SPD no SMBus (0x50-0x57): posição do slot no barramento,
+ * não identifica a máquina.
  */
-address: number, kind: SpdKind, 
+smbusAddress: number, kind: SpdKind, 
 /**
  * Densidade de cada die em Gbit.
  */

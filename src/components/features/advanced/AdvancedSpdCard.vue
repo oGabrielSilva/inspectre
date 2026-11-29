@@ -45,10 +45,10 @@ function hex(address: number): string {
           <tbody>
             <tr
               v-for="slot in spd.slots"
-              :key="slot.address"
+              :key="slot.smbusAddress"
               class="border-default border-b last:border-0"
             >
-              <td class="py-2 pr-3 font-mono">{{ hex(slot.address) }}</td>
+              <td class="py-2 pr-3 font-mono">{{ hex(slot.smbusAddress) }}</td>
               <td class="py-2 pr-3 uppercase">{{ slot.kind }}</td>
               <td class="py-2 pr-3 font-mono tabular-nums">
                 <AppValue :value="slot.dieDensityGbit" unit="Gbit" />

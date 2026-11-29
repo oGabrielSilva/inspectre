@@ -1,0 +1,43 @@
+{
+  "title": "Graphics",
+  "sections": {
+    "adapters": "Adapters",
+    "noAdapters": "No adapter detected"
+  },
+  "fields": {
+    "name": "Model",
+    "vendor": "Vendor",
+    "kind": "Type",
+    "dedicatedMemory": "Dedicated memory",
+    "sharedMemory": "Shared memory",
+    "driverVersion": "Driver",
+    "driverDate": "Driver date",
+    "videoProcessor": "Processor",
+    "resolution": "Current resolution",
+    "refreshRate": "Refresh rate",
+    "vendorId": "Vendor ID",
+    "deviceId": "Device ID",
+    "subsysId": "SubSystem ID",
+    "revision": "Revision",
+    "pcieCurrent": "Current PCIe link",
+    "pcieMax": "Maximum PCIe link",
+    "temperature": "Temperature"
+  },
+  "vendors": {
+    "nvidia": "NVIDIA",
+    "amd": "AMD",
+    "intel": "Intel",
+    "microsoft": "Microsoft",
+    "qualcomm": "Qualcomm",
+    "other": "Other"
+  },
+  "kinds": {
+    "dedicated": "Dedicated",
+    "integrated": "Integrated",
+    "software": "Software",
+    "unknown": "Unknown"
+  },
+  "actions": {
+    "refresh": "Refresh"
+  }
+}

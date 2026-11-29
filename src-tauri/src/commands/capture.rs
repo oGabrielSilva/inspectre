@@ -1,5 +1,4 @@
 use std::path::PathBuf;
-use std::sync::Mutex;
 
 use chrono::Local;
 use tauri::{AppHandle, Manager, State};
@@ -9,15 +8,14 @@ use tracing::info;
 use xcap::Monitor;
 
 use crate::error::InspectreError;
+use crate::util::saved_file::{ensure_extension, LastSaved};
 
 const SECTION_MAX_LEN: usize = 32;
 const SECTION_FALLBACK: &str = "captura";
 
-/// Guarda o último arquivo salvo pela captura. O frontend só consegue abrir
-/// esse arquivo, nunca um caminho arbitrário.
 #[derive(Default)]
 pub struct CaptureState {
-    last_saved: Mutex<Option<PathBuf>>,
+    last_saved: LastSaved,
 }
 
 fn capture_error(message: impl Into<String>) -> InspectreError {
@@ -86,7 +84,7 @@ pub async fn capture_window(
         let target = target
             .into_path()
             .map_err(|err| capture_error(format!("destino inválido: {err}")))?;
-        let target = ensure_png_extension(target);
+        let target = ensure_extension(target, "png");
 
         image
             .save_with_format(&target, image::ImageFormat::Png)
@@ -97,9 +95,7 @@ pub async fn capture_window(
     .await
     .map_err(|err| InspectreError::Internal(format!("task: {err}")))??;
 
-    if let Ok(mut guard) = state.last_saved.lock() {
-        guard.clone_from(&saved);
-    }
+    state.last_saved.remember(&saved);
 
     Ok(saved.map(|path| path.to_string_lossy().to_string()))
 }
@@ -112,9 +108,7 @@ pub async fn open_last_capture(
 ) -> Result<(), InspectreError> {
     let path = state
         .last_saved
-        .lock()
-        .ok()
-        .and_then(|guard| guard.clone())
+        .get()
         .ok_or_else(|| capture_error("nenhuma captura salva"))?;
     app.opener()
         .open_path(path.to_string_lossy(), None::<&str>)
@@ -169,21 +163,6 @@ pub(crate) fn sanitize_section(section: &str) -> String {
     }
 }
 
-/// Garante que o destino termina em `.png`, sem trocar uma extensão
-/// diferente (anexa em vez de substituir).
-pub(crate) fn ensure_png_extension(path: PathBuf) -> PathBuf {
-    let is_png = path
-        .extension()
-        .and_then(|ext| ext.to_str())
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("png"));
-    if is_png {
-        return path;
-    }
-    let mut raw = path.into_os_string();
-    raw.push(".png");
-    PathBuf::from(raw)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -211,25 +190,5 @@ mod tests {
     fn sanitize_section_limita_tamanho() {
         let longo = "a".repeat(200);
         assert_eq!(sanitize_section(&longo).len(), 32);
-    }
-
-    #[test]
-    fn ensure_png_extension_adiciona_quando_falta() {
-        assert_eq!(
-            ensure_png_extension(PathBuf::from("C:/x/print")),
-            PathBuf::from("C:/x/print.png")
-        );
-        assert_eq!(
-            ensure_png_extension(PathBuf::from("C:/x/print.exe")),
-            PathBuf::from("C:/x/print.exe.png")
-        );
-    }
-
-    #[test]
-    fn ensure_png_extension_preserva_png() {
-        assert_eq!(
-            ensure_png_extension(PathBuf::from("C:/x/print.PNG")),
-            PathBuf::from("C:/x/print.PNG")
-        );
     }
 }

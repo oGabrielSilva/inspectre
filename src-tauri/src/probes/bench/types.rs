@@ -1,17 +1,20 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-#[derive(Debug, Clone, Serialize, TS)]
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export)]
 #[serde(rename_all = "camelCase")]
 pub struct BenchReport {
+    /// Versão das cargas de trabalho. Só resultados com a mesma versão são
+    /// comparáveis; sobe sempre que uma carga muda o que mede.
+    pub bench_version: u32,
     pub sha256: BenchResult,
     pub aes256: BenchResult,
     pub prime: BenchResult,
     pub total_duration_ms: u64,
 }
 
-#[derive(Debug, Clone, Serialize, TS)]
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export)]
 #[serde(rename_all = "camelCase")]
 pub struct BenchResult {
@@ -22,7 +25,7 @@ pub struct BenchResult {
     pub scaling: f64,
 }
 
-#[derive(Debug, Clone, Serialize, TS)]
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export)]
 #[serde(rename_all = "camelCase")]
 pub struct BenchScore {

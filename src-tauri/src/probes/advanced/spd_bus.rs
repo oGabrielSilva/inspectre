@@ -76,7 +76,7 @@ fn read_slot(module: &mut ReadOnlyModule, address: u8) -> Option<SpdSlot> {
 
 fn read_ddr5(module: &mut ReadOnlyModule, address: u8) -> SpdSlot {
     let mut slot = SpdSlot {
-        address,
+        smbus_address: address,
         kind: SpdKind::Ddr5,
         die_density_gbit: None,
         timings: None,
@@ -190,7 +190,7 @@ mod tests {
         assert_eq!(spd.issue, None);
         assert_eq!(spd.slots.len(), 2);
         let slot = &spd.slots[0];
-        assert_eq!(slot.address, 0x51);
+        assert_eq!(slot.smbus_address, 0x51);
         assert_eq!(slot.kind, SpdKind::Ddr5);
         assert_eq!(slot.temperature_c, Some(40.0));
         assert_eq!(slot.timings.as_ref().unwrap().cl, 40);

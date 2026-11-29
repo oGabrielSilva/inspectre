@@ -19,5 +19,6 @@
       "title": "Tela salva",
       "description": "Arquivo salvo em {path}."
     }
-  }
+  },
+  "language": "Idioma"
 }
