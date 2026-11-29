@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { invoke } from '@tauri-apps/api/core';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import AppButton from '@/components/ui/AppButton.vue';
@@ -18,6 +18,13 @@ const { exporting, exportReport } = useReportExport();
 
 const format = ref<ReportFormat>('html');
 const includeIdentifiers = ref(false);
+
+// O modal fica montado a vida toda do app. Incluir seriais é decisão de cada
+// exportação: a chave volta a desligar sempre que o modal abre ou fecha, seja
+// por salvar, cancelar, Esc, X ou clique fora.
+watch(open, () => {
+  includeIdentifiers.value = false;
+});
 
 const formats = computed(() =>
   (['html', 'txt', 'json'] as const).map((value) => ({
@@ -37,8 +44,6 @@ async function onSave() {
     });
     if (!result.path) return;
     open.value = false;
-    // Volta ao padrão seguro: incluir seriais é decisão de cada exportação.
-    includeIdentifiers.value = false;
 
     const action = {
       icon: 'i-lucide-file-text',

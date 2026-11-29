@@ -6,8 +6,12 @@ import { WORKLOADS, type BenchSummary, type ThroughputPair, type WorkloadKey } f
  */
 export const REFERENCE_SCHEMA_VERSION = 1;
 
-/** Contribuições apontam para uma issue ou PR deste repositório. */
-const SOURCE_URL = /^https:\/\/github\.com\/oGabrielSilva\/inspectre\/(issues|pull)\/\d+(#.*)?$/;
+/** Contribuições apontam para a issue ou o PR deste repositório que trouxe o JSON. */
+const CONTRIBUTION_URL =
+  /^https:\/\/github\.com\/oGabrielSilva\/inspectre\/(issues|pull)\/\d+(#.*)?$/;
+/** Medições do mantenedor apontam para o PR ou o commit que adicionou a entrada. */
+const MAINTAINER_URL =
+  /^https:\/\/github\.com\/oGabrielSilva\/inspectre\/(pull\/\d+|commit\/[0-9a-f]{7,40})(#.*)?$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -16,7 +20,8 @@ export type ReferenceSource = {
   /** `maintainer`: medido pelo mantenedor; `contribution`: enviado por issue/PR. */
   kind: 'maintainer' | 'contribution';
   contributor?: string;
-  url?: string;
+  /** Issue/PR (contribuição) ou PR/commit (mantenedor) deste repositório. */
+  url: string;
   /** Data da medição, `AAAA-MM-DD`. */
   measuredAt: string;
 };
@@ -108,15 +113,15 @@ function validateEntry(entry: unknown, at: string): string[] {
     if (source.kind === 'contribution') {
       need(isText(source.contributor), 'source.contributor', 'usuário do GitHub');
       need(
-        typeof source.url === 'string' && SOURCE_URL.test(source.url),
+        typeof source.url === 'string' && CONTRIBUTION_URL.test(source.url),
         'source.url',
         'link da issue ou PR deste repositório',
       );
-    } else if (source.url !== undefined) {
+    } else if (source.kind === 'maintainer') {
       need(
-        typeof source.url === 'string' && SOURCE_URL.test(source.url),
+        typeof source.url === 'string' && MAINTAINER_URL.test(source.url),
         'source.url',
-        'link da issue ou PR deste repositório',
+        'link do PR ou commit deste repositório que adicionou a medição',
       );
     }
   }

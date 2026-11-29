@@ -56,6 +56,7 @@
       "title": "Report saved",
       "description": "File saved to {path}."
     },
-    "open": "Open"
+    "open": "Open",
+    "fileStem": "inspectre-report"
   }
 }

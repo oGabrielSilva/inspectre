@@ -87,6 +87,8 @@ async function exportReport(options: ExportOptions): Promise<ExportResult> {
     const path = await invoke<string | null>('save_report', {
       format: options.format,
       contents,
+      fileStem: options.t('report.export.fileStem'),
+      filterName: options.t(`report.export.formats.${options.format}`),
     });
     return { path, errors };
   } finally {

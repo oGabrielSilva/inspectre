@@ -12,10 +12,21 @@ use crate::probes::bench::{self, BenchReport};
 
 const HISTORY_FILE: &str = "bench-history.json";
 
-/// Formulário de issue para enviar uma medição à tabela de referência.
-/// Endereço fixo: o frontend não escolhe a URL que o app abre.
-pub(crate) const REFERENCE_CONTRIBUTION_URL: &str =
+/// Formulários de issue para enviar uma medição à tabela de referência, um
+/// por idioma da interface. Endereços fixos: o frontend só escolhe o idioma,
+/// nunca a URL que o app abre.
+const REFERENCE_CONTRIBUTION_URL_PT: &str =
     "https://github.com/oGabrielSilva/inspectre/issues/new?template=bench-reference.yml";
+const REFERENCE_CONTRIBUTION_URL_EN: &str =
+    "https://github.com/oGabrielSilva/inspectre/issues/new?template=bench-reference-en.yml";
+
+pub(crate) fn reference_contribution_url(locale: &str) -> &'static str {
+    if locale.to_ascii_lowercase().starts_with("en") {
+        REFERENCE_CONTRIBUTION_URL_EN
+    } else {
+        REFERENCE_CONTRIBUTION_URL_PT
+    }
+}
 
 #[derive(Default)]
 pub struct BenchState {
@@ -95,9 +106,12 @@ pub async fn clear_bench_history(
 
 /// Abre no navegador o formulário de contribuição da tabela de referência.
 #[tauri::command]
-pub async fn open_reference_contribution(app: AppHandle) -> Result<(), InspectreError> {
+pub async fn open_reference_contribution(
+    app: AppHandle,
+    locale: String,
+) -> Result<(), InspectreError> {
     app.opener()
-        .open_url(REFERENCE_CONTRIBUTION_URL, None::<&str>)
+        .open_url(reference_contribution_url(&locale), None::<&str>)
         .map_err(|err| InspectreError::Internal(format!("falha ao abrir o navegador: {err}")))
 }
 
@@ -151,10 +165,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn contribuicao_aponta_para_o_modelo_de_issue_do_repositorio() {
-        assert!(REFERENCE_CONTRIBUTION_URL
-            .starts_with("https://github.com/oGabrielSilva/inspectre/issues/new?"));
-        assert!(REFERENCE_CONTRIBUTION_URL.ends_with("template=bench-reference.yml"));
+    fn contribuicao_abre_o_modelo_de_issue_do_idioma() {
+        for url in [REFERENCE_CONTRIBUTION_URL_PT, REFERENCE_CONTRIBUTION_URL_EN] {
+            assert!(url.starts_with("https://github.com/oGabrielSilva/inspectre/issues/new?"));
+        }
+        assert!(reference_contribution_url("pt-BR").ends_with("template=bench-reference.yml"));
+        assert!(reference_contribution_url("en").ends_with("template=bench-reference-en.yml"));
+        assert!(reference_contribution_url("EN-us").ends_with("template=bench-reference-en.yml"));
+        assert_eq!(
+            reference_contribution_url("xx"),
+            REFERENCE_CONTRIBUTION_URL_PT
+        );
     }
 
     #[test]

@@ -59,16 +59,14 @@ Cada seção é exatamente o que o comando Tauri correspondente devolve. Os tipo
 
 ### Privacidade
 
-Por padrão, todo campo que identifica a máquina ou a peça física é trocado por `null`. A busca é pelo nome do campo, em qualquer profundidade:
+Por padrão, todo campo que identifica a máquina, a peça física ou a rede é trocado por `null`. A busca é pelo nome do campo, em qualquer profundidade e sem diferenciar maiúsculas: qualquer nome que contenha `serial`, `uuid`, `guid`, `hostname`, `macAddress`/`mac`, `ipAddress`, `assetTag`, `processorId`, `imei` ou `fingerprint` (por exemplo `chassisSerial`, `systemUuid`, `MAC`).
 
-`serial`, `serialNumber`, `hostname`, `uuid`, `assetTag`, `macAddress`, `processorId`
+Hoje isso cobre o serial da placa-mãe, o serial de cada módulo de memória e o nome da máquina. Campos com esses nomes que versões futuras trouxerem já saem ocultos, e um teste lê os tipos gerados em `src/shared/generated/` e falha se aparecer um campo com cara de identificador que o padrão não cubra.
 
-Hoje isso cobre o serial da placa-mãe, o serial de cada módulo de memória e o nome da máquina. Campos com esses nomes que versões futuras trouxerem já saem ocultos.
-
-- `privacy.identifiersIncluded`: `true` só quando o usuário ligou "Incluir seriais e identificadores" naquela exportação. A opção volta a desligada depois de cada exportação.
+- `privacy.identifiersIncluded`: `true` só quando o usuário ligou "Incluir seriais e identificadores" naquela exportação. A opção volta a desligada sempre que o diálogo de exportação abre ou fecha.
 - `privacy.redactedFields`: caminhos dos campos que **tinham valor** e foram ocultados. Um campo que já era `null` não entra na lista. Com isso o leitor distingue "oculto" de "indisponível".
 
-A lista de nomes está em `IDENTIFIER_KEYS`, em `src/shared/report/redact.ts`.
+O padrão está em `IDENTIFIER_PATTERN`, em `src/shared/report/redact.ts`.
 
 ## Exemplo mínimo
 

@@ -57,6 +57,14 @@ export default [
     },
   },
   {
+    // Testes de componente declaram stubs mínimos do Nuxt UI no próprio arquivo.
+    files: ['src/**/__tests__/**/*.ts'],
+    rules: {
+      'vue/one-component-per-file': 'off',
+      'vue/require-default-prop': 'off',
+    },
+  },
+  {
     files: ['src/utils/logger.ts'],
     rules: {
       'no-console': 'off',

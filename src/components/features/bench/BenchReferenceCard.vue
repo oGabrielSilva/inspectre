@@ -7,10 +7,10 @@ import AppCard from '@/components/ui/AppCard.vue';
 import { REFERENCE_ENTRIES } from '@/shared/bench/referenceTable';
 import { logger } from '@/utils/logger';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 function contribute() {
-  invoke('open_reference_contribution').catch((err) =>
+  invoke('open_reference_contribution', { locale: locale.value }).catch((err) =>
     logger.error('falha ao abrir o formulário de contribuição', err),
   );
 }

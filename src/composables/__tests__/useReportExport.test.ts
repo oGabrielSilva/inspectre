@@ -15,7 +15,7 @@ const invoke = vi.fn();
 vi.mock('@tauri-apps/api/core', () => ({ invoke: (...args: unknown[]) => invoke(...args) }));
 vi.mock('@tauri-apps/api/app', () => ({ getVersion: vi.fn(async () => '0.4.0') }));
 
-const t = (key: string) => key;
+const t = (key: string) => `[${key}]`;
 
 function backend(overrides: Record<string, () => unknown> = {}) {
   const handlers: Record<string, () => unknown> = {
@@ -37,7 +37,7 @@ function backend(overrides: Record<string, () => unknown> = {}) {
 
 function savedCall() {
   const call = invoke.mock.calls.find(([command]) => command === 'save_report');
-  return call?.[1] as { format: string; contents: string };
+  return call?.[1] as { format: string; contents: string; fileStem: string; filterName: string };
 }
 
 describe('useReportExport', () => {
@@ -65,6 +65,19 @@ describe('useReportExport', () => {
     expect(report.mainboard.serial).toBeNull();
     expect(contents).not.toContain(BOARD_SERIAL);
     expect(report.bench.id).toBe('novo');
+  });
+
+  it('manda o nome do arquivo e o filtro do diálogo no idioma da interface', async () => {
+    backend();
+    const { useReportExport } = await import('@/composables/useReportExport');
+    await useReportExport().exportReport({
+      format: 'txt',
+      includeIdentifiers: false,
+      locale: 'en',
+      t,
+    });
+    expect(savedCall().fileStem).toBe('[report.export.fileStem]');
+    expect(savedCall().filterName).toBe('[report.export.formats.txt]');
   });
 
   it('segue sem a seção que falhou e informa qual foi', async () => {

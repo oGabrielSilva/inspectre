@@ -63,6 +63,34 @@ describe('validateReferenceTable', () => {
     expect(validateReferenceTable({ schemaVersion: 1, entries: [entry] }).join()).toMatch(/url/);
   });
 
+  it('exige link de commit ou PR nas medições do mantenedor', () => {
+    const semLink = validEntry();
+    semLink.source = { kind: 'maintainer', measuredAt: '2026-11-28' } as typeof semLink.source;
+    expect(validateReferenceTable({ schemaVersion: 1, entries: [semLink] }).join()).toMatch(
+      /source\.url/,
+    );
+
+    const issue = validEntry();
+    issue.source = {
+      kind: 'maintainer',
+      url: 'https://github.com/oGabrielSilva/inspectre/issues/3',
+      measuredAt: '2026-11-28',
+    } as typeof issue.source;
+    expect(validateReferenceTable({ schemaVersion: 1, entries: [issue] }).join()).toMatch(
+      /source\.url/,
+    );
+
+    for (const url of [
+      'https://github.com/oGabrielSilva/inspectre/pull/12',
+      'https://github.com/oGabrielSilva/inspectre/commit/502389bc63d9dea5f23fc0e84c450732a0b2f810',
+      'https://github.com/oGabrielSilva/inspectre/commit/502389b',
+    ]) {
+      const ok = validEntry();
+      ok.source = { kind: 'maintainer', url, measuredAt: '2026-11-28' } as typeof ok.source;
+      expect(validateReferenceTable({ schemaVersion: 1, entries: [ok] }), url).toEqual([]);
+    }
+  });
+
   it('recusa números que não são vazões positivas', () => {
     const entry = validEntry();
     entry.results = { ...entry.results, aes256: { single: 0, multi: Number.NaN } };

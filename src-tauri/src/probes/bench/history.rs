@@ -1,6 +1,7 @@
 //! Histórico local do bench: um arquivo JSON na pasta de dados do app, com as
 //! execuções mais recentes primeiro. Nada sai da máquina.
 
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -27,6 +28,14 @@ pub struct BenchHistoryEntry {
     pub report: BenchReport,
 }
 
+/// Só o cabeçalho, para decidir o que fazer com um arquivo que não é da
+/// versão atual antes de tratá-lo como corrompido.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct HistoryHeader {
+    schema_version: Option<u32>,
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct HistoryFile {
@@ -44,18 +53,30 @@ impl BenchHistoryStore {
     }
 
     /// Lista as execuções, a mais recente primeiro. Arquivo ausente é
-    /// histórico vazio. Arquivo ilegível é movido para `*.corrupt` e o
-    /// histórico recomeça, em vez de travar o bench para sempre.
+    /// histórico vazio. Arquivo gravado por uma versão mais nova do app é
+    /// recusado sem ser tocado. Arquivo ilegível é movido para
+    /// `*.corrupt-*.json` e o histórico recomeça, em vez de travar o bench.
     pub fn list(&self) -> Result<Vec<BenchHistoryEntry>, InspectreError> {
         let raw = match std::fs::read(&self.path) {
             Ok(raw) => raw,
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
             Err(err) => return Err(err.into()),
         };
+        if let Ok(HistoryHeader {
+            schema_version: Some(version),
+        }) = serde_json::from_slice::<HistoryHeader>(&raw)
+        {
+            if version > FILE_SCHEMA_VERSION {
+                return Err(InspectreError::Internal(format!(
+                    "histórico do bench na versão {version}; esta versão do app lê até a \
+                     {FILE_SCHEMA_VERSION}. Atualize o Inspectre"
+                )));
+            }
+        }
         match serde_json::from_slice::<HistoryFile>(&raw) {
             Ok(file) => Ok(file.entries),
             Err(err) => {
-                let backup = corrupt_backup_path(&self.path);
+                let backup = unique_backup_path(&self.path, chrono::Utc::now());
                 tracing::warn!(
                     ?err,
                     backup = %backup.display(),
@@ -91,8 +112,9 @@ impl BenchHistoryStore {
         self.write(Vec::new())
     }
 
-    /// Escreve num arquivo temporário e renomeia por cima, para uma queda no
-    /// meio da gravação não deixar o histórico pela metade.
+    /// Escreve num arquivo temporário, força a ida para o disco e renomeia
+    /// por cima, para uma queda no meio da gravação não deixar o histórico
+    /// pela metade.
     fn write(&self, entries: Vec<BenchHistoryEntry>) -> Result<(), InspectreError> {
         if let Some(dir) = self.path.parent() {
             std::fs::create_dir_all(dir)?;
@@ -104,15 +126,28 @@ impl BenchHistoryStore {
         let json = serde_json::to_vec_pretty(&file)
             .map_err(|err| InspectreError::Internal(format!("histórico do bench: {err}")))?;
         let tmp = self.path.with_extension("json.tmp");
-        std::fs::write(&tmp, json)?;
+        {
+            let mut out = std::fs::File::create(&tmp)?;
+            out.write_all(&json)?;
+            out.sync_all()?;
+        }
         std::fs::rename(&tmp, &self.path)?;
         Ok(())
     }
 }
 
-fn corrupt_backup_path(path: &Path) -> PathBuf {
-    let stamp = chrono::Utc::now().format("%Y%m%dT%H%M%S");
-    path.with_extension(format!("corrupt-{stamp}.json"))
+/// Nome do backup com milissegundos e, se ainda assim já existir, um sufixo
+/// numérico: um backup nunca sobrescreve outro.
+fn unique_backup_path(path: &Path, now: chrono::DateTime<chrono::Utc>) -> PathBuf {
+    let stamp = now.format("%Y%m%dT%H%M%S%3f");
+    let first = path.with_extension(format!("corrupt-{stamp}.json"));
+    if !first.exists() {
+        return first;
+    }
+    (1u32..)
+        .map(|n| path.with_extension(format!("corrupt-{stamp}-{n}.json")))
+        .find(|candidate| !candidate.exists())
+        .unwrap_or(first)
 }
 
 /// Id estável e ordenável a partir do instante da gravação.
@@ -276,5 +311,54 @@ mod tests {
         let later = earlier + chrono::Duration::milliseconds(1);
         assert_eq!(new_entry_id(earlier), "20261128T090501000Z");
         assert!(new_entry_id(later) > new_entry_id(earlier));
+    }
+
+    #[test]
+    fn arquivo_de_versao_mais_nova_e_recusado_sem_ser_tocado() {
+        let dir = TempDir::new("versao-nova");
+        let path = dir.0.join("bench-history.json");
+        let raw = r#"{"schemaVersion": 99, "entries": [{"formatoNovo": true}]}"#;
+        std::fs::write(&path, raw).unwrap();
+
+        assert!(dir.store().list().is_err());
+        assert!(dir.store().append(entry("a")).is_err());
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), raw);
+        let files = std::fs::read_dir(&dir.0).unwrap().count();
+        assert_eq!(files, 1, "nenhum backup deve ser criado");
+    }
+
+    #[test]
+    fn backups_no_mesmo_instante_nao_se_sobrescrevem() {
+        use chrono::TimeZone;
+        let dir = TempDir::new("backup-unico");
+        let path = dir.0.join("bench-history.json");
+        let now = chrono::Utc.with_ymd_and_hms(2026, 11, 29, 3, 0, 0).unwrap();
+
+        let first = unique_backup_path(&path, now);
+        std::fs::write(&first, b"1").unwrap();
+        let second = unique_backup_path(&path, now);
+        std::fs::write(&second, b"2").unwrap();
+        let third = unique_backup_path(&path, now);
+
+        assert_ne!(first, second);
+        assert_ne!(second, third);
+        assert!(first
+            .to_string_lossy()
+            .ends_with("bench-history.corrupt-20261129T030000000.json"));
+        assert!(second
+            .to_string_lossy()
+            .ends_with("bench-history.corrupt-20261129T030000000-1.json"));
+    }
+
+    #[test]
+    fn gravacao_nao_deixa_temporario_para_tras() {
+        let dir = TempDir::new("temporario");
+        dir.store().append(entry("a")).unwrap();
+        let names: Vec<String> = std::fs::read_dir(&dir.0)
+            .unwrap()
+            .filter_map(Result::ok)
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(names, vec!["bench-history.json".to_string()]);
     }
 }

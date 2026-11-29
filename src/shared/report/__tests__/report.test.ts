@@ -181,3 +181,57 @@ describe('renderReport', () => {
     expect(text).toContain('Falha ao consultar o sistema');
   });
 });
+
+describe('cobertura de identificadores', () => {
+  it('reconhece variações de nome sem diferenciar maiúsculas', async () => {
+    const { isIdentifierKey } = await import('@/shared/report/redact');
+    for (const key of [
+      'serial',
+      'SerialNumber',
+      'chassisSerial',
+      'UUID',
+      'systemUuid',
+      'guid',
+      'hostName',
+      'HOSTNAME',
+      'macAddress',
+      'MAC',
+      'assetTag',
+      'processorId',
+      'ipAddress',
+    ]) {
+      expect(isIdentifierKey(key), key).toBe(true);
+    }
+    for (const key of [
+      'name',
+      'machineType',
+      'partNumber',
+      'vendorId',
+      'deviceId',
+      'manufacturer',
+    ]) {
+      expect(isIdentifierKey(key), key).toBe(false);
+    }
+  });
+
+  it('todo campo com cara de identificador nos tipos gerados é ocultado', async () => {
+    const { isIdentifierKey } = await import('@/shared/report/redact');
+    const files = import.meta.glob<string>('@/shared/generated/*.ts', {
+      eager: true,
+      query: '?raw',
+      import: 'default',
+    });
+    // IDs de PCI e o id interno do histórico não identificam a máquina.
+    const allowed = new Set(['id', 'vendorId', 'deviceId', 'subsysId']);
+    const suspicious =
+      /serial|uuid|guid|host|mac|address|asset|fingerprint|imei|token|(^|[a-z])id$/i;
+    const fields = Object.values(files).flatMap((source) =>
+      [...source.matchAll(/(?:^|[{,]\s*)(\w+)\??:\s/gm)].map((m) => m[1]),
+    );
+    expect(fields.length).toBeGreaterThan(50);
+    const uncovered = fields.filter(
+      (field) => suspicious.test(field) && !allowed.has(field) && !isIdentifierKey(field),
+    );
+    expect(uncovered, 'acrescente o campo à ocultação ou à lista de permitidos').toEqual([]);
+  });
+});
