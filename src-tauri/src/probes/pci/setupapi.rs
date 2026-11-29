@@ -106,9 +106,17 @@ fn property(
     data: &SP_DEVINFO_DATA,
     key: &DEVPROPKEY,
 ) -> Option<(DEVPROPTYPE, Vec<u8>)> {
+    // Primeira chamada sem buffer: falha com ERROR_INSUFFICIENT_BUFFER e
+    // devolve o tamanho. A segunda lê a propriedade inteira, de qualquer
+    // tamanho (listas de IDs passam de 512 bytes em alguns dispositivos).
     let mut kind = DEVPROPTYPE::default();
-    let mut buffer = vec![0u8; 512];
     let mut size = 0u32;
+    let _ =
+        unsafe { SetupDiGetDevicePropertyW(set.0, data, key, &mut kind, None, Some(&mut size), 0) };
+    if size == 0 {
+        return None;
+    }
+    let mut buffer = vec![0u8; size as usize];
     unsafe {
         SetupDiGetDevicePropertyW(
             set.0,
@@ -185,8 +193,18 @@ fn decode_utf16(buffer: &[u16]) -> String {
 mod tests {
     use super::*;
 
+    /// Roda em qualquer máquina, inclusive VM Hyper-V do CI, onde o barramento
+    /// PCI é virtual e pode não ter bridge nenhuma (ou nenhum dispositivo).
     #[test]
-    fn enumera_dispositivos_pci_da_maquina() {
+    fn enumeracao_nao_entra_em_panico_e_so_traz_ids_validos() {
+        for device in enumerate() {
+            assert_ne!(device.vendor_id, 0xFFFF);
+        }
+    }
+
+    #[test]
+    #[ignore = "exige PC físico com chipset; rode com --ignored"]
+    fn pc_fisico_tem_bridge_e_localizacao() {
         let devices = enumerate();
         assert!(!devices.is_empty(), "todo PC x86 tem host bridge");
         assert!(devices.iter().any(|d| d.base_class == Some(0x06)));
