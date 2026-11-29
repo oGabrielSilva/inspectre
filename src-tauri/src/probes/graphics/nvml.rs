@@ -62,10 +62,16 @@ pub fn match_gpu(
 /// Todas as GPUs NVIDIA visíveis. Vazio quando a NVML não existe.
 #[cfg(windows)]
 pub fn read_all() -> Vec<NvidiaGpu> {
-    let Some(nvml) = Nvml::load() else {
-        return Vec::new();
-    };
-    nvml.read_all()
+    shared().map(Nvml::read_all).unwrap_or_default()
+}
+
+/// NVML carregada e inicializada uma única vez por processo. `nvmlInit`
+/// acorda a GPU dedicada em notebooks Optimus, então cada snapshot reaproveita
+/// a mesma instância; o sistema libera a DLL quando o processo termina.
+#[cfg(windows)]
+fn shared() -> Option<&'static Nvml> {
+    static NVML: std::sync::OnceLock<Option<Nvml>> = std::sync::OnceLock::new();
+    NVML.get_or_init(Nvml::load).as_ref()
 }
 
 #[cfg(not(windows))]
@@ -334,5 +340,15 @@ mod tests {
     #[test]
     fn dll_inexistente_vira_none() {
         assert!(Nvml::load_from(r"C:\nao\existe\nvml.dll").is_none());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn nvml_e_carregada_uma_vez_e_reaproveitada() {
+        // nvmlInit acorda a GPU dedicada em notebooks Optimus: só uma vez por
+        // processo, nunca a cada snapshot.
+        let first = shared().map(|n| n as *const Nvml);
+        let second = shared().map(|n| n as *const Nvml);
+        assert_eq!(first, second);
     }
 }
