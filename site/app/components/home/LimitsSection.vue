@@ -2,10 +2,11 @@
 const { t } = useI18n()
 
 const LIMITS = [
-  { id: 'temperature', icon: 'i-material-symbols-thermostat-rounded' },
-  { id: 'linux', icon: 'i-material-symbols-terminal-rounded' },
   { id: 'signing', icon: 'i-material-symbols-gpp-maybe-outline-rounded' },
-  { id: 'language', icon: 'i-material-symbols-translate-rounded' },
+  { id: 'spd', icon: 'i-material-symbols-memory-alt-outline-rounded' },
+  { id: 'intelTimings', icon: 'i-material-symbols-timer-outline-rounded' },
+  { id: 'viewer', icon: 'i-material-symbols-link-rounded' },
+  { id: 'macos', icon: 'i-material-symbols-laptop-mac-outline-rounded' },
 ] as const
 </script>
 
@@ -27,6 +28,7 @@ const LIMITS = [
         <li
           v-for="limit in LIMITS"
           :key="limit.id"
+          :data-limit="limit.id"
           class="border-l-2 border-warning pl-5"
         >
           <h3 class="flex items-center gap-2 text-lg font-bold text-highlighted">

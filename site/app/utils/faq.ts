@@ -7,7 +7,9 @@ export const FAQ_IDS = [
   'temperature',
   'tpm',
   'linux',
+  'macos',
   'privacy',
+  'share',
   'contribute',
 ] as const
 

@@ -6,6 +6,7 @@ const USES = [
   { id: 'windows11', icon: 'i-material-symbols-verified-user-outline-rounded' },
   { id: 'gpu', icon: 'i-material-symbols-sports-esports-outline-rounded' },
   { id: 'bench', icon: 'i-material-symbols-speed-outline-rounded' },
+  { id: 'help', icon: 'i-material-symbols-forum-outline-rounded' },
 ] as const
 </script>
 

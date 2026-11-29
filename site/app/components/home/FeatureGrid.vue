@@ -8,6 +8,8 @@ const FEATURES = [
   { id: 'memory', icon: 'i-material-symbols-memory-alt-outline-rounded' },
   { id: 'graphics', icon: 'i-material-symbols-monitor-outline-rounded' },
   { id: 'bench', icon: 'i-material-symbols-speed-outline-rounded' },
+  { id: 'report', icon: 'i-material-symbols-ios-share-rounded' },
+  { id: 'advanced', icon: 'i-material-symbols-tune-rounded' },
   { id: 'capture', icon: 'i-material-symbols-photo-camera-outline-rounded' },
 ] as const
 </script>
@@ -26,10 +28,11 @@ const FEATURES = [
           {{ t('features.lead') }}
         </p>
       </div>
-      <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul class="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <li
           v-for="feature in FEATURES"
           :key="feature.id"
+          :data-feature="feature.id"
           class="border border-default bg-default p-6"
         >
           <div class="flex items-center gap-3">

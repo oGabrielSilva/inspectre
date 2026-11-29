@@ -50,9 +50,18 @@ describe('home page', () => {
     expect(page.findAll('a[target="_blank"]')).toHaveLength(0)
   })
 
-  it('says what the app does not do yet', async () => {
+  it('lists what the app still lacks in 0.3.0, not what 0.3.0 already does', async () => {
     const page = await mountSuspended(Home)
-    expect(page.find('#limites').text()).toContain('N/A')
+    expect(page.findAll('[data-limit]').map(item => item.attributes('data-limit'))).toEqual(['signing', 'spd', 'intelTimings', 'viewer', 'macos'])
+  })
+
+  it('shows the report, the share link and the advanced mode among the features', async () => {
+    const page = await mountSuspended(Home)
+    expect(page.findAll('[data-feature]').map(item => item.attributes('data-feature'))).toEqual(expect.arrayContaining(['report', 'advanced']))
+  })
+
+  it('answers the questions about Linux, macOS and sharing the report', async () => {
+    expect(FAQ_IDS).toEqual(expect.arrayContaining(['linux', 'macos', 'share', 'temperature', 'privacy']))
   })
 })
 
