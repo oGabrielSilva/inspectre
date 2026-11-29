@@ -80,25 +80,51 @@ export interface Highlight {
   text: string
 }
 
-/**
- * A short "what's new": the first item of each section, up to `max`. Notes without sections give their first items.
- */
-export function highlights(markdown: string, max: number): Highlight[] {
+/** The first sentence of a note item: the details (and any file paths) stay on the releases page. */
+export function firstSentence(text: string): string {
+  return text.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý])/)[0]!.trim()
+}
+
+/** One item per section per round (first of each, then second of each...), until `max`. */
+function roundRobin(sections: { section: string | null, items: string[] }[], max: number): Highlight[] {
   const picked: Highlight[] = []
-  let section: string | null = null
-  let sectionTaken = false
-  for (const block of noteBlocks(markdown)) {
-    if (block.kind === 'heading') {
-      section = block.text
-      sectionTaken = false
-    }
-    else if (block.kind === 'list') {
-      const items: string[] = section === null ? block.items : sectionTaken ? [] : block.items.slice(0, 1)
-      for (const text of items) {
-        picked.push({ section, text })
+  const longest = Math.max(0, ...sections.map(s => s.items.length))
+  for (let round = 0; round < longest && picked.length < max; round++) {
+    for (const { section, items } of sections) {
+      const item = items[round]
+      if (item !== undefined && picked.length < max) {
+        picked.push({ section, text: item })
       }
-      sectionTaken = sectionTaken || items.length > 0
     }
   }
-  return picked.slice(0, max)
+  return picked
+}
+
+/**
+ * A short "what's new": the first item of each section, then the second of each, and so on, up to `max`, each cut
+ * to its first sentence. Items without inline code come first: they are the ones written for people who use the app,
+ * while `os_info` or `benchVersion` are details for developers. Notes without sections give their first items.
+ */
+export function highlights(markdown: string, max: number): Highlight[] {
+  const sections: { section: string | null, items: string[] }[] = []
+  let current: { section: string | null, items: string[] } | undefined
+  for (const block of noteBlocks(markdown)) {
+    if (block.kind === 'heading') {
+      current = { section: block.text, items: [] }
+      sections.push(current)
+    }
+    else if (block.kind === 'list') {
+      if (!current) {
+        current = { section: null, items: [] }
+        sections.push(current)
+      }
+      current.items.push(...block.items)
+    }
+  }
+
+  const sentences = sections.map(({ section, items }) => ({ section, items: items.map(firstSentence) }))
+  const hasCode = (text: string) => text.includes('`')
+  const plain = roundRobin(sentences.map(s => ({ ...s, items: s.items.filter(text => !hasCode(text)) })), max)
+  const technical = roundRobin(sentences.map(s => ({ ...s, items: s.items.filter(hasCode) })), max - plain.length)
+  return [...plain, ...technical]
 }

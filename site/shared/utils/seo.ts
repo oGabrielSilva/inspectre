@@ -50,7 +50,7 @@ export function softwareApplicationJsonLd({ description, locale, release, screen
     description,
     'url': SITE_URL,
     'inLanguage': locale,
-    'operatingSystem': 'Windows 11, Linux',
+    'operatingSystem': 'Windows 10, Windows 11, Linux',
     'applicationCategory': 'UtilitiesApplication',
     'offers': { '@type': 'Offer', 'price': '0', 'priceCurrency': 'BRL' },
     'license': 'https://opensource.org/licenses/MIT',

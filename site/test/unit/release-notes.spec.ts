@@ -43,6 +43,36 @@ describe('highlights', () => {
     ])
   })
 
+  it('fills up to the limit from the first sections when there are few of them', () => {
+    expect(highlights('### Adicionado\n\n- a1\n- a2\n- a3\n\n### Alterado\n\n- b1', 4)).toEqual([
+      { section: 'Adicionado', text: 'a1' },
+      { section: 'Alterado', text: 'b1' },
+      { section: 'Adicionado', text: 'a2' },
+      { section: 'Adicionado', text: 'a3' },
+    ])
+  })
+
+  it('keeps only the first sentence of each item, so details and file paths stay on the releases page', () => {
+    expect(highlights('- Relatório exportável em TXT. O formato está em `docs/x.md`.\n- Versão 1.2 em MT/s.', 4)).toEqual([
+      { section: null, text: 'Relatório exportável em TXT.' },
+      { section: null, text: 'Versão 1.2 em MT/s.' },
+    ])
+  })
+
+  it('prefers items without inline code, which are the ones written for people who use the app', () => {
+    expect(highlights('### A\n\n- Pelo comando `os_info`.\n- Histórico do bench.\n\n### B\n\n- Traz `benchVersion`.\n- Velocidade em MT/s.', 2)).toEqual([
+      { section: 'A', text: 'Histórico do bench.' },
+      { section: 'B', text: 'Velocidade em MT/s.' },
+    ])
+  })
+
+  it('falls back to items with code when there are not enough plain ones', () => {
+    expect(highlights('- Usa `x`.\n- Normal.', 2)).toEqual([
+      { section: null, text: 'Normal.' },
+      { section: null, text: 'Usa `x`.' },
+    ])
+  })
+
   it('works with notes without headings', () => {
     expect(highlights('- x\n- y', 4)).toEqual([{ section: null, text: 'x' }, { section: null, text: 'y' }])
   })

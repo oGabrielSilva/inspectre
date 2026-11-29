@@ -25,6 +25,14 @@ describe('site texts', () => {
     expect(localeValues(siteMessages(code)).filter(text => /[←-⇿➔-➿•▶►]/.test(text))).toEqual([])
   })
 
+  it.each(languages)('%s tells how to install the PawnIO driver with the exact winget command', (code) => {
+    expect(localeValues(siteMessages(code)).some(text => text.includes('winget install --id namazso.PawnIO --exact'))).toBe(true)
+  })
+
+  it.each(languages)('%s keeps internal paths and build terms out of the copy', (code) => {
+    expect(localeValues(siteMessages(code)).filter(text => /docs\/|src\/|\.md\b|buildReport|IDENTIFIER_KEYS|pnpm|vitest/i.test(text))).toEqual([])
+  })
+
   it.each(languages)('%s presents Inspectre on its own, without naming or comparing to another program', (code) => {
     expect(localeValues(siteMessages(code)).filter(text => OTHER_PROGRAM.test(text))).toEqual([])
   })

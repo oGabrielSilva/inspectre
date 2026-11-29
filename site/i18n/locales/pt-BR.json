@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Inspectre: CPU, placa-mãe, memória e GPU do seu PC, de graça",
-    "description": "Programa gratuito e de código aberto que mostra o hardware do PC no Windows 11: processador, placa-mãe, BIOS, TPM, memória por slot e placa de vídeo, com um bench de CPU.",
+    "description": "Inspetor de hardware gratuito e de código aberto para Windows e Linux: processador, placa-mãe, chipset, memória por slot e placa de vídeo, com bench comparável e relatório exportável.",
     "releases": {
       "title": "Versões do Inspectre: notas, downloads e SHA-256",
       "description": "Todas as versões do Inspectre com data, o que mudou em cada uma e os instaladores para Windows x64, Windows ARM64 e Linux, com o SHA-256 de cada arquivo."
@@ -33,7 +33,7 @@
   },
   "uses": {
     "title": "Quando eu abro o Inspectre",
-    "lead": "Quatro situações em que eu precisava da resposta sem abrir o gabinete.",
+    "lead": "Cinco situações em que eu precisava da resposta sem abrir o gabinete.",
     "items": {
       "memory": {
         "title": "Antes de comprar memória",
@@ -49,37 +49,49 @@
       },
       "bench": {
         "title": "Para comparar processadores",
-        "text": "Um bench curto de SHA-256, AES-256 e crivo de primos, em um núcleo e em todos, com o fator de escala entre os dois."
+        "text": "Um bench curto de SHA-256, AES-256 e crivo de primos, em um núcleo e em todos. Cada execução fica no histórico, e dá para comparar duas execuções ou a sua com a de outra pessoa."
+      },
+      "help": {
+        "title": "Para pedir ajuda num fórum",
+        "text": "Exporto o relatório em TXT, HTML ou JSON e mando o arquivo para quem vai ajudar. Seriais e o nome da máquina saem ocultos, a não ser que eu decida incluir."
       }
     }
   },
   "features": {
     "title": "O que ele mostra",
-    "lead": "Uma aba por componente. Tudo lido na hora, na sua máquina.",
+    "lead": "Uma aba por componente. Tudo lido na hora, na sua máquina, no Windows e no Linux.",
     "items": {
       "cpu": {
         "title": "CPU",
-        "text": "Modelo, fabricante, codinome, soquete, família, modelo e stepping, núcleos físicos e lógicos, caches L1, L2 e L3, conjuntos de instruções, e clock e uso por núcleo ao vivo."
+        "text": "Modelo, codinome, soquete, processo, família, modelo e stepping, núcleos físicos e lógicos com rótulo P/E nas CPUs híbridas, caches, todas as instruções (AVX-512 por subconjunto, AMX e outras) e o clock efetivo de cada núcleo ao vivo, com turbo."
       },
       "mainboard": {
         "title": "Placa-mãe",
-        "text": "Fabricante e modelo da placa, versão e data da BIOS, SMBIOS, UEFI ou BIOS legado, Secure Boot e TPM."
+        "text": "Fabricante e modelo da placa, chipset, versão e data da BIOS, SMBIOS, UEFI ou BIOS legado, Secure Boot e TPM."
       },
       "memory": {
         "title": "Memória",
-        "text": "Total instalado, slots usados e livres, tipo, velocidade, fabricante e part number de cada pente, canais e uso ao vivo."
+        "text": "Total instalado, slots usados e livres, tipo, velocidade em MT/s, rank, tensões, fabricante e part number de cada pente, e canais. No Linux, os módulos vêm do SPD quando o sistema permite."
       },
       "graphics": {
         "title": "Gráficos",
-        "text": "Cada adaptador do DXGI com memória dedicada e compartilhada, driver, resolução, taxa de atualização e se é integrado ou dedicado."
+        "text": "Cada adaptador com memória, driver, resolução e taxa de atualização, o link PCIe atual e o máximo e, quando o sistema informa, temperatura. Nas placas NVIDIA, no Windows, também clocks, uso e consumo."
       },
       "bench": {
         "title": "Bench",
-        "text": "SHA-256, AES-256 e crivo de Eratóstenes em um núcleo e em todos, com progresso ao vivo e o ganho do multi-thread."
+        "text": "SHA-256, AES-256 e crivo de Eratóstenes em um núcleo e em todos. Guarda o histórico e compara duas execuções, ou a sua com um link recebido."
       },
       "capture": {
         "title": "Captura",
         "text": "Um botão salva a janela do app em PNG, sem as bordas do Windows, onde você escolher."
+      },
+      "report": {
+        "title": "Relatório e link",
+        "text": "Exporta tudo em TXT, HTML ou JSON, ou gera um link com o relatório dentro dele. A prévia mostra exatamente o que vai, e seriais e identificadores saem ocultos por padrão."
+      },
+      "advanced": {
+        "title": "Modo avançado",
+        "text": "Opcional e desligado por padrão. Com o driver PawnIO instalado por você, mostra temperatura, tensão e BCLK da CPU, os timings da memória no AMD Zen e o SPD de cada slot. Só lê, nunca escreve."
       }
     }
   },
@@ -99,21 +111,25 @@
     "title": "O que ele ainda não faz",
     "lead": "Prefiro dizer antes de você baixar.",
     "items": {
-      "temperature": {
-        "title": "Temperatura e tensões",
-        "text": "O Inspectre roda sem driver de kernel. Sem ele, o Windows quase nunca entrega temperatura e tensão da CPU, então esses campos aparecem como N/A. Timings e SPD da memória também ficam de fora."
-      },
-      "linux": {
-        "title": "Linux",
-        "text": "Os pacotes .deb, .rpm e AppImage abrem, mas as leituras específicas de Linux ainda não existem. Hoje o app foi feito para o Windows 11."
-      },
       "signing": {
-        "title": "Instalador sem assinatura",
-        "text": "Não tenho certificado de assinatura de código, então o Windows mostra o aviso do SmartScreen na primeira execução."
+        "title": "Nada é assinado",
+        "text": "Não tenho certificado de assinatura de código. O Windows mostra o aviso do SmartScreen na primeira execução, e os pacotes de Linux também não têm assinatura."
       },
-      "language": {
-        "title": "Só em português",
-        "text": "A interface do app está em pt-BR. Esta página tem versão em inglês; o app ainda não."
+      "spd": {
+        "title": "XMP, EXPO e dados de fábrica do SPD",
+        "text": "No modo avançado o Inspectre lê tipo, densidade e timings JEDEC do SPD. Perfis XMP e EXPO, fabricante e part number ficam em páginas que exigem escrita no barramento, e ele só lê."
+      },
+      "intelTimings": {
+        "title": "Timings da memória na Intel",
+        "text": "Os timings em uso aparecem só no AMD Zen por enquanto. Na Intel, o modo avançado mostra temperatura, tensão e BCLK, mas não os timings."
+      },
+      "viewer": {
+        "title": "Abrir um link no navegador",
+        "text": "O link compartilhável já é gerado, e o Inspectre lê um link colado na aba Bench. A página que mostra o relatório no navegador, para quem não tem o app, ainda não está no ar."
+      },
+      "macos": {
+        "title": "macOS",
+        "text": "Não existe versão para macOS. Os instaladores são para Windows 10 e 11 (x64 e ARM64) e Linux x64."
       }
     }
   },
@@ -133,7 +149,8 @@
       "windows": "Windows 10 ou 11, 64 bits (x64 ou ARM64). Testei no Windows 11.",
       "webview": "WebView2 Runtime: já vem no Windows 11. No Windows 10, se faltar, o instalador baixa da Microsoft (precisa de internet nessa hora).",
       "linux": "Linux x64 com WebKitGTK 4.1, como Ubuntu 22.04 e Debian 12 ou mais novos.",
-      "admin": "O app roda sem administrador. Só o estado \"TPM habilitado\" pede elevação."
+      "admin": "O app roda sem administrador. O modo avançado precisa do app aberto como administrador, e o estado \"TPM habilitado\" também.",
+      "advanced": "Modo avançado, só no Windows x64: instale o driver PawnIO com `winget install --id namazso.PawnIO --exact`. O instalador do Inspectre já traz os módulos assinados."
     },
     "exeMsi": {
       "title": "Instalador .exe ou pacote .msi?",
@@ -174,11 +191,11 @@
     "items": {
       "what": {
         "q": "O que é o Inspectre?",
-        "a": "É um inspetor de hardware gratuito e de código aberto: mostra processador, placa-mãe e BIOS, memória por slot e placa de vídeo, e tem um bench de CPU. Fiz como estudo de Tauri 2, Rust e Vue 3."
+        "a": "É um inspetor de hardware gratuito e de código aberto para Windows e Linux: mostra processador, placa-mãe, chipset e BIOS, memória por slot e placa de vídeo, tem um bench comparável e exporta um relatório. Fiz como estudo de Tauri 2, Rust e Vue 3."
       },
       "driver": {
         "q": "Ele instala algum driver?",
-        "a": "Não. O Inspectre roda só em modo usuário, sem driver de kernel, então não mexe no sistema. O custo é não ler o que só um driver alcança, como tensões, timings e SPD da memória."
+        "a": "Não. Por padrão o Inspectre roda só em modo usuário. O modo avançado, opcional, usa o driver PawnIO, que você mesmo instala com winget install --id namazso.PawnIO --exact, e precisa do app aberto como administrador. Mesmo assim ele só lê: não escreve em registrador nenhum."
       },
       "free": {
         "q": "É de graça?",
@@ -190,19 +207,27 @@
       },
       "temperature": {
         "q": "Por que a temperatura aparece como N/A?",
-        "a": "O Inspectre roda sem driver de kernel e só lê a temperatura que o Windows expõe pelo WMI, o que quase nenhum desktop faz. Ler o sensor direto do hardware exige um driver, que ele não instala."
+        "a": "No Windows, sem driver, o sistema quase nunca entrega a temperatura da CPU. Ligue o modo avançado (Windows x64, com o PawnIO e o app como administrador) para ler o sensor direto da CPU. No Linux ela vem do hwmon, sem root, e a da placa de vídeo aparece quando o driver informa."
       },
       "tpm": {
         "q": "Ele mostra se o PC tem TPM para o Windows 11?",
-        "a": "Mostra. Desde a versão 0.2.0 a presença e a versão do TPM vêm da API TBS do Windows, que não exige administrador. Só o estado \"habilitado\" depende de rodar como administrador; sem isso, ele aparece como desconhecido."
+        "a": "Mostra. A presença e a versão do TPM vêm de uma API do Windows que não exige administrador. Só o estado \"habilitado\" depende de abrir o app como administrador; sem isso, ele aparece como desconhecido."
       },
       "linux": {
         "q": "Funciona no Linux?",
-        "a": "Os pacotes .deb, .rpm e AppImage instalam e abrem, mas as leituras de hardware específicas de Linux ainda não foram escritas, então quase tudo aparece vazio. O alvo hoje é o Windows 11."
+        "a": "Funciona. Desde a 0.3.0 o Inspectre lê CPU, caches, clock por núcleo, temperatura, placa-mãe, BIOS, TPM, placa de vídeo com link PCIe e, quando os drivers do SPD estão carregados, os módulos de memória. Tudo sem root, exceto o SPD em algumas distros."
+      },
+      "macos": {
+        "q": "Tem versão para macOS?",
+        "a": "Não. Os instaladores são para Windows 10 e 11, em x64 e ARM64, e para Linux x64."
       },
       "privacy": {
         "q": "Ele envia meus dados para algum lugar?",
-        "a": "Não. Não tem conta, não tem telemetria e nada do hardware sai do seu PC. A interface ainda baixa fontes do Google Fonts e ícones do Iconify ao abrir; empacotar isso no app está nos planos."
+        "a": "Não. Não tem conta nem telemetria, e o relatório e o link são gerados no seu PC. Nada sai dele até você copiar o link ou o arquivo e mandar para alguém. A interface ainda baixa fontes do Google Fonts e ícones do Iconify ao abrir; empacotar isso está nos planos."
+      },
+      "share": {
+        "q": "Como eu mando os dados do meu PC para alguém?",
+        "a": "Pelo botão de relatório, que exporta em TXT, HTML ou JSON, ou por \"Compartilhar relatório\", que gera um link com o relatório dentro dele. A prévia mostra exatamente o que vai, seriais e identificadores saem ocultos por padrão, e quem tem o link vê tudo o que você deixou marcado."
       },
       "contribute": {
         "q": "Como eu ajudo?",

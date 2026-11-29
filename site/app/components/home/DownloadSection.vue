@@ -37,6 +37,7 @@ const REQUIREMENTS = [
   { key: 'webview', icon: 'i-material-symbols-web-outline-rounded' },
   { key: 'linux', icon: 'i-material-symbols-terminal-rounded' },
   { key: 'admin', icon: 'i-material-symbols-shield-person-outline-rounded' },
+  { key: 'advanced', icon: 'i-material-symbols-tune-rounded' },
 ] as const
 </script>
 
@@ -107,7 +108,7 @@ const REQUIREMENTS = [
                     :name="requirement.icon"
                     class="mt-0.5 size-4 shrink-0 text-primary"
                   />
-                  {{ t(`download.requirements.${requirement.key}`) }}
+                  <span><InlineText :text="t(`download.requirements.${requirement.key}`)" /></span>
                 </li>
               </ul>
             </div>

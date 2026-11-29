@@ -26,7 +26,7 @@ The UI rules follow the Caixa-Preta landing page (square corners, Nuxt UI, Mater
 - Absolute URLs only through `absoluteUrl()` (`shared/utils/seo.ts`): the project path `/inspectre/` appears exactly once.
 - The visible FAQ and the `FAQPage` JSON-LD come from the same list (`app/utils/faq.ts`).
 - Nothing is loaded from a third party at runtime: no analytics, no font or icon CDN.
-- Honest copy, in the owner's voice (first person, direct): the limits section and the FAQ say what the app does not do (temperature and voltages N/A, Linux probes missing, unsigned installer, Portuguese-only app). Screenshots are real captures; the motherboard one hides the board serial number.
+- Honest copy, in the owner's voice (first person, direct): the limits section and the FAQ say what the app does not do yet (nothing is signed, no XMP/EXPO or SPD factory data, no Intel memory timings, no browser page for share links yet, no macOS); update them with each release. Screenshots are real captures; the motherboard one hides the board serial number.
 - Everything stays in the same tab: release notes and the release history are pages of this site, downloads go straight to the file, and no link uses `target="_blank"` (a test checks the home page).
 - Icons named outside `.vue` files (e.g. `app/utils/platforms.ts`) must be listed in `icon.clientBundle.icons`: the scan reads components only (a test checks it).
 - Inspectre is presented on its own terms, as a free, open-source hardware inspector: no other program is named or compared (the locale and llms.txt tests and the repository CI check it). The CPUID instruction of x86 is fine to mention.

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Inspectre: your PC's CPU, motherboard, memory and GPU, for free",
-    "description": "Free, open-source app that shows the PC's hardware on Windows 11: processor, motherboard, BIOS, TPM, memory per slot and graphics card, with a CPU benchmark.",
+    "description": "Free, open-source hardware inspector for Windows and Linux: processor, motherboard, chipset, memory per slot and graphics card, with a comparable benchmark and an exportable report.",
     "releases": {
       "title": "Inspectre releases: notes, downloads and SHA-256",
       "description": "Every Inspectre release with its date, what changed in each one and the installers for Windows x64, Windows ARM64 and Linux, with the SHA-256 of each file."
@@ -33,7 +33,7 @@
   },
   "uses": {
     "title": "When I open Inspectre",
-    "lead": "Four situations where I needed the answer without opening the case.",
+    "lead": "Five situations where I needed the answer without opening the case.",
     "items": {
       "memory": {
         "title": "Before buying memory",
@@ -49,43 +49,55 @@
       },
       "bench": {
         "title": "To compare processors",
-        "text": "A short SHA-256, AES-256 and prime sieve benchmark, on one core and on all of them, with the scaling factor between the two."
+        "text": "A short SHA-256, AES-256 and prime sieve benchmark, on one core and on all of them. Every run is kept in the history, and you can compare two runs or yours with someone else's."
+      },
+      "help": {
+        "title": "To ask for help on a forum",
+        "text": "I export the report as TXT, HTML or JSON and send the file to whoever is helping. Serial numbers and the machine name are hidden unless I choose to include them."
       }
     }
   },
   "features": {
     "title": "What it shows",
-    "lead": "One tab per component. Everything is read on the spot, on your machine.",
+    "lead": "One tab per component. Everything is read on the spot, on your machine, on Windows and Linux.",
     "items": {
       "cpu": {
         "title": "CPU",
-        "text": "Model, vendor, codename, socket, family, model and stepping, physical and logical cores, L1, L2 and L3 caches, instruction sets, and live clock and load per core."
+        "text": "Model, codename, socket, process node, family, model and stepping, physical and logical cores with P/E labels on hybrid CPUs, caches, every instruction set (AVX-512 by subset, AMX and more) and the live effective clock of each core, with turbo."
       },
       "mainboard": {
         "title": "Motherboard",
-        "text": "Board manufacturer and model, BIOS version and date, SMBIOS, UEFI or legacy BIOS, Secure Boot and TPM."
+        "text": "Board manufacturer and model, chipset, BIOS version and date, SMBIOS, UEFI or legacy BIOS, Secure Boot and TPM."
       },
       "memory": {
         "title": "Memory",
-        "text": "Total installed, used and free slots, type, speed, manufacturer and part number of each stick, channels and live usage."
+        "text": "Total installed, used and free slots, type, speed in MT/s, rank, voltages, manufacturer and part number of each stick, and channels. On Linux, the modules come from the SPD when the system allows it."
       },
       "graphics": {
         "title": "Graphics",
-        "text": "Every DXGI adapter with dedicated and shared memory, driver, resolution, refresh rate and whether it is integrated or dedicated."
+        "text": "Every adapter with memory, driver, resolution and refresh rate, the current and maximum PCIe link and, when the system reports it, temperature. On NVIDIA cards on Windows, also clocks, load and power draw."
       },
       "bench": {
         "title": "Bench",
-        "text": "SHA-256, AES-256 and the sieve of Eratosthenes on one core and on all of them, with live progress and the multi-thread gain."
+        "text": "SHA-256, AES-256 and the sieve of Eratosthenes on one core and on all of them. It keeps the history and compares two runs, or yours with a link you received."
       },
       "capture": {
         "title": "Capture",
         "text": "One button saves the app window as a PNG, without the Windows frame, wherever you choose."
+      },
+      "report": {
+        "title": "Report and link",
+        "text": "Exports everything as TXT, HTML or JSON, or generates a link with the report inside it. The preview shows exactly what goes out, and serial numbers and identifiers are hidden by default."
+      },
+      "advanced": {
+        "title": "Advanced mode",
+        "text": "Optional and off by default. With the PawnIO driver installed by you, it shows CPU temperature, voltage and BCLK, memory timings on AMD Zen and the SPD of each slot. It only reads, never writes."
       }
     }
   },
   "screens": {
     "title": "Screenshots",
-    "lead": "Real screens of Inspectre running on my PC, with no simulated data. The app's interface is in Portuguese.",
+    "lead": "Real screens of Inspectre running on my PC, with no simulated data. The captures show the Portuguese interface; the app also comes in English.",
     "cpu": {
       "alt": "Inspectre's CPU tab showing the load of each of the 16 cores, the current clock of each core, the 4.20 GHz frequency and the sensors panel",
       "caption": "CPU tab: load and clock per core, updated every second."
@@ -99,21 +111,25 @@
     "title": "What it does not do yet",
     "lead": "I would rather say it before you download.",
     "items": {
-      "temperature": {
-        "title": "Temperature and voltages",
-        "text": "Inspectre runs without a kernel driver. Without one, Windows almost never provides CPU temperature and voltage, so those fields show N/A. Memory timings and SPD are left out too."
-      },
-      "linux": {
-        "title": "Linux",
-        "text": "The .deb, .rpm and AppImage packages open, but the Linux-specific readings do not exist yet. Today the app is built for Windows 11."
-      },
       "signing": {
-        "title": "Unsigned installer",
-        "text": "I do not have a code-signing certificate, so Windows shows the SmartScreen warning on first run."
+        "title": "Nothing is signed",
+        "text": "I do not have a code-signing certificate. Windows shows the SmartScreen warning on first run, and the Linux packages are not signed either."
       },
-      "language": {
-        "title": "Portuguese only",
-        "text": "The app's interface is in Brazilian Portuguese. This page has an English version; the app does not yet."
+      "spd": {
+        "title": "XMP, EXPO and factory data from the SPD",
+        "text": "In advanced mode Inspectre reads the type, density and JEDEC timings from the SPD. XMP and EXPO profiles, manufacturer and part number live in pages that need writes on the bus, and it only reads."
+      },
+      "intelTimings": {
+        "title": "Memory timings on Intel",
+        "text": "The timings in use only show on AMD Zen for now. On Intel, advanced mode shows temperature, voltage and BCLK, but not the timings."
+      },
+      "viewer": {
+        "title": "Opening a link in the browser",
+        "text": "The share link is already generated, and Inspectre reads a pasted link in the Bench tab. The page that shows the report in the browser, for people without the app, is not online yet."
+      },
+      "macos": {
+        "title": "macOS",
+        "text": "There is no macOS version. The installers are for Windows 10 and 11 (x64 and ARM64) and Linux x64."
       }
     }
   },
@@ -133,7 +149,8 @@
       "windows": "Windows 10 or 11, 64-bit (x64 or ARM64). I tested it on Windows 11.",
       "webview": "WebView2 Runtime: it comes with Windows 11. On Windows 10, if it is missing, the installer downloads it from Microsoft (needs internet at that moment).",
       "linux": "Linux x64 with WebKitGTK 4.1, such as Ubuntu 22.04 and Debian 12 or newer.",
-      "admin": "The app runs without administrator rights. Only the \"TPM enabled\" state needs elevation."
+      "admin": "The app runs without administrator rights. Advanced mode needs the app opened as administrator, and so does the \"TPM enabled\" state.",
+      "advanced": "Advanced mode, Windows x64 only: install the PawnIO driver with `winget install --id namazso.PawnIO --exact`. The Inspectre installer already ships the signed modules."
     },
     "exeMsi": {
       "title": ".exe installer or .msi package?",
@@ -174,11 +191,11 @@
     "items": {
       "what": {
         "q": "What is Inspectre?",
-        "a": "A free, open-source hardware inspector: it shows the processor, motherboard and BIOS, memory per slot and graphics card, and has a CPU benchmark. I built it to learn Tauri 2, Rust and Vue 3."
+        "a": "A free, open-source hardware inspector for Windows and Linux: it shows the processor, motherboard, chipset and BIOS, memory per slot and graphics card, has a comparable benchmark and exports a report. I built it to learn Tauri 2, Rust and Vue 3."
       },
       "driver": {
         "q": "Does it install a driver?",
-        "a": "No. Inspectre runs in user mode only, without a kernel driver, so it does not touch the system. The cost is not reading what only a driver reaches, such as voltages, memory timings and SPD."
+        "a": "No. By default Inspectre runs in user mode only. The optional advanced mode uses the PawnIO driver, which you install yourself with winget install --id namazso.PawnIO --exact, and needs the app opened as administrator. Even then it only reads: it writes to no register."
       },
       "free": {
         "q": "Is it free?",
@@ -190,19 +207,27 @@
       },
       "temperature": {
         "q": "Why does the temperature show N/A?",
-        "a": "Inspectre runs without a kernel driver and only reads the temperature Windows exposes through WMI, which almost no desktop does. Reading the sensor straight from the hardware needs a driver, which it does not install."
+        "a": "On Windows, without a driver, the system almost never provides the CPU temperature. Turn on advanced mode (Windows x64, with PawnIO and the app as administrator) to read the sensor straight from the CPU. On Linux it comes from hwmon, without root, and the graphics card temperature shows when its driver reports it."
       },
       "tpm": {
         "q": "Does it show whether the PC has a TPM for Windows 11?",
-        "a": "Yes. Since version 0.2.0 the TPM presence and version come from the Windows TBS API, which needs no administrator rights. Only the \"enabled\" state needs the app to run as administrator; without it, it shows as unknown."
+        "a": "Yes. The TPM presence and version come from a Windows API that needs no administrator rights. Only the \"enabled\" state needs the app opened as administrator; without it, it shows as unknown."
       },
       "linux": {
         "q": "Does it work on Linux?",
-        "a": "The .deb, .rpm and AppImage packages install and open, but the Linux-specific hardware readings have not been written yet, so almost everything shows empty. The target today is Windows 11."
+        "a": "Yes. Since 0.3.0 Inspectre reads the CPU, caches, per-core clock, temperature, motherboard, BIOS, TPM, graphics card with its PCIe link and, when the SPD drivers are loaded, the memory modules. All without root, except the SPD on some distributions."
+      },
+      "macos": {
+        "q": "Is there a macOS version?",
+        "a": "No. The installers are for Windows 10 and 11, on x64 and ARM64, and for Linux x64."
       },
       "privacy": {
         "q": "Does it send my data anywhere?",
-        "a": "No. There is no account and no telemetry, and nothing about your hardware leaves your PC. The interface still downloads fonts from Google Fonts and icons from Iconify when it opens; bundling them into the app is planned."
+        "a": "No. There is no account and no telemetry, and the report and the link are generated on your PC. Nothing leaves it until you copy the link or the file and send it to someone. The interface still downloads fonts from Google Fonts and icons from Iconify when it opens; bundling them into the app is planned."
+      },
+      "share": {
+        "q": "How do I send my PC's details to someone?",
+        "a": "With the report button, which exports TXT, HTML or JSON, or with \"Share report\", which generates a link with the report inside it. The preview shows exactly what goes out, serial numbers and identifiers are hidden by default, and anyone with the link sees everything you left selected."
       },
       "contribute": {
         "q": "How can I help?",

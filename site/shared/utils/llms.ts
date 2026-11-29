@@ -6,23 +6,24 @@ import { RELEASES_PAGE, REPO_URL, SITE_URL } from './site'
 export function llmsTxt(download: string, version: string | null): string {
   return `# Inspectre
 
-> Inspectre is a free, open-source (MIT) hardware inspector for Windows 11, built with Tauri 2, Rust and Vue 3 by Gabriel Silva as a study project. It reads the CPU, motherboard, memory and graphics card directly from Windows (CPUID, WMI, DXGI), without simulated data, and includes a small CPU benchmark.
+> Inspectre is a free, open-source (MIT) hardware inspector for Windows and Linux, built with Tauri 2, Rust and Vue 3 by Gabriel Silva as a study project. It reads the CPU, motherboard, chipset, memory and graphics card directly from the operating system (CPUID, WMI, DXGI, SMBIOS and SetupAPI on Windows; procfs and sysfs on Linux), without simulated data, has a comparable CPU benchmark and exports a report.
 
 ${version ? `Latest version: ${version}.` : 'See the releases page for the latest version.'}
 
 ## Facts
 
-- CPU: name, vendor, codename, socket, family/model/stepping, physical and logical cores, L1/L2/L3 caches, instruction sets (CPUID), clock and per-core usage updated live.
-- Motherboard: manufacturer, model, BIOS version and date, UEFI or legacy BIOS, Secure Boot, TPM presence and version (read without administrator rights).
-- Memory: total, slots, module per slot (type, speed, manufacturer, part number), channel configuration, live usage.
-- Graphics: adapters through DXGI, dedicated and shared memory, driver version and date, current resolution and refresh rate, integrated or dedicated.
-- Benchmark: SHA-256, AES-256 and a prime sieve, single and multi-thread, with the scaling factor.
-- Screen capture of the app window, saved where the user chooses.
-- Runs in user mode, with no kernel driver. Because of that, CPU temperature and voltages usually show N/A, and memory timings and SPD data are not read.
-- Platforms: Windows 11 x64 and ARM64 (installer .exe or .msi). Linux builds (.deb, .rpm, .AppImage) open, but Linux-specific hardware probes are not implemented yet.
-- The installers are not code-signed: Windows SmartScreen warns on first run.
+- CPU: name, vendor, codename, socket, process node, family/model/stepping, physical and logical cores with P/E labels on hybrid CPUs, caches, the full instruction set list (AVX-512 by subset, AMX, VNNI and more), and the live effective clock and load of each core.
+- Motherboard: manufacturer, model, chipset, BIOS version and date, SMBIOS, UEFI or legacy BIOS, Secure Boot, TPM presence and version (read without administrator rights).
+- Memory: total, slots, module per slot (type, speed in MT/s, rank, voltages, manufacturer, part number), channel configuration, live usage. On Linux, modules come from the SPD through the ee1004 and spd5118 drivers when available.
+- Graphics: adapters with dedicated and shared memory, driver, resolution, refresh rate, integrated or dedicated, current and maximum PCIe link and temperature when reported; on NVIDIA cards on Windows, clocks, load, power and VBIOS through NVML.
+- Benchmark: SHA-256, AES-256 and a prime sieve, single and multi-thread, with a local history and a comparison between two runs or against a shared report.
+- Report: export as TXT, HTML or JSON, or a share link that carries the report after the "#". Serial numbers and identifiers are hidden by default. Nothing is sent anywhere until the user copies and sends the file or the link. The browser page that displays a shared link is not online yet; the app reads a pasted link in its Bench tab.
+- Advanced mode (optional, off by default, Windows x64): uses the PawnIO kernel driver that the user installs (winget install --id namazso.PawnIO --exact) and runs the app as administrator. Read-only: CPU package temperature, TjMax, voltage (VID, except on Zen 4 and 5) and real BCLK; memory timings in use on AMD Zen; SPD type, density and JEDEC timings per slot. XMP/EXPO profiles, SPD manufacturer and part number are not read, and Intel memory timings are not supported yet.
+- Without advanced mode, CPU temperature on Windows usually shows N/A. On Linux it comes from hwmon without root.
+- Platforms: Windows 10 and 11 on x64 and ARM64 (.exe or .msi installer) and Linux x64 (.deb, .rpm, AppImage). No macOS version.
+- Nothing is code-signed: Windows SmartScreen warns on first run.
 - No account, no telemetry. The interface currently loads its fonts and icons from Google Fonts and Iconify.
-- Interface in Portuguese (pt-BR).
+- Interface in Brazilian Portuguese and English.
 - Licence: MIT.
 
 ## Links
