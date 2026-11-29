@@ -163,6 +163,35 @@ describe('renderReport', () => {
     expect(text).not.toContain('null');
   });
 
+  it('memória da GPU e total de slots nulos viram indisponível nos três formatos', () => {
+    const report = sample(false);
+    report.memory = { ...report.memory!, slotsTotal: null };
+    report.graphics = {
+      adapters: report.graphics!.adapters.map((adapter) => ({
+        ...adapter,
+        dedicatedMemoryBytes: null,
+        sharedMemoryBytes: null,
+      })),
+    };
+    for (const locale of ['pt-BR', 'en'] as const) {
+      const text = renderReport(report, 'txt', translator(locale));
+      const na = translator(locale)('common.states.unavailable');
+      const dedicated = translator(locale)('graphics.fields.dedicatedMemory');
+      const shared = translator(locale)('graphics.fields.sharedMemory');
+      expect(text).toMatch(new RegExp(`${dedicated}\\s+${na}`));
+      expect(text).toMatch(new RegExp(`${shared}\\s+${na}`));
+      expect(text).not.toMatch(/null|undefined|NaN/);
+      const html = renderReport(report, 'html', translator(locale));
+      expect(html).not.toMatch(/>null<|undefined|NaN/);
+    }
+    const json = JSON.parse(renderReport(report, 'json', translator('pt-BR')));
+    expect(json.formatVersion).toBe(1);
+    expect(json.memory.slotsTotal).toBeNull();
+    expect(json.graphics.adapters[0].dedicatedMemoryBytes).toBeNull();
+    expect(json.graphics.adapters[0].sharedMemoryBytes).toBeNull();
+    expect(json.privacy.redactedFields).not.toContain('memory.slotsTotal');
+  });
+
   it('txt alinha os rótulos numa coluna', () => {
     const lines = renderReport(sample(false), 'txt', translator('pt-BR'))
       .split('\n')
