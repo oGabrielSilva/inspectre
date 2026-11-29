@@ -172,10 +172,8 @@ fn property_string_list(
 }
 
 fn wide_chars(bytes: &[u8]) -> Vec<u16> {
-    bytes
-        .chunks_exact(2)
-        .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
-        .collect()
+    let (pairs, _odd_byte) = bytes.as_chunks::<2>();
+    pairs.iter().map(|pair| u16::from_le_bytes(*pair)).collect()
 }
 
 fn decode_utf16(buffer: &[u16]) -> String {
