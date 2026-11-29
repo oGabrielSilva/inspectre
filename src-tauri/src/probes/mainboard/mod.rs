@@ -1,5 +1,7 @@
+mod linux;
 mod types;
 
+#[allow(unused_imports)]
 pub use types::{BiosInfo, FirmwareType, MainboardInfo, SecurityInfo};
 
 #[cfg(windows)]
@@ -17,7 +19,14 @@ use crate::error::InspectreError;
 #[cfg(windows)]
 use crate::util::format_cim_date;
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+pub fn read_snapshot() -> Result<MainboardInfo, InspectreError> {
+    Ok(linux::read_mainboard(std::path::Path::new(
+        crate::probes::sysfs::SYSTEM_ROOT,
+    )))
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 pub fn read_snapshot() -> Result<MainboardInfo, InspectreError> {
     Ok(MainboardInfo {
         manufacturer: None,
@@ -247,10 +256,11 @@ fn read_tpm() -> Result<Option<TpmRow>, InspectreError> {
     Ok(rows.into_iter().next())
 }
 
-#[cfg(all(test, windows))]
+#[cfg(test)]
 mod tests {
     use super::*;
 
+    #[cfg(windows)]
     #[test]
     fn versao_do_tpm_pelo_tbs() {
         assert_eq!(tpm_version_label(1).as_deref(), Some("1.2"));

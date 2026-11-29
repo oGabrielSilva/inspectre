@@ -1,7 +1,9 @@
+mod linux;
+mod spd;
 mod types;
 
 #[allow(unused_imports)]
-pub use types::{ChannelConfig, ChannelInfo, MemoryInfo, MemoryLiveTick, MemoryModule};
+pub use types::{ChannelConfig, ChannelInfo, MemoryInfo, MemoryLiveTick, MemoryModule, SpdStatus};
 
 #[cfg(windows)]
 use std::collections::HashSet;
@@ -14,14 +16,24 @@ use wmi::WMIConnection;
 
 use crate::error::InspectreError;
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
+    let mut sys = System::new();
+    sys.refresh_memory();
+    Ok(linux::read_memory(
+        std::path::Path::new(crate::probes::sysfs::SYSTEM_ROOT),
+        sys.total_memory(),
+    ))
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
     let mut sys = System::new();
     sys.refresh_memory();
     Ok(MemoryInfo {
         total_bytes: sys.total_memory(),
         max_supported_bytes: None,
-        slots_total: 0,
+        slots_total: None,
         slots_populated: 0,
         ecc_supported: false,
         channels: ChannelInfo {
@@ -29,6 +41,7 @@ pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
             detected: 0,
         },
         modules: Vec::new(),
+        spd_status: None,
     })
 }
 
@@ -73,11 +86,12 @@ pub fn read_snapshot() -> Result<MemoryInfo, InspectreError> {
     Ok(MemoryInfo {
         total_bytes,
         max_supported_bytes,
-        slots_total,
+        slots_total: Some(slots_total),
         slots_populated,
         ecc_supported,
         channels,
         modules,
+        spd_status: None,
     })
 }
 
@@ -438,6 +452,11 @@ mod tests {
             assert!(tick.available_bytes <= tick.total_bytes);
         }
     }
+}
+
+#[cfg(test)]
+mod snapshot_tests {
+    use super::*;
 
     #[test]
     #[ignore = "lê o hardware da máquina; rode com --ignored --nocapture"]

@@ -42,6 +42,20 @@
     "supported": "Suportado",
     "unsupported": "Não suportado"
   },
+  "spd": {
+    "needsRoot": {
+      "title": "SPD exige root",
+      "description": "O EEPROM dos módulos existe, mas o sistema deixou a leitura só para o root. Não abra o Inspectre com sudo: libere a leitura com uma regra udev, por exemplo em /etc/udev/rules.d/99-spd.rules a linha ACTION==\"bind\", SUBSYSTEM==\"i2c\", DRIVER==\"spd5118\", RUN+=\"/bin/chmod a+r /sys%p/eeprom\" (troque spd5118 por ee1004 em DDR4) e reinicie."
+    },
+    "moduleMissing": {
+      "title": "Driver de SPD não carregado",
+      "description": "Para ler os módulos, carregue o driver do tipo da sua memória: sudo modprobe ee1004 (DDR4) ou sudo modprobe spd5118 (DDR5)."
+    },
+    "noDevices": {
+      "title": "Nenhum EEPROM de SPD encontrado",
+      "description": "O driver de SPD está carregado, mas o kernel não criou os dispositivos no barramento I2C. Kernels recentes fazem isso sozinhos com i2c_i801 ou i2c_piix4; em outros é preciso instanciá-los à mão, como root."
+    }
+  },
   "actions": {
     "refresh": "Atualizar"
   }

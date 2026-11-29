@@ -1,0 +1,6 @@
+#
+#	List of PCI ID's (trecho para teste, mesmo formato de https://pci-ids.ucw.cz)
+#
+8086  Intel Corporation
+	4680  AlderLake-S GT1
+	56a0  DG2 [Arc A770]

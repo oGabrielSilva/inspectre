@@ -1,10 +1,9 @@
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 mod codenames;
+mod linux;
 mod types;
 
-#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
-pub use types::CacheLevel;
-pub use types::{CacheInfo, CpuInfo, CpuLiveTick};
+pub use types::{CacheInfo, CacheLevel, CpuInfo, CpuLiveTick};
 
 use std::time::Instant;
 
@@ -40,7 +39,8 @@ pub fn read_snapshot() -> Result<CpuInfo, InspectreError> {
         .map(|c| c.vendor_id().trim().to_string())
         .unwrap_or_else(|| "Desconhecido".to_string());
 
-    Ok(CpuInfo {
+    #[allow(unused_mut)]
+    let mut info = CpuInfo {
         name,
         vendor,
         codename: None,
@@ -69,7 +69,40 @@ pub fn read_snapshot() -> Result<CpuInfo, InspectreError> {
         instruction_sets: Vec::new(),
         tdp_w: None,
         boot_time_sec: System::boot_time() as u32,
-    })
+    };
+
+    #[cfg(target_os = "linux")]
+    {
+        let root = std::path::Path::new(crate::probes::sysfs::SYSTEM_ROOT);
+        let proc_cpu = std::fs::read_to_string(root.join("proc/cpuinfo"))
+            .map(|text| linux::parse_cpuinfo(&text))
+            .unwrap_or_default();
+        if let Some(model_name) = proc_cpu.model_name {
+            info.name = model_name;
+        }
+        if let Some(vendor) = proc_cpu.vendor {
+            info.vendor = vendor;
+        }
+        info.instruction_sets = linux::instruction_sets_from_flags(&proc_cpu.flags);
+        info.cache = linux::read_cache(root);
+        apply_linux_clocks(&mut info, root);
+    }
+
+    Ok(info)
+}
+
+/// Clock base, máximo e atual pelo cpufreq. O atual é a média dos núcleos,
+/// como no caminho do `sysinfo`.
+#[cfg(target_os = "linux")]
+fn apply_linux_clocks(info: &mut CpuInfo, root: &std::path::Path) {
+    let (base, max) = linux::clock_limits(root);
+    info.base_clock_mhz = base.or(info.base_clock_mhz);
+    info.max_clock_mhz = max.or(info.max_clock_mhz);
+    let per_core = linux::per_core_mhz(root);
+    if !per_core.is_empty() {
+        let total: u64 = per_core.iter().map(|m| *m as u64).sum();
+        info.current_clock_mhz = Some((total / per_core.len() as u64) as u32);
+    }
 }
 
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
@@ -158,7 +191,8 @@ pub fn read_snapshot() -> Result<CpuInfo, InspectreError> {
 
     let current_clock_mhz = average_current_mhz(&sys);
 
-    Ok(CpuInfo {
+    #[allow(unused_mut)]
+    let mut info = CpuInfo {
         name,
         vendor,
         codename,
@@ -182,7 +216,15 @@ pub fn read_snapshot() -> Result<CpuInfo, InspectreError> {
         instruction_sets,
         tdp_w: None,
         boot_time_sec,
-    })
+    };
+
+    #[cfg(target_os = "linux")]
+    apply_linux_clocks(
+        &mut info,
+        std::path::Path::new(crate::probes::sysfs::SYSTEM_ROOT),
+    );
+
+    Ok(info)
 }
 
 /// Ticks sem consultar a temperatura depois de uma falha. O sensor ACPI quase
@@ -201,6 +243,9 @@ pub struct CpuSampler {
     thermal: Option<WMIConnection>,
     #[cfg(windows)]
     temperature_backoff: u32,
+    /// `tempN_input` do hwmon da CPU, achado uma vez na criação.
+    #[cfg(target_os = "linux")]
+    temperature_input: Option<std::path::PathBuf>,
 }
 
 impl Default for CpuSampler {
@@ -220,6 +265,10 @@ impl CpuSampler {
             thermal: None,
             #[cfg(windows)]
             temperature_backoff: 0,
+            #[cfg(target_os = "linux")]
+            temperature_input: linux::find_temperature_input(std::path::Path::new(
+                crate::probes::sysfs::SYSTEM_ROOT,
+            )),
         }
     }
 
@@ -232,10 +281,25 @@ impl CpuSampler {
         self.last_refresh = Instant::now();
 
         let cpus = self.sys.cpus();
-        let mhz_per_core: Vec<u32> = cpus.iter().map(|c| c.frequency() as u32).collect();
+        #[allow(unused_mut)]
+        let mut mhz_per_core: Vec<u32> = cpus.iter().map(|c| c.frequency() as u32).collect();
         let usage_per_core: Vec<f32> = cpus.iter().map(|c| c.cpu_usage()).collect();
 
-        let mhz_avg = average_current_mhz(&self.sys);
+        #[allow(unused_mut)]
+        let mut mhz_avg = average_current_mhz(&self.sys);
+
+        // cpufreq por núcleo; só substitui o do sysinfo se cobrir todos os
+        // processadores lógicos (CPUs offline ficam fora do sysinfo).
+        #[cfg(target_os = "linux")]
+        {
+            let cpufreq =
+                linux::per_core_mhz(std::path::Path::new(crate::probes::sysfs::SYSTEM_ROOT));
+            if !cpufreq.is_empty() && cpufreq.len() == mhz_per_core.len() {
+                let total: u64 = cpufreq.iter().map(|m| *m as u64).sum();
+                mhz_avg = Some((total / cpufreq.len() as u64) as u32).filter(|m| *m > 0);
+                mhz_per_core = cpufreq;
+            }
+        }
         let usage_avg = if usage_per_core.is_empty() {
             0.0
         } else {
@@ -278,7 +342,14 @@ impl CpuSampler {
         }
     }
 
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
+    fn temperature(&mut self) -> Option<f32> {
+        self.temperature_input
+            .as_deref()
+            .and_then(linux::read_temperature)
+    }
+
+    #[cfg(not(any(windows, target_os = "linux")))]
     fn temperature(&mut self) -> Option<f32> {
         None
     }
@@ -460,5 +531,14 @@ mod tests {
             assert_eq!(tick.usage_per_core.len(), tick.mhz_per_core.len());
             assert!((0.0..=100.0).contains(&tick.usage_avg));
         }
+    }
+
+    #[test]
+    #[ignore = "lê o hardware da máquina; rode com --ignored --nocapture"]
+    fn snapshot_do_hardware_real() {
+        let info = read_snapshot().expect("snapshot");
+        println!("{info:#?}");
+        let mut sampler = CpuSampler::new();
+        println!("{:#?}", sampler.tick());
     }
 }
