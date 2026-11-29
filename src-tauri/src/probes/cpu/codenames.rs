@@ -57,7 +57,7 @@ fn intel_codename(family: u8, model: u8, stepping: u8) -> Option<Codename> {
         0x7D | 0x7E => known("Ice Lake", 10),
         0x6A | 0x6C => known("Ice Lake-SP", 10),
         0x8C | 0x8D => known("Tiger Lake", 10),
-        0xA7 | 0xA8 => known("Rocket Lake", 14),
+        0xA7 => known("Rocket Lake", 14),
         0x97 | 0x9A => known("Alder Lake", 10),
         0xBE => known("Alder Lake-N", 10),
         0xB7 | 0xBA | 0xBF => known("Raptor Lake", 10),
@@ -108,9 +108,8 @@ fn amd_codename(family: u8, model: u8) -> Option<Codename> {
         (0x19, 0x10) | (0x19, 0x11) => known("Zen 4 / Genoa", 5),
         (0x19, 0x18) => known("Zen 4 / Storm Peak", 5),
         (0x19, 0x61) => known("Zen 4 / Raphael", 5),
-        (0x19, 0x74) | (0x19, 0x75) => known("Zen 4 / Phoenix", 4),
+        (0x19, 0x74) | (0x19, 0x75) => known("Zen 4 / Phoenix / Hawk Point", 4),
         (0x19, 0x78) => known("Zen 4 / Phoenix 2", 4),
-        (0x19, 0x7C) => known("Zen 4 / Hawk Point", 4),
         (0x19, 0xA0) => known("Zen 4c / Bergamo", 5),
         (0x1A, 0x02) => known("Zen 5 / Turin", 4),
         (0x1A, 0x11) => known("Zen 5c / Turin Dense", 3),
@@ -170,8 +169,10 @@ mod tests {
 
     #[test]
     fn amd_zen_por_familia_e_modelo() {
+        // Ryzen 8040 (Hawk Point) reporta o mesmo modelo 0x75 do Phoenix: o
+        // CPUID não separa os dois.
         let phoenix = lookup("AuthenticAMD", 0x19, 0x75, 2).unwrap();
-        assert_eq!(phoenix.name, "Zen 4 / Phoenix");
+        assert_eq!(phoenix.name, "Zen 4 / Phoenix / Hawk Point");
         assert_eq!(phoenix.process_nm, Some(4));
         assert_eq!(name("AuthenticAMD", 0x19, 0x61, 2), Some("Zen 4 / Raphael"));
         assert_eq!(
@@ -190,6 +191,10 @@ mod tests {
         assert_eq!(lookup("GenuineIntel", 0x06, 0x01, 0), None);
         assert_eq!(lookup("GenuineIntel", 0x0F, 0x04, 0), None);
         assert_eq!(lookup("AuthenticAMD", 0x19, 0xFF, 0), None);
+        // Fora do intel-family.h (Rocket Lake é só 0xA7) e sem Hawk Point
+        // inventado num modelo próprio.
+        assert_eq!(lookup("GenuineIntel", 0x06, 0xA8, 0), None);
+        assert_eq!(lookup("AuthenticAMD", 0x19, 0x7C, 0), None);
         assert_eq!(lookup("CentaurHauls", 0x06, 0x0F, 0), None);
     }
 }
