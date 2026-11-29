@@ -4,6 +4,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { computed, defineAsyncComponent, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import AboutDialog from '@/components/features/about/AboutDialog.vue';
 import ReportExportModal from '@/components/features/report/ReportExportModal.vue';
 import SectionPlaceholder from '@/components/features/SectionPlaceholder.vue';
 import { useAppLocale } from '@/composables/useAppLocale';
@@ -220,6 +221,7 @@ const navItems = computed<NavigationMenuItem[]>(() => {
             :aria-label="t('shell.capture.trigger')"
             @click="onCapture"
           />
+          <AboutDialog />
         </header>
 
         <main class="flex-1 overflow-auto">

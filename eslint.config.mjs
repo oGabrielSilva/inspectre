@@ -59,6 +59,15 @@ export default [
     },
   },
   {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: globals.node,
+    },
+    rules: {
+      'no-console': 'off',
+    },
+  },
+  {
     // Testes de componente declaram stubs mínimos do Nuxt UI no próprio arquivo.
     files: ['src/**/__tests__/**/*.ts'],
     rules: {

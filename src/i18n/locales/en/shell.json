@@ -19,5 +19,12 @@
       "description": "File saved to {path}."
     }
   },
-  "language": "Language"
+  "language": "Language",
+  "about": {
+    "trigger": "About and licenses",
+    "title": "About Inspectre",
+    "description": "Free and open-source hardware inspector, under the MIT license.",
+    "licenses": "Third-party licenses",
+    "loadFailed": "Could not load the license notices."
+  }
 }

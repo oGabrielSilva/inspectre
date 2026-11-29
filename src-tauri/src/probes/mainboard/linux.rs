@@ -8,6 +8,7 @@
 use std::path::Path;
 
 use super::types::{BiosInfo, FirmwareType, MainboardInfo, SecurityInfo};
+use crate::probes::pci::ChipsetInfo;
 use crate::probes::sysfs::{join, read_bytes, read_trimmed, Access};
 
 /// Variável EFI `SecureBoot` (GUID do EFI_GLOBAL_VARIABLE). O efivarfs a
@@ -32,6 +33,8 @@ pub fn read_mainboard(root: &Path) -> MainboardInfo {
         serial: field("board_serial"),
         chassis_manufacturer: field("sys_vendor"),
         chassis_model: field("product_name"),
+        // A ponte norte/sul pelo sysfs fica para depois; no Linux sai vazia.
+        chipset: ChipsetInfo::default(),
         bios: BiosInfo {
             vendor: field("bios_vendor"),
             version: field("bios_version"),

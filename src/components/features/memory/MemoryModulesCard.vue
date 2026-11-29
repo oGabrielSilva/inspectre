@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 
 import AppCard from '@/components/ui/AppCard.vue';
 import AppValue from '@/components/ui/AppValue.vue';
-import { formatBytes, formatMhz } from '@/shared/format';
+import { formatBytes, formatTransferRate } from '@/shared/format';
 import type { MemoryModule } from '@/shared/generated/MemoryModule';
 
 defineProps<{
@@ -14,7 +14,13 @@ const { t } = useI18n();
 
 function effectiveSpeed(m: MemoryModule): string {
   const value = m.configuredSpeedMhz ?? m.speedMhz;
-  return value ? formatMhz(value) : t('common.states.unavailable');
+  return value ? formatTransferRate(value) : t('common.states.unavailable');
+}
+
+function voltageRange(m: MemoryModule): string | null {
+  if (m.minVoltageV === null || m.maxVoltageV === null) return null;
+  if (m.minVoltageV === m.maxVoltageV) return `${m.minVoltageV.toFixed(2)} V`;
+  return `${m.minVoltageV.toFixed(2)}–${m.maxVoltageV.toFixed(2)} V`;
 }
 </script>
 
@@ -34,6 +40,8 @@ function effectiveSpeed(m: MemoryModule): string {
             <th class="py-2 pr-3 font-medium">
               {{ t('memory.fields.module.configuredSpeed') }}
             </th>
+            <th class="py-2 pr-3 font-medium">{{ t('memory.fields.module.rank') }}</th>
+            <th class="py-2 pr-3 font-medium">{{ t('memory.fields.module.voltageRange') }}</th>
             <th class="py-2 pr-3 font-medium">
               {{ t('memory.fields.module.manufacturer') }}
             </th>
@@ -57,6 +65,12 @@ function effectiveSpeed(m: MemoryModule): string {
               {{ module.sizeBytes ? formatBytes(module.sizeBytes) : '—' }}
             </td>
             <td class="py-2 pr-3 font-mono tabular-nums">{{ effectiveSpeed(module) }}</td>
+            <td class="py-2 pr-3 font-mono tabular-nums">
+              <AppValue :value="module.rank" />
+            </td>
+            <td class="py-2 pr-3 font-mono tabular-nums">
+              <AppValue :value="voltageRange(module)" />
+            </td>
             <td class="py-2 pr-3">
               <AppValue :value="module.manufacturer" />
             </td>

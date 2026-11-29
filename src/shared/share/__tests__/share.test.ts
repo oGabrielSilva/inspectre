@@ -55,6 +55,23 @@ describe('buildShareReport', () => {
     });
   });
 
+  it('o link leva os dados da v0.3 e nenhum deles conta como identificador', async () => {
+    const report = buildShareReport(input(), defaultShareOptions());
+    const preview = serializeReport(report);
+    const decoded = JSON.parse(await decodeReportPayload(await encodeReportPayload(preview)));
+
+    expect(decoded.cpu.hybrid.efficientCores).toBe(8);
+    expect(decoded.mainboard.chipset.southbridge.name).toBe('FCH LPC Bridge');
+    expect(decoded.memory.dramFrequencyMhz).toBe(1600);
+    expect(decoded.memory.modules[0].rank).toBe(2);
+    expect(decoded.graphics.adapters[0].pcieLink.maxGeneration).toBe(4);
+    expect(decoded.graphics.adapters[0].nvidia.vbiosVersion).toBe('94.04.25.00.6B');
+    expect(decoded.privacy.redactedFields).toHaveLength(4);
+    for (const secret of [BOARD_SERIAL, DIMM_SERIAL, HOSTNAME]) {
+      expect(JSON.stringify(decoded)).not.toContain(secret);
+    }
+  });
+
   it('por padrão o link não leva o horário de boot', async () => {
     const report = buildShareReport(input(), defaultShareOptions());
     expect(report.cpu?.bootTimeSec ?? null).toBeNull();

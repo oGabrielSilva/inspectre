@@ -1,5 +1,10 @@
+mod clock;
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 mod codenames;
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+mod hybrid;
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+mod instructions;
 mod linux;
 mod types;
 
@@ -54,6 +59,7 @@ pub fn read_snapshot() -> Result<CpuInfo, InspectreError> {
         ext_model: 0,
         cores,
         threads,
+        hybrid: None,
         hyperthreading: cores > 0 && cores < threads,
         virtualization_supported: false,
         base_clock_mhz: None,
@@ -151,10 +157,12 @@ pub fn read_snapshot() -> Result<CpuInfo, InspectreError> {
             .map(|e| e.has_svm())
             .unwrap_or(false);
 
-    let codename = codenames::lookup(&vendor, family, model).map(String::from);
+    let codename_info = codenames::lookup(&vendor, family, model, stepping);
+    let codename = codename_info.map(|c| c.name.to_string());
+    let process_nm = codename_info.and_then(|c| c.process_nm);
     let revision = build_revision(family, model, stepping);
 
-    let instruction_sets = collect_instruction_sets(&cpuid);
+    let instruction_sets = instructions::collect(&cpuid);
     let cache = read_cache_info(&cpuid);
 
     let mut sys = System::new_all();
@@ -164,6 +172,7 @@ pub fn read_snapshot() -> Result<CpuInfo, InspectreError> {
         .map(|c| c as u16)
         .unwrap_or(threads);
     let hyperthreading = cores > 0 && cores < threads;
+    let hybrid = hybrid::read(threads, cores);
     let boot_time_sec = System::boot_time() as u32;
 
     #[cfg(windows)]
@@ -197,7 +206,7 @@ pub fn read_snapshot() -> Result<CpuInfo, InspectreError> {
         vendor,
         codename,
         socket,
-        process_nm: None,
+        process_nm,
         revision,
         family,
         model,
@@ -206,6 +215,7 @@ pub fn read_snapshot() -> Result<CpuInfo, InspectreError> {
         ext_model,
         cores,
         threads,
+        hybrid,
         hyperthreading,
         virtualization_supported,
         base_clock_mhz,
@@ -239,6 +249,9 @@ const TEMPERATURE_RETRY_TICKS: u32 = 30;
 pub struct CpuSampler {
     sys: System,
     last_refresh: Instant,
+    bus_mhz: Option<u32>,
+    #[cfg(windows)]
+    performance: Option<clock::ProcessorPerformance>,
     #[cfg(windows)]
     thermal: Option<WMIConnection>,
     #[cfg(windows)]
@@ -261,6 +274,9 @@ impl CpuSampler {
         Self {
             sys,
             last_refresh: Instant::now(),
+            bus_mhz: read_bus_mhz(),
+            #[cfg(windows)]
+            performance: clock::ProcessorPerformance::open(),
             #[cfg(windows)]
             thermal: None,
             #[cfg(windows)]
@@ -280,26 +296,19 @@ impl CpuSampler {
         self.sys.refresh_cpu_all();
         self.last_refresh = Instant::now();
 
+        let effective = self.effective_per_core();
         let cpus = self.sys.cpus();
-        #[allow(unused_mut)]
-        let mut mhz_per_core: Vec<u32> = cpus.iter().map(|c| c.frequency() as u32).collect();
         let usage_per_core: Vec<f32> = cpus.iter().map(|c| c.cpu_usage()).collect();
+        let sysinfo_mhz: Vec<u32> = cpus.iter().map(|c| c.frequency() as u32).collect();
+        // Windows: PDH (efetivo, com turbo). Linux: cpufreq por núcleo.
+        // Nos dois casos, só vale se cobrir todos os processadores lógicos.
+        let (mhz_per_core, effective_clock) = match effective {
+            Some(per_core) if per_core.len() == cpus.len() => (per_core, true),
+            _ => (cpufreq_or(sysinfo_mhz), false),
+        };
 
-        #[allow(unused_mut)]
-        let mut mhz_avg = average_current_mhz(&self.sys);
-
-        // cpufreq por núcleo; só substitui o do sysinfo se cobrir todos os
-        // processadores lógicos (CPUs offline ficam fora do sysinfo).
-        #[cfg(target_os = "linux")]
-        {
-            let cpufreq =
-                linux::per_core_mhz(std::path::Path::new(crate::probes::sysfs::SYSTEM_ROOT));
-            if !cpufreq.is_empty() && cpufreq.len() == mhz_per_core.len() {
-                let total: u64 = cpufreq.iter().map(|m| *m as u64).sum();
-                mhz_avg = Some((total / cpufreq.len() as u64) as u32).filter(|m| *m > 0);
-                mhz_per_core = cpufreq;
-            }
-        }
+        let mhz_avg = clock::average_mhz(&mhz_per_core);
+        let multiplier = clock::derive_multiplier(mhz_per_core.iter().max().copied(), self.bus_mhz);
         let usage_avg = if usage_per_core.is_empty() {
             0.0
         } else {
@@ -312,7 +321,19 @@ impl CpuSampler {
             usage_avg,
             usage_per_core,
             temperature_c: self.temperature(),
+            multiplier,
+            effective_clock,
         }
+    }
+
+    #[cfg(windows)]
+    fn effective_per_core(&mut self) -> Option<Vec<u32>> {
+        self.performance.as_mut()?.sample()
+    }
+
+    #[cfg(not(windows))]
+    fn effective_per_core(&mut self) -> Option<Vec<u32>> {
+        None
     }
 
     #[cfg(windows)]
@@ -355,18 +376,42 @@ impl CpuSampler {
     }
 }
 
-fn average_current_mhz(sys: &System) -> Option<u32> {
-    let cpus = sys.cpus();
-    if cpus.is_empty() {
-        return None;
-    }
-    let total: u64 = cpus.iter().map(|c| c.frequency()).sum();
-    let avg = total / cpus.len() as u64;
-    if avg == 0 {
-        None
+/// cpufreq por núcleo no Linux, quando cobre todos os processadores lógicos
+/// (CPUs offline ficam fora do sysinfo); senão, o valor do sysinfo.
+#[cfg(target_os = "linux")]
+fn cpufreq_or(fallback: Vec<u32>) -> Vec<u32> {
+    let cpufreq = linux::per_core_mhz(std::path::Path::new(crate::probes::sysfs::SYSTEM_ROOT));
+    if !cpufreq.is_empty() && cpufreq.len() == fallback.len() {
+        cpufreq
     } else {
-        Some(avg as u32)
+        fallback
     }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn cpufreq_or(fallback: Vec<u32>) -> Vec<u32> {
+    fallback
+}
+
+fn average_current_mhz(sys: &System) -> Option<u32> {
+    let per_core: Vec<u32> = sys.cpus().iter().map(|c| c.frequency() as u32).collect();
+    clock::average_mhz(&per_core)
+}
+
+/// BCLK informado pelo WMI (`ExtClock`). O multiplicador cai para 100 MHz
+/// quando não há leitura.
+#[cfg(all(windows, any(target_arch = "x86", target_arch = "x86_64")))]
+fn read_bus_mhz() -> Option<u32> {
+    read_processor_via_wmi()
+        .map_err(|err| tracing::debug!(?err, "ExtClock indisponível"))
+        .ok()
+        .flatten()
+        .and_then(|p| p.ext_clock)
+}
+
+#[cfg(not(all(windows, any(target_arch = "x86", target_arch = "x86_64"))))]
+fn read_bus_mhz() -> Option<u32> {
+    None
 }
 
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
@@ -377,70 +422,6 @@ fn build_revision(family: u8, model: u8, stepping: u8) -> Option<String> {
     Some(format!(
         "Family {family:X}h, Model {model:X}h, Stepping {stepping:X}h"
     ))
-}
-
-#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
-fn collect_instruction_sets(cpuid: &NativeCpuId) -> Vec<String> {
-    let mut sets = Vec::new();
-
-    if let Some(features) = cpuid.get_feature_info() {
-        if features.has_mmx() {
-            sets.push("MMX".into());
-        }
-        if features.has_sse() {
-            sets.push("SSE".into());
-        }
-        if features.has_sse2() {
-            sets.push("SSE2".into());
-        }
-        if features.has_sse3() {
-            sets.push("SSE3".into());
-        }
-        if features.has_ssse3() {
-            sets.push("SSSE3".into());
-        }
-        if features.has_sse41() {
-            sets.push("SSE4.1".into());
-        }
-        if features.has_sse42() {
-            sets.push("SSE4.2".into());
-        }
-        if features.has_avx() {
-            sets.push("AVX".into());
-        }
-        if features.has_aesni() {
-            sets.push("AES-NI".into());
-        }
-        if features.has_fma() {
-            sets.push("FMA3".into());
-        }
-    }
-
-    if let Some(features) = cpuid.get_extended_feature_info() {
-        if features.has_avx2() {
-            sets.push("AVX2".into());
-        }
-        if features.has_avx512f() {
-            sets.push("AVX-512F".into());
-        }
-        if features.has_bmi1() {
-            sets.push("BMI1".into());
-        }
-        if features.has_bmi2() {
-            sets.push("BMI2".into());
-        }
-        if features.has_sha() {
-            sets.push("SHA".into());
-        }
-    }
-
-    if let Some(features) = cpuid.get_extended_processor_and_feature_identifiers() {
-        if features.has_64bit_mode() {
-            sets.push("x86-64".into());
-        }
-    }
-
-    sets
 }
 
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
@@ -531,6 +512,20 @@ mod tests {
             assert_eq!(tick.usage_per_core.len(), tick.mhz_per_core.len());
             assert!((0.0..=100.0).contains(&tick.usage_avg));
         }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn sampler_no_windows_usa_clock_efetivo_e_deriva_multiplicador() {
+        let mut sampler = CpuSampler::new();
+        let tick = sampler.tick();
+        assert!(tick.effective_clock, "PDH deveria responder sem admin");
+        // Multiplicador do núcleo mais rápido: num híbrido a média misturaria
+        // núcleos P e E e não corresponderia a nenhum deles.
+        let mhz = *tick.mhz_per_core.iter().max().expect("clock por núcleo") as f32;
+        let multiplier = tick.multiplier.expect("multiplicador");
+        let bus = sampler.bus_mhz.unwrap_or(clock::DEFAULT_BUS_MHZ) as f32;
+        assert!((multiplier * bus - mhz).abs() <= bus * 0.05 + 0.01);
     }
 
     #[test]

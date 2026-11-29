@@ -39,18 +39,28 @@
       "current": "Atual",
       "max": "Máxima",
       "bus": "Barramento",
-      "multiplier": "Multiplicador"
+      "multiplier": "Multiplicador",
+      "multiplierHint": "Clock do núcleo mais rápido dividido pela frequência do barramento. É uma estimativa: o valor exato exige um driver.",
+      "effective": "Clock efetivo medido pelo Windows, com turbo",
+      "nominal": "Clock informado pelo sistema, pode não refletir o turbo"
     },
     "usage": {
       "average": "Uso médio",
       "perCore": "Por núcleo",
-      "core": "Núcleo {n}"
+      "core": "Núcleo {n}",
+      "coreKind": {
+        "performance": "P",
+        "efficient": "E"
+      }
     },
     "sensors": {
       "temperature": "Temperatura",
       "temperatureUnavailable": "Sensor indisponível. No Windows exige driver dedicado, previsto para versões futuras; no Linux, o módulo k10temp ou coretemp.",
       "uptime": "Tempo ligado"
-    }
+    },
+    "hybrid": "Núcleos híbridos",
+    "performanceCores": "Núcleos P (desempenho)",
+    "efficientCores": "Núcleos E (eficiência)"
   },
   "states": {
     "yes": "Sim",

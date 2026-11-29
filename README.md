@@ -22,10 +22,10 @@ Binário não assinado. Na primeira execução no Windows aparece o aviso "Windo
 
 ## Features
 
-- **CPU**: modelo, fabricante, núcleos físicos e lógicos, cache L1/L2/L3, instruction sets, frequência e uso por núcleo ao vivo via eventos emitidos pelo backend (sem polling do frontend).
-- **Placa-mãe**: fabricante, modelo, BIOS, UEFI vs BIOS legado, Secure Boot, TPM (presença e versão sem precisar de admin).
-- **Memória**: slots, módulos por slot (tipo, velocidade, fabricante, part number), configuração de canais lida dos rótulos de slot e banco, uso ao vivo.
-- **Gráficos**: adaptadores DXGI, memória dedicada e compartilhada, driver, resolução atual.
+- **CPU**: modelo, fabricante, codinome e processo, núcleos físicos e lógicos (P/E em CPUs híbridas), cache L1/L2/L3, lista completa de instruction sets, clock efetivo por núcleo (PDH, com turbo), multiplicador derivado e uso por núcleo ao vivo via eventos emitidos pelo backend (sem polling do frontend).
+- **Placa-mãe**: fabricante, modelo, chipset (ponte norte e sul), BIOS, UEFI vs BIOS legado, Secure Boot, TPM (presença e versão sem precisar de admin).
+- **Memória**: slots, módulos por slot (tipo, velocidade, rank, faixa de tensão, fabricante, part number) com a SMBIOS crua, frequência da DRAM, configuração de canais lida dos rótulos de slot e banco, uso ao vivo.
+- **Gráficos**: adaptadores DXGI, memória dedicada e compartilhada, driver, resolução atual, link PCIe atual e máximo e, em GPU NVIDIA, clocks, temperatura e uso pela NVML.
 - **Bench**: SHA-256, AES-256 e crivo de Eratóstenes em single e multi-thread (`rayon` scope), com fator de escalabilidade. Histórico local das execuções, comparação entre duas delas e com [CPUs de referência](docs/bench-referencia.md) enviadas pela comunidade.
 - **Relatório**: exporta tudo que o app lê em TXT, HTML ou [JSON documentado](docs/relatorio-json.md), localmente, com seriais, nome da máquina e horário de boot ocultos por padrão.
 - **pt-BR e inglês**: segue o idioma do sistema e troca no cabeçalho.

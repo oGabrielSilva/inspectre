@@ -6,6 +6,8 @@ import AppButton from '@/components/ui/AppButton.vue';
 import AppCard from '@/components/ui/AppCard.vue';
 import AppDataRow from '@/components/ui/AppDataRow.vue';
 import { useHardwareProbe } from '@/composables/useHardwareProbe';
+import { formatChipset } from '@/shared/format';
+import type { ChipsetDevice } from '@/shared/generated/ChipsetDevice';
 import type { FirmwareType } from '@/shared/generated/FirmwareType';
 import type { MainboardInfo } from '@/shared/generated/MainboardInfo';
 
@@ -21,6 +23,10 @@ function firmwareLabel(type: FirmwareType): string {
 function boolLabel(value: boolean | null | undefined): string | null {
   if (value === null || value === undefined) return null;
   return value ? t('mainboard.states.enabled') : t('mainboard.states.disabled');
+}
+
+function chipsetLabel(device: ChipsetDevice | null): string | null {
+  return device ? formatChipset(device) : null;
 }
 
 function presenceLabel(value: boolean): string {
@@ -71,6 +77,23 @@ function presenceLabel(value: boolean): string {
             :value="data.chassisManufacturer"
           />
           <AppDataRow :label="t('mainboard.fields.chassisModel')" :value="data.chassisModel" />
+        </div>
+      </AppCard>
+
+      <AppCard :title="t('mainboard.sections.chipset')">
+        <div class="space-y-1">
+          <AppDataRow
+            :label="t('mainboard.fields.chipset.northbridge')"
+            :value="chipsetLabel(data.chipset.northbridge)"
+          />
+          <AppDataRow
+            :label="t('mainboard.fields.chipset.southbridge')"
+            :value="chipsetLabel(data.chipset.southbridge)"
+          />
+          <AppDataRow
+            :label="t('mainboard.fields.chipset.vendor')"
+            :value="data.chipset.southbridge?.vendor ?? data.chipset.northbridge?.vendor"
+          />
         </div>
       </AppCard>
 

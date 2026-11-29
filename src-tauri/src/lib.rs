@@ -23,6 +23,7 @@ pub fn run() {
         .manage(MemoryLiveState::default())
         .manage(ReportState::default())
         .invoke_handler(tauri::generate_handler![
+            commands::about::third_party_notices,
             commands::bench::bench_history,
             commands::bench::clear_bench_history,
             commands::bench::delete_bench_history_entry,

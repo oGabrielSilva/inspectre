@@ -163,6 +163,18 @@ describe('renderReport', () => {
     expect(text).not.toContain('null');
   });
 
+  it('txt traz núcleos P/E, chipset, frequência da DRAM, rank e dados da NVIDIA', () => {
+    const text = renderReport(sample(false), 'txt', translator('pt-BR'));
+    expect(text).toMatch(/Núcleos híbridos\s+6P \+ 8E/);
+    expect(text).toMatch(/Ponte sul\s+FCH LPC Bridge \(rev\. 51\)/);
+    expect(text).toMatch(/Frequência da DRAM\s+1\.60 GHz/);
+    expect(text).toMatch(/Rank\s+2/);
+    expect(text).toMatch(/Tensão \(mín\.–máx\.\)\s+1\.20–1\.35 V/);
+    expect(text).toMatch(/VBIOS\s+94\.04\.25\.00\.6B/);
+    expect(text).toMatch(/Núcleos CUDA\s+5888/);
+    expect(text).toMatch(/Clock máximo da GPU\s+2\.10 GHz/);
+  });
+
   it('memória da GPU e total de slots nulos viram indisponível nos três formatos', () => {
     const report = sample(false);
     report.memory = { ...report.memory!, slotsTotal: null };
@@ -278,8 +290,9 @@ describe('cobertura de identificadores', () => {
       query: '?raw',
       import: 'default',
     });
-    // IDs de PCI e o id interno do histórico não identificam a máquina.
-    const allowed = new Set(['id', 'vendorId', 'deviceId', 'subsysId']);
+    // IDs de PCI e o id interno do histórico não identificam a máquina;
+    // `hybrid` (núcleos P/E) só termina em "id".
+    const allowed = new Set(['id', 'vendorId', 'deviceId', 'subsysId', 'hybrid']);
     const suspicious =
       /serial|uuid|guid|host|mac|address|asset|fingerprint|imei|token|boot_?time|uptime|(^|[a-z])id$/i;
     const fields = Object.values(files).flatMap((source) =>

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 
 import AppCard from '@/components/ui/AppCard.vue';
 import AppValue from '@/components/ui/AppValue.vue';
-import { formatBytes } from '@/shared/format';
+import { formatBytes, formatMhz } from '@/shared/format';
 import type { MemoryInfo } from '@/shared/generated/MemoryInfo';
 
 const props = defineProps<{
@@ -54,6 +54,12 @@ const slotsLabel = computed(() =>
         <dt class="text-dimmed">{{ t('memory.fields.type') }}</dt>
         <dd class="text-default">
           <AppValue :value="predominantType" />
+        </dd>
+      </div>
+      <div>
+        <dt class="text-dimmed">{{ t('memory.fields.dramFrequency') }}</dt>
+        <dd class="text-default font-mono tabular-nums">
+          <AppValue :value="data.dramFrequencyMhz" :format="formatMhz" />
         </dd>
       </div>
       <div>

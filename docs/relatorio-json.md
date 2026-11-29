@@ -71,6 +71,7 @@ O padrão está em `IDENTIFIER_PATTERN`, em `src/shared/report/redact.ts`.
 ### Mudanças no formato 1 antes do lançamento
 
 - `cpu.bootTimeSec` passou a ser tratado como identificador: sai `null` por padrão e entra em `privacy.redactedFields`. Como a v0.4 ainda não foi lançada, `formatVersion` continua `1`.
+- Campos novos da v0.3, sem mudar `formatVersion`: `cpu.hybrid` (núcleos P/E), `mainboard.chipset` (ponte norte e sul, com IDs PCI), `memory.dramFrequencyMhz`, `memory.modules[].rank`, `minVoltageV` e `maxVoltageV`, `graphics.adapters[].pcieLink` e `graphics.adapters[].nvidia` (clocks, uso, consumo, VRAM, versão do VBIOS e núcleos CUDA). Nenhum deles identifica a máquina: os IDs PCI e a versão do VBIOS descrevem o modelo e o firmware, não a peça.
 
 ## Exemplo mínimo
 

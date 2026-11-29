@@ -39,18 +39,28 @@
       "current": "Current",
       "max": "Maximum",
       "bus": "Bus",
-      "multiplier": "Multiplier"
+      "multiplier": "Multiplier",
+      "multiplierHint": "Clock of the fastest core divided by the bus frequency. It is an estimate: the exact value requires a driver.",
+      "effective": "Effective clock measured by Windows, with boost",
+      "nominal": "Clock reported by the system; it may not reflect boost"
     },
     "usage": {
       "average": "Average usage",
       "perCore": "Per core",
-      "core": "Core {n}"
+      "core": "Core {n}",
+      "coreKind": {
+        "performance": "P",
+        "efficient": "E"
+      }
     },
     "sensors": {
       "temperature": "Temperature",
       "temperatureUnavailable": "Sensor unavailable. On Windows it requires a dedicated driver, planned for future versions; on Linux, the k10temp or coretemp module.",
       "uptime": "Uptime"
-    }
+    },
+    "hybrid": "Hybrid cores",
+    "performanceCores": "P-cores (performance)",
+    "efficientCores": "E-cores (efficiency)"
   },
   "states": {
     "yes": "Yes",

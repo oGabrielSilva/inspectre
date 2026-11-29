@@ -2324,6 +2324,7 @@ dependencies = [
  "chrono",
  "cipher",
  "image",
+ "libloading 0.8.9",
  "raw-cpuid",
  "rayon",
  "serde",
