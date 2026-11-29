@@ -1,6 +1,6 @@
 # Inspectre
 
-Inspetor de hardware gratuito e de código aberto para Windows, feito com Tauri, Rust e Vue.
+Inspetor de hardware gratuito e de código aberto para Windows e Linux, feito com Tauri, Rust e Vue.
 
 ![Aba CPU do Inspectre](public/inspectre/cpu.png)
 
