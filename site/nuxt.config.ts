@@ -39,6 +39,11 @@ export default defineNuxtConfig({
     preference: 'system',
   },
 
+  // site/ is its own project inside the app repository. Without this, Nuxt takes the git root as the workspace and
+  // its generated tsconfig type-checks the app's config files (../vitest.config.ts), whose packages site/ does not
+  // install.
+  workspaceDir: '.',
+
   compatibilityDate: '2026-11-28',
 
   nitro: {

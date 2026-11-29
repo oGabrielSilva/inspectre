@@ -6,6 +6,10 @@ describe('site nuxt.config', () => {
     expect(config.app?.baseURL).toBe('/inspectre/')
   })
 
+  it('treats site/ as its own workspace, so typecheck never pulls in config files of the app at the root', () => {
+    expect(config.workspaceDir).toBe('.')
+  })
+
   it('renders every page to HTML at build time (SEO)', () => {
     expect(config.ssr).toBe(true)
   })
