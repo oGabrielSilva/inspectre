@@ -251,8 +251,8 @@ fn enrich_from_smbios(modules: &mut [MemoryModule], devices: &[smbios::MemoryDev
     for module in modules.iter_mut() {
         let found = devices.iter().enumerate().position(|(i, d)| {
             !used[i]
-                && d.device_locator.as_deref() == Some(module.slot.as_str())
-                && d.bank_locator.as_deref() == module.bank.as_deref()
+                && same_label(d.device_locator.as_deref(), Some(module.slot.as_str()))
+                && same_label(d.bank_locator.as_deref(), module.bank.as_deref())
         });
         let Some(index) = found else { continue };
         used[index] = true;
@@ -265,6 +265,20 @@ fn enrich_from_smbios(modules: &mut [MemoryModule], devices: &[smbios::MemoryDev
             .or(millivolts_to_v(device.configured_voltage_mv));
         module.configured_speed_mhz = module.configured_speed_mhz.or(device.configured_speed_mts);
         module.speed_mhz = module.speed_mhz.or(device.speed_mts);
+    }
+}
+
+/// Rótulos de slot vindos do WMI e da SMBIOS: sem espaços nas pontas, sem
+/// diferenciar caixa, e texto vazio vale o mesmo que ausente.
+#[cfg(windows)]
+fn same_label(a: Option<&str>, b: Option<&str>) -> bool {
+    fn normalize(s: Option<&str>) -> Option<&str> {
+        s.map(str::trim).filter(|s| !s.is_empty())
+    }
+    match (normalize(a), normalize(b)) {
+        (Some(a), Some(b)) => a.eq_ignore_ascii_case(b),
+        (None, None) => true,
+        _ => false,
     }
 }
 
@@ -446,6 +460,21 @@ mod tests {
         // WMI sem tensão e sem velocidade configurada: SMBIOS preenche.
         assert_eq!(modules[0].voltage_v, Some(1.25));
         assert_eq!(modules[0].configured_speed_mhz, Some(5200));
+    }
+
+    #[test]
+    fn casamento_ignora_espacos_caixa_e_banco_vazio() {
+        let mut modules = vec![
+            module("DIMM_A1 ", Some("  ")),
+            module("ChannelB-DIMM0", Some("bank 2")),
+        ];
+        let devices = [
+            dimm("dimm_a1", None, 2),
+            dimm(" CHANNELB-DIMM0", Some("BANK 2 "), 1),
+        ];
+        enrich_from_smbios(&mut modules, &devices);
+        assert_eq!(modules[0].rank, Some(2));
+        assert_eq!(modules[1].rank, Some(1));
     }
 
     #[test]
