@@ -1,6 +1,6 @@
 [package]
 name = "inspectre"
-version = "0.2.0"
+version = "0.3.0"
 description = "Inspetor de hardware gratuito e de código aberto para Windows, feito com Tauri, Rust e Vue."
 authors = ["Gabriel Silva"]
 license = "MIT"

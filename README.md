@@ -50,7 +50,7 @@ Estudo de Tauri e Rust. Aproveitei pra escrever probes reais de hardware via WMI
 
 ## Status
 
-Versão atual: `v0.2.0` ([changelog](CHANGELOG.md)). Plataformas: Windows 11 e Linux. macOS tem só o esqueleto cross-platform (captura de tela e probes abstraídos).
+Versão atual: `v0.3.0` ([changelog](CHANGELOG.md)). Plataformas: Windows 11 e Linux. macOS tem só o esqueleto cross-platform (captura de tela e probes abstraídos).
 
 ## Linux
 

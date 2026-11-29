@@ -4,6 +4,8 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 
 ## [Não lançado]
 
+## [0.3.0] - 2026-11-29
+
 ### Adicionado
 
 - Relatório completo exportável em TXT, HTML e JSON, gerado e salvo localmente (botão de arquivo no cabeçalho). Seriais, o nome da máquina e o horário de boot saem ocultos por padrão; incluí-los é uma opção explícita de cada exportação. O formato JSON é versionado e documentado em `docs/relatorio-json.md`.
@@ -76,5 +78,6 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 
 Primeira versão pública: abas CPU, placa-mãe, memória, gráficos e bench, captura de tela integrada e instaladores para Windows x64, Windows ARM64 e Linux.
 
+[0.3.0]: https://github.com/oGabrielSilva/inspectre/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/oGabrielSilva/inspectre/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/oGabrielSilva/inspectre/releases/tag/v0.1.0
