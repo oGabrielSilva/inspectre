@@ -1,0 +1,66 @@
+{
+  "title": "Processor",
+  "sections": {
+    "processor": "Processor",
+    "cores": "Cores and threads",
+    "cache": "Cache",
+    "clock": "Clocks",
+    "usage": "Usage",
+    "sensors": "Sensors"
+  },
+  "fields": {
+    "name": "Model",
+    "vendor": "Vendor",
+    "codename": "Codename",
+    "socket": "Socket",
+    "process": "Process",
+    "revision": "Revision",
+    "family": "Family",
+    "model": "Model (ID)",
+    "stepping": "Stepping",
+    "extFamily": "Extended family",
+    "extModel": "Extended model",
+    "cores": "Physical cores",
+    "threads": "Threads",
+    "hyperthreading": "Hyperthreading",
+    "virtualization": "Virtualization",
+    "instructions": "Instruction sets",
+    "tdp": "TDP",
+    "cache": {
+      "l1Data": "L1 data",
+      "l1Inst": "L1 instruction",
+      "l2": "L2",
+      "l3": "L3",
+      "ways": "ways",
+      "lineSize": "line"
+    },
+    "clock": {
+      "base": "Base",
+      "current": "Current",
+      "max": "Maximum",
+      "bus": "Bus",
+      "multiplier": "Multiplier"
+    },
+    "usage": {
+      "average": "Average usage",
+      "perCore": "Per core",
+      "core": "Core {n}"
+    },
+    "sensors": {
+      "temperature": "Temperature",
+      "temperatureUnavailable": "Sensor unavailable. On Windows it requires a dedicated driver, planned for future versions; on Linux, the k10temp or coretemp module.",
+      "uptime": "Uptime"
+    }
+  },
+  "states": {
+    "yes": "Yes",
+    "no": "No",
+    "supported": "Supported",
+    "unsupported": "Not supported",
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "actions": {
+    "refresh": "Refresh"
+  }
+}

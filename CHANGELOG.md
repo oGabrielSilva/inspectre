@@ -6,10 +6,19 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 
 ### Adicionado
 
+- Relatório completo exportável em TXT, HTML e JSON, gerado e salvo localmente (botão de arquivo no cabeçalho). Seriais, o nome da máquina e o horário de boot saem ocultos por padrão; incluí-los é uma opção explícita de cada exportação. O formato JSON é versionado e documentado em `docs/relatorio-json.md`.
+- Sistema operacional (nome, versão, kernel, arquitetura) no relatório, pelo comando `os_info`.
+- Histórico local do bench: cada execução fica gravada na pasta de dados do app (até 100) e pode ser apagada. A aba Bench compara duas execuções, ou uma execução com uma CPU de referência, por carga, em single e multi-thread, com resumo pela média geométrica.
+- Tabela versionada de CPUs de referência em `data/bench-reference.json`, validada no CI, com formato em `docs/bench-referencia.md` e modelos de issue e PR para contribuições. Começa vazia: só entram medições reais, com a origem de cada uma.
+- Interface completa em inglês, além do pt-BR. O idioma segue o sistema na primeira abertura e pode ser trocado no cabeçalho; a escolha fica salva.
 - Probes nativos no Linux, sem root: CPU por CPUID ou `/proc/cpuinfo`, caches em sysfs, clock por núcleo pelo cpufreq e temperatura pelo hwmon (`k10temp`, `zenpower`, `coretemp`); placa-mãe e BIOS por `/sys/class/dmi/id`, UEFI, Secure Boot e TPM; GPU por `/sys/class/drm` com link PCIe, VRAM e temperatura do `amdgpu`; módulos de memória pelo SPD dos drivers `ee1004` e `spd5118`.
 - A aba Gráficos mostra o link PCIe atual e máximo e a temperatura da GPU quando o sistema informa.
 - A aba Memória explica quando o SPD não pode ser lido: falta o driver, faltam os dispositivos I2C ou precisa de root.
 - Job de CI com clippy e testes no Linux, que também imprime o snapshot do hardware do runner.
+
+### Alterado
+
+- O resultado do bench traz `benchVersion`. Resultados de versões diferentes das cargas não são tratados como comparáveis.
 
 ## [0.2.0] - 2026-11-28
 

@@ -1,0 +1,28 @@
+{
+  "icons": {
+    "title": "Icon generator",
+    "description": "Renders the icon on a 1024×1024 canvas and writes it to src-tauri/icons/icon-source.png. Then run in the terminal: yarn tauri icon src-tauri/icons/icon-source.png",
+    "fields": {
+      "background": "Background color",
+      "iconColor": "Icon color",
+      "cornerRadius": "Corner radius",
+      "iconScale": "Icon scale"
+    },
+    "sections": {
+      "preview": "Preview",
+      "previewSizes": "Actual sizes",
+      "controls": "Controls"
+    },
+    "actions": {
+      "save": "Export source",
+      "saving": "Saving…"
+    },
+    "saved": {
+      "title": "Source written",
+      "description": "File saved to {path}. Run: yarn tauri icon"
+    },
+    "errors": {
+      "save": "Could not save the source"
+    }
+  }
+}

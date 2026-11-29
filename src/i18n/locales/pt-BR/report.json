@@ -1,0 +1,62 @@
+{
+  "title": "Relatório do sistema",
+  "hidden": "oculto",
+  "sections": {
+    "os": "Sistema operacional",
+    "errors": "Falhas na coleta"
+  },
+  "sectionNames": {
+    "os": "Sistema operacional",
+    "cpu": "Processador",
+    "mainboard": "Placa-mãe",
+    "memory": "Memória",
+    "graphics": "Gráficos",
+    "bench": "Bench"
+  },
+  "fields": {
+    "generatedAt": "Gerado em",
+    "osName": "Sistema",
+    "osVersion": "Versão",
+    "kernel": "Kernel",
+    "arch": "Arquitetura",
+    "hostname": "Nome da máquina",
+    "recordedAt": "Medido em",
+    "cpuName": "Processador medido",
+    "appVersion": "Versão do Inspectre",
+    "benchVersion": "Versão do bench"
+  },
+  "privacy": {
+    "hidden": "Seriais e identificadores ocultos.",
+    "included": "Seriais e identificadores incluídos a pedido do usuário."
+  },
+  "export": {
+    "trigger": "Exportar relatório",
+    "title": "Exportar relatório",
+    "description": "Gera um arquivo local com tudo que o Inspectre lê desta máquina. Nada é enviado para a internet.",
+    "format": "Formato",
+    "formats": {
+      "txt": "Texto",
+      "html": "HTML",
+      "json": "JSON"
+    },
+    "formatHints": {
+      "txt": "Para colar num fórum ou chat.",
+      "html": "Para abrir no navegador ou imprimir.",
+      "json": "Para outros programas. Formato documentado e versionado."
+    },
+    "includeIdentifiers": "Incluir seriais e identificadores",
+    "includeIdentifiersHelp": "Número de série da placa-mãe e dos módulos de memória, o nome da máquina e o horário de boot. Deixe desligado se for compartilhar o arquivo.",
+    "save": "Salvar relatório",
+    "collecting": "Coletando…",
+    "partial": {
+      "title": "Relatório salvo com falhas",
+      "description": "Algumas seções não puderam ser lidas e ficaram de fora: {sections}."
+    },
+    "success": {
+      "title": "Relatório salvo",
+      "description": "Arquivo salvo em {path}."
+    },
+    "open": "Abrir",
+    "fileStem": "inspectre-relatorio"
+  }
+}

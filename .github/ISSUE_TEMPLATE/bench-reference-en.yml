@@ -1,0 +1,56 @@
+name: Measurement for the reference table
+description: Send a real bench result to the reference CPU table.
+title: '[bench] <CPU model>'
+labels: ['bench-reference']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for measuring! The table only accepts real measurements, each with its source. The format is described in `docs/bench-referencia.md`.
+
+        Before sending: run the bench in the Bench tab, export the report as **JSON** with "Include serials and identifiers" turned **off**, and attach the file below.
+  - type: input
+    id: cpu
+    attributes:
+      label: Processor
+      description: Exactly as shown in Inspectre's CPU tab.
+      placeholder: AMD Ryzen 7 5800X 8-Core Processor
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Windows 11 Pro 24H2
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Inspectre version
+      placeholder: 0.4.0
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: JSON report
+      description: Attach the exported `.json` file (drag it into this box) or paste its content.
+    validations:
+      required: true
+  - type: textarea
+    id: conditions
+    attributes:
+      label: Measurement conditions
+      description: Cooling, power plan, laptop plugged in or on battery, overclock, anything else relevant.
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: The numbers come from a real, unedited bench run on this machine.
+          required: true
+        - label: I exported with serials and identifiers hidden (or reviewed what I am sharing).
+          required: true

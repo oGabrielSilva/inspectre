@@ -6,3 +6,4 @@ pub mod lab;
 pub mod live;
 pub mod mainboard;
 pub mod memory;
+pub mod report;
