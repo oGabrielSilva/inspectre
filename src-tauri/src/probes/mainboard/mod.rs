@@ -16,6 +16,7 @@ use winreg::RegKey;
 use wmi::WMIConnection;
 
 use crate::error::InspectreError;
+#[cfg(not(target_os = "linux"))]
 use crate::probes::pci;
 #[cfg(windows)]
 use crate::util::format_cim_date;

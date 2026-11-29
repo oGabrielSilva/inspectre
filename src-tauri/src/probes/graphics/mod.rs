@@ -428,6 +428,7 @@ mod tests {
         assert_eq!(visible_link(GpuKind::Dedicated, None), None);
     }
 
+    #[cfg(windows)]
     #[test]
     fn gpus_iguais_pegam_controladores_diferentes() {
         let matched = match_controllers(
