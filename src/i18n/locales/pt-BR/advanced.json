@@ -74,10 +74,10 @@
   "issue": {
     "access_denied": "Acesso negado. Abra o Inspectre como administrador.",
     "unsupported": "Sem suporte nesta CPU ou plataforma.",
-    "module_missing": "Módulo do PawnIO ausente neste build.",
-    "module_load": "O driver recusou carregar o módulo.",
+    "module_missing": "Esta cópia do Inspectre não traz os módulos do PawnIO. Instale o Inspectre pela página oficial de versões.",
+    "module_load": "O PawnIO recusou carregar o módulo. Atualize o PawnIO e tente de novo.",
     "read_failed": "A leitura falhou.",
-    "library": "Não foi possível carregar o PawnIOLib.dll."
+    "library": "Não foi possível usar o PawnIO instalado. Reinstale o PawnIO e tente de novo."
   },
   "actions": {
     "refresh": "Atualizar"

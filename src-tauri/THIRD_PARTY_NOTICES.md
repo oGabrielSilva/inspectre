@@ -1,14 +1,14 @@
 # Avisos de terceiros
 
-## PawnIO.Modules
+## PawnIO.Modules 0.2.12
 
-Os instaladores Windows x64 do Inspectre trazem, embutidos no executável, quatro módulos oficiais assinados do [PawnIO.Modules](https://github.com/namazso/PawnIO.Modules), versão 0.2.12, de namazso:
+O Inspectre para Windows x64 inclui quatro módulos oficiais do PawnIO (PawnIO.Modules, versão 0.2.12), sob a licença GNU Lesser General Public License, versão 2.1 ou posterior:
 
-- `IntelMSR.bin`
-- `AMDFamily17.bin`
-- `SmbusI801.bin`
-- `SmbusPIIX4.bin`
+- IntelMSR e AMDFamily17: Copyright (C) 2025 namazso <admin@namazso.eu>
+- SmbusI801 e SmbusPIIX4: Copyright (C) 2025 Steve-Tech <me@stevetech.au>
 
-Os módulos são distribuídos sob a GNU Lesser General Public License, versão 2.1. O texto completo está em `licenses/LGPL-2.1.txt`. O código-fonte correspondente (os `.p` e o `include/`) está anexado a cada release do Inspectre como `PawnIO.Modules-0.2.12-source.zip`, e também no repositório acima, na tag `0.2.12`: https://github.com/namazso/PawnIO.Modules/tree/0.2.12
+O texto completo da licença está no arquivo `LGPL-2.1.txt`, na pasta `licenses` da instalação do Inspectre.
 
-O Inspectre não altera os módulos. Eles só são usados no modo avançado, que vem desligado, e só com o driver PawnIO que o próprio usuário instalou (`winget install --id namazso.PawnIO --exact`). O driver não vem com o Inspectre.
+O código-fonte desses módulos está anexado a cada versão do Inspectre na página de versões (https://github.com/oGabrielSilva/inspectre/releases), no arquivo `PawnIO.Modules-0.2.12-source.zip`. Ele também está no projeto original: https://github.com/namazso/PawnIO.Modules/tree/0.2.12
+
+O Inspectre usa os módulos sem modificação e só no modo avançado, que vem desligado. Eles funcionam apenas com o driver PawnIO, que não vem com o Inspectre e é instalado à parte pelo próprio usuário.
