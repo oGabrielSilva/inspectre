@@ -46,8 +46,24 @@ describe('buildShareReport', () => {
     expect(json).not.toContain(HOSTNAME);
     expect(report.privacy).toEqual({
       identifiersIncluded: false,
-      redactedFields: ['os.hostname', 'mainboard.serial', 'memory.modules[0].serial'],
+      redactedFields: [
+        'os.hostname',
+        'cpu.bootTimeSec',
+        'mainboard.serial',
+        'memory.modules[0].serial',
+      ],
     });
+  });
+
+  it('por padrão o link não leva o horário de boot', async () => {
+    const report = buildShareReport(input(), defaultShareOptions());
+    expect(report.cpu?.bootTimeSec ?? null).toBeNull();
+    expect(report.privacy.redactedFields).toContain('cpu.bootTimeSec');
+
+    const preview = serializeReport(report);
+    const decoded = await decodeReportPayload(await encodeReportPayload(preview));
+    expect(decoded).not.toContain(String(cpu.bootTimeSec));
+    expect(JSON.parse(decoded).cpu.bootTimeSec).toBeNull();
   });
 
   it('inclui os identificadores só com a chave ligada', () => {

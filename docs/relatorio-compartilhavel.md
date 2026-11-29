@@ -34,7 +34,7 @@ O link só acrescenta duas coisas:
 - Sem `CompressionStream`/`DecompressionStream` (WebKitGTK antigo), o painel e a comparação mostram uma mensagem própria em vez de falhar.
 - A hora de `generatedAt` fica fixa desde a leitura dos dados, para a prévia não mudar sozinha.
 - Limite: quem tem o link vê tudo, e um link que já foi enviado não tem como ser apagado. O painel avisa isso.
-- O link leva tudo o que a exportação em JSON leva, inclusive campos que não identificam a peça mas ajudam a reconhecer a máquina: o horário em que ela foi ligada (`cpu.bootTimeSec`), IDs PCI do adaptador de vídeo, resolução e frequência da tela, a hora exata da geração e da execução do bench. Tirá-los do link exigiria mudar o formato da exportação (veja "Pendências").
+- Como na exportação, o horário em que a máquina foi ligada (`cpu.bootTimeSec`) também sai como `null` com os identificadores desligados. Continuam no link os IDs PCI do adaptador de vídeo, a resolução e a frequência da tela e a hora exata da geração e da execução do bench, que não identificam a peça mas ajudam a reconhecer a máquina.
 
 ## Abuso e relatórios falsos
 
@@ -59,7 +59,7 @@ O link só acrescenta duas coisas:
 
 ## Página `/r/` da landing page (pendente)
 
-A landing page está no branch `feat/landing-page` (Nuxt 4, em `site/`), ainda fora da `main`. Este trabalho não inclui a página. Quando a landing page entrar:
+A landing page já está na `main` (Nuxt 4, em `site/`). Este trabalho não inclui a página `/r/`, que fica para um PR próprio, com estes requisitos:
 
 1. Criar `site/app/pages/r/index.vue`, só no cliente (`<ClientOnly>` ou `ssr: false` na rota), porque o fragmento só existe no navegador.
 2. Ler `location.hash` e chamar `openReportLink` de `src/shared/share/view.ts`. Em caso de erro, mostrar `share.errors.<código>`.
@@ -71,12 +71,12 @@ A landing page está no branch `feat/landing-page` (Nuxt 4, em `site/`), ainda f
 8. Renderizar só pelo `describeReport`, com interpolação de texto; nunca `v-html` nem `innerHTML`.
 9. Reusar as chaves `share.*` do app nos textos (pt-BR e en).
 
-Até lá, o link aponta para uma rota que ainda não existe. O painel avisa isso.
+Até a página existir, o link aponta para uma rota que não existe. O painel avisa isso.
 
 ## Pendências
 
 - Página `/r/` (acima).
-- Decidir se o link deve sair sem `cpu.bootTimeSec`, IDs PCI, dados da tela e com a hora truncada. Pelas regras de `relatorio-json.md`, tornar esses campos anuláveis sobe `formatVersion`, então isso fica para uma decisão sobre o formato da exportação.
+- Se IDs PCI, dados da tela e a hora exata devem sair do link é uma decisão sobre o formato da exportação, em `relatorio-json.md`.
 
 ## Código
 
