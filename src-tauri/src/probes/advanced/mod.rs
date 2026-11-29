@@ -11,6 +11,14 @@
 //! Cada seção abre o próprio módulo e devolve um `SectionIssue` quando falha.
 //! Nenhuma falha do driver vira pânico ou erro do app inteiro.
 
+// Fora do Windows x86/x64 só `status`/`read_snapshot` (que respondem
+// "plataforma sem suporte") e os tipos são usados; o resto do módulo só é
+// exercitado pelos testes, que rodam em todas as plataformas.
+#![cfg_attr(
+    not(all(windows, any(target_arch = "x86", target_arch = "x86_64"))),
+    allow(dead_code)
+)]
+
 mod amd;
 mod bclk;
 mod blobs;
