@@ -29,6 +29,10 @@ const kindColor = computed(() => {
   }
 });
 
+function formatMemory(bytes: NonNullable<unknown>): string {
+  return formatBytes(bytes as number);
+}
+
 const resolutionLabel = computed(() => {
   const r = props.adapter.currentResolution;
   return r ? `${r.width} × ${r.height}` : null;
@@ -67,13 +71,13 @@ const refreshLabel = computed(() =>
       <div>
         <dt class="text-dimmed">{{ t('graphics.fields.dedicatedMemory') }}</dt>
         <dd class="text-default font-mono tabular-nums">
-          {{ formatBytes(adapter.dedicatedMemoryBytes) }}
+          <AppValue :value="adapter.dedicatedMemoryBytes" :format="formatMemory" />
         </dd>
       </div>
       <div>
         <dt class="text-dimmed">{{ t('graphics.fields.sharedMemory') }}</dt>
         <dd class="text-default font-mono tabular-nums">
-          {{ formatBytes(adapter.sharedMemoryBytes) }}
+          <AppValue :value="adapter.sharedMemoryBytes" :format="formatMemory" />
         </dd>
       </div>
       <div>

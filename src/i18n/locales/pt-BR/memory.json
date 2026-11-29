@@ -45,7 +45,7 @@
   "spd": {
     "needsRoot": {
       "title": "SPD exige root",
-      "description": "O EEPROM dos módulos existe, mas só o root pode lê-lo. Rode o Inspectre com sudo para ver fabricante, part number e velocidade de cada pente."
+      "description": "O EEPROM dos módulos existe, mas o sistema deixou a leitura só para o root. Não abra o Inspectre com sudo: libere a leitura com uma regra udev, por exemplo em /etc/udev/rules.d/99-spd.rules a linha ACTION==\"bind\", SUBSYSTEM==\"i2c\", DRIVER==\"spd5118\", RUN+=\"/bin/chmod a+r /sys%p/eeprom\" (troque spd5118 por ee1004 em DDR4) e reinicie."
     },
     "moduleMissing": {
       "title": "Driver de SPD não carregado",
