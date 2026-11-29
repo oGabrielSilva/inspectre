@@ -67,7 +67,8 @@
     "limit": {
       "page_not_zero": "O SPD está em outra página; trocar exigiria escrita.",
       "two_byte_addressing": "Hub em endereçamento de 2 bytes; leitura não suportada.",
-      "bad_crc": "CRC não confere; dados ignorados."
+      "bad_crc": "CRC não confere; dados ignorados.",
+      "page_changed": "A página do SPD mudou durante a leitura (outro programa?); dados descartados."
     }
   },
   "issue": {

@@ -161,7 +161,7 @@ fn read_amd(
 mod tests {
     use super::*;
     use crate::probes::advanced::driver::{FN_READ_MSR, FN_READ_SMN};
-    use crate::probes::advanced::fake::{FakeRuntime, Reply};
+    use crate::probes::advanced::fake::{FakeRuntime, LockKind, Reply};
     use crate::probes::advanced::tests_support::AllBlobs;
 
     fn intel() -> CpuIdentity {
@@ -224,6 +224,23 @@ mod tests {
         assert_eq!(cpu.bclk_mhz, Some(100.0));
         assert_eq!(cpu.base_multiplier, Some(36.0));
         assert_eq!(cpu.issue, None);
+    }
+
+    #[test]
+    fn smn_do_tctl_e_lido_com_o_lock_do_pci() {
+        let runtime = FakeRuntime::new();
+        runtime.reply(FN_READ_SMN, &[0x59800], Reply::Ok(vec![0x1E0 << 21]));
+
+        read_cpu(&runtime, &AllBlobs, &zen4(), 3600.0);
+
+        assert_eq!(runtime.lock_count(LockKind::Pci), 1);
+        let smn: Vec<_> = runtime
+            .calls_with_locks()
+            .into_iter()
+            .filter(|c| c.function == FN_READ_SMN)
+            .collect();
+        assert_eq!(smn.len(), 1);
+        assert!(smn[0].pci_held);
     }
 
     #[test]

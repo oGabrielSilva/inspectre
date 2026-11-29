@@ -105,11 +105,18 @@ fn read_ddr5(module: &mut ReadOnlyModule, address: u8) -> SpdSlot {
             return slot;
         }
     }
-    if let Ok(bytes) = read_range(module, address, SPD5118_NVM_WINDOW, 128) {
-        let parsed = spd::parse_ddr5_page0(address, &bytes);
-        slot.die_density_gbit = parsed.die_density_gbit;
-        slot.timings = parsed.timings;
+    let Ok(bytes) = read_range(module, address, SPD5118_NVM_WINDOW, 128) else {
+        return slot;
+    };
+    // O lock do SMBus só vale para quem o respeita. Se o MR11 mudou enquanto
+    // a janela era lida, os bytes podem ser de outra página.
+    if module.smbus_read_byte(address, SPD5118_MR11).ok() != Some(0) {
+        slot.limit = Some(SpdLimit::PageChanged);
+        return slot;
     }
+    let parsed = spd::parse_ddr5_page0(address, &bytes);
+    slot.die_density_gbit = parsed.die_density_gbit;
+    slot.timings = parsed.timings;
     slot
 }
 
@@ -117,7 +124,7 @@ fn read_ddr5(module: &mut ReadOnlyModule, address: u8) -> SpdSlot {
 mod tests {
     use super::*;
     use crate::probes::advanced::driver::FN_SMBUS_XFER;
-    use crate::probes::advanced::fake::{FakeRuntime, Reply};
+    use crate::probes::advanced::fake::{FakeRuntime, LockKind, Reply};
     use crate::probes::advanced::spd::fixtures::{ddr4_3200_page0, ddr5_4800_page0};
     use crate::probes::advanced::tests_support::AllBlobs;
 
@@ -210,6 +217,39 @@ mod tests {
             .calls()
             .iter()
             .all(|(_, input)| input[2] < SPD5118_NVM_WINDOW as u64));
+    }
+
+    #[test]
+    fn varredura_inteira_acontece_com_o_smbus_travado() {
+        let runtime = FakeRuntime::new();
+        ddr5_hub(&runtime, 0x51, 0x00);
+
+        read_spd(&runtime, &AllBlobs, &amd());
+
+        assert_eq!(runtime.lock_count(LockKind::Smbus), 1);
+        let calls = runtime.calls_with_locks();
+        assert!(!calls.is_empty());
+        assert!(calls.iter().all(|c| c.smbus_held), "chamada fora do lock");
+    }
+
+    #[test]
+    fn ddr5_descarta_a_janela_se_o_mr11_mudar_durante_a_leitura() {
+        let runtime = FakeRuntime::new();
+        ddr5_hub(&runtime, 0x50, 0x00);
+        // Outro programa trocou a página no meio da leitura: 0 antes, 2 depois.
+        runtime.reply_sequence(
+            FN_SMBUS_XFER,
+            &[0x50, 1, 0x0B, 2],
+            vec![Reply::Ok(vec![0x00]), Reply::Ok(vec![0x02])],
+        );
+
+        let spd = read_spd(&runtime, &AllBlobs, &amd());
+
+        let slot = &spd.slots[0];
+        assert_eq!(slot.limit, Some(SpdLimit::PageChanged));
+        assert_eq!(slot.timings, None);
+        assert_eq!(slot.die_density_gbit, None);
+        assert_only_reads(&runtime);
     }
 
     #[test]

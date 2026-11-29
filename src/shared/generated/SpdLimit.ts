@@ -3,4 +3,4 @@
 /**
  * O que ficou de fora por exigir troca de página (escrita no SMBus).
  */
-export type SpdLimit = "page_not_zero" | "two_byte_addressing" | "bad_crc";
+export type SpdLimit = "page_not_zero" | "two_byte_addressing" | "bad_crc" | "page_changed";

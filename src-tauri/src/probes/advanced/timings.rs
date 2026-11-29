@@ -146,7 +146,7 @@ fn read_first_channel(
 mod tests {
     use super::*;
     use crate::probes::advanced::driver::FN_READ_SMN;
-    use crate::probes::advanced::fake::{FakeRuntime, Reply};
+    use crate::probes::advanced::fake::{FakeRuntime, LockKind, Reply};
     use crate::probes::advanced::tests_support::AllBlobs;
 
     fn zen(family: u32, model: u32) -> CpuIdentity {
@@ -212,6 +212,8 @@ mod tests {
 
         assert_eq!(mem.issue, None);
         assert_eq!(mem.timings.unwrap().cl, Some(40));
+        assert_eq!(runtime.lock_count(LockKind::Pci), 1);
+        assert!(runtime.calls_with_locks().iter().all(|c| c.pci_held));
         assert!(runtime.calls().iter().all(|(f, _)| f == FN_READ_SMN));
     }
 

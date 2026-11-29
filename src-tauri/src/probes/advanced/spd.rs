@@ -58,6 +58,9 @@ pub enum SpdLimit {
     TwoByteAddressing,
     /// CRC da página 0 não confere (DDR4).
     BadCrc,
+    /// O MR11 mudou durante a leitura (outro programa trocou a página):
+    /// os bytes lidos podem misturar páginas e são descartados.
+    PageChanged,
 }
 
 /// Resultado da leitura de um slot.
