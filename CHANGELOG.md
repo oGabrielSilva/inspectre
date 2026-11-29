@@ -15,6 +15,8 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 - A aba Gráficos mostra o link PCIe atual e máximo e a temperatura da GPU quando o sistema informa.
 - A aba Memória explica quando o SPD não pode ser lido: falta o driver, faltam os dispositivos I2C ou precisa de root.
 - Job de CI com clippy e testes no Linux, que também imprime o snapshot do hardware do runner.
+- Relatório compartilhável: o botão **Compartilhar relatório** gera um link com o relatório dentro dele, depois do `#`. Nada é enviado. A prévia mostra o JSON exato que vai no link (o mesmo formato `inspectre-report` da exportação), e seriais e identificadores ficam ocultos por padrão. Detalhes em [docs/relatorio-compartilhavel.md](docs/relatorio-compartilhavel.md).
+- Aba Bench: a comparação aceita um link colado como base. O link é lido localmente e aparece com o selo "Autodeclarado, não verificado".
 
 ### Alterado
 
