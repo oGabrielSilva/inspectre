@@ -1,6 +1,6 @@
 # Inspectre
 
-Inspetor de hardware gratuito e de código aberto para Windows, feito com Tauri, Rust e Vue.
+Inspetor de hardware gratuito e de código aberto para Windows e Linux, feito com Tauri, Rust e Vue.
 
 ![Aba CPU do Inspectre](public/inspectre/cpu.png)
 
@@ -48,7 +48,20 @@ Estudo de Tauri e Rust. Aproveitei pra escrever probes reais de hardware via WMI
 
 ## Status
 
-Versão atual: `v0.2.0` ([changelog](CHANGELOG.md)). Plataforma alvo: Windows 11. Linux e macOS têm esqueleto cross-platform pronto (captura de tela e probes abstraídos), com implementações nativas no roadmap.
+Versão atual: `v0.2.0` ([changelog](CHANGELOG.md)). Plataformas: Windows 11 e Linux. macOS tem só o esqueleto cross-platform (captura de tela e probes abstraídos).
+
+## Linux
+
+No Linux os probes leem o procfs e o sysfs, sem root:
+
+| Aba       | Fonte                                                                                                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CPU       | CPUID (x86) ou `/proc/cpuinfo` (ARM64); caches em `/sys/devices/system/cpu/cpu0/cache`; clock por núcleo, base e máximo pelo cpufreq; temperatura pelo hwmon (`k10temp`, `zenpower`, `coretemp`) |
+| Placa-mãe | `/sys/class/dmi/id`; UEFI por `/sys/firmware/efi`; Secure Boot pelo efivarfs; TPM por `/sys/class/tpm`                                                                                           |
+| Gráficos  | `/sys/class/drm/card*/device`: IDs, driver, link PCIe atual e máximo, VRAM e temperatura (`amdgpu`); nome pelo `pci.ids` do sistema (pacote `hwdata` ou `pciutils`)                              |
+| Memória   | total pelo `/proc/meminfo`; módulos pelo SPD dos drivers `ee1004` (DDR4) e `spd5118` (DDR5)                                                                                                      |
+
+O que fica de fora sem root: o serial da placa-mãe e a versão da SMBIOS (arquivos 0400). Para ler os módulos de memória, o driver de SPD precisa estar carregado (`sudo modprobe ee1004` ou `sudo modprobe spd5118`) e o kernel precisa ter criado os dispositivos no barramento I2C; a aba Memória diz qual dos dois falta.
 
 ## Limitações
 
@@ -58,7 +71,7 @@ Sensores de temperatura aparecem como `N/A` na maioria dos PCs. Inspectre roda 1
 
 ## Build do código
 
-Pré-requisitos: Rust 1.95+, Node 22.13+, Yarn 1, e o WebView2 Runtime (vem com Windows 11).
+Pré-requisitos: Rust 1.95+, Node 22.13+, Yarn 1, e o WebView2 Runtime (vem com Windows 11). No Linux, as bibliotecas de desenvolvimento do WebKitGTK 4.1 e as do `xcap` (lista no job `rust-linux` de `.github/workflows/ci.yml`).
 
 ```bash
 yarn install

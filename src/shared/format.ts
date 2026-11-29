@@ -55,3 +55,21 @@ export function formatPercent(value: number | null, unavailable = '-'): string {
   if (rounded === 0) return '0.0%';
   return `${rounded > 0 ? '+' : ''}${rounded.toFixed(1)}%`;
 }
+
+/** "PCIe 4.0 x16 (16 GT/s)"; omite o que o sysfs não informou. */
+export function formatPcieLink(
+  generation: number | null,
+  width: number | null,
+  speedGts: number | null,
+): string | null {
+  if (generation === null && width === null && speedGts === null) return null;
+  const parts = ['PCIe'];
+  if (generation !== null) parts.push(`${generation}.0`);
+  if (width !== null) parts.push(`x${width}`);
+  if (speedGts !== null) parts.push(`(${speedGts} GT/s)`);
+  return parts.join(' ');
+}
+
+export function formatTemperature(celsius: NonNullable<unknown>): string {
+  return `${Number(celsius).toFixed(1)} °C`;
+}
