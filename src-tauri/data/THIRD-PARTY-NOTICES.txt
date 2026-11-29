@@ -1,15 +1,15 @@
 Avisos de terceiros do Inspectre
 ================================
 
-O Inspectre é distribuído sob a licença MIT (arquivo LICENSE). Ele inclui
-material de terceiros com as licenças abaixo.
+O Inspectre é distribuído sob a licença MIT e inclui material de terceiros
+com as licenças abaixo.
 
 
 pci.ids (PCI ID Repository)
 ---------------------------
 
-O binário do Inspectre embute um recorte do pci.ids, usado para dar nome a
-fabricantes e dispositivos PCI (src-tauri/data/pci.ids).
+O Inspectre inclui uma cópia do pci.ids, usada para mostrar o nome de
+fabricantes e dispositivos PCI.
 
 Origem: https://pci-ids.ucw.cz/
 O pci.ids pode ser distribuído sob a GNU General Public License (versão 2 ou

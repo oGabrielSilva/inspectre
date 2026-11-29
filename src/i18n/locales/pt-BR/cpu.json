@@ -40,8 +40,8 @@
       "max": "Máxima",
       "bus": "Barramento",
       "multiplier": "Multiplicador",
-      "multiplierHint": "Clock efetivo do núcleo mais rápido dividido pelo barramento. O BCLK real exige driver.",
-      "effective": "Clock efetivo (PDH), com turbo",
+      "multiplierHint": "Clock do núcleo mais rápido dividido pela frequência do barramento. É uma estimativa: o valor exato exige um driver.",
+      "effective": "Clock efetivo medido pelo Windows, com turbo",
       "nominal": "Clock informado pelo sistema, pode não refletir o turbo"
     },
     "usage": {

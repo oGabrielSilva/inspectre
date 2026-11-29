@@ -3,7 +3,7 @@
   "sections": {
     "adapters": "Adaptadores",
     "noAdapters": "Nenhum adaptador detectado",
-    "nvidia": "NVIDIA (NVML)"
+    "nvidia": "NVIDIA"
   },
   "fields": {
     "name": "Modelo",
