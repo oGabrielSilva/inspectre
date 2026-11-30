@@ -7,7 +7,7 @@
 // então só os campos que a visualização mostra são lidos, cada um conferido,
 // e o resto é descartado.
 
-import { WORKLOADS, type BenchSummary, type WorkloadKey } from '@/shared/bench/compare';
+import { WORKLOADS, type BenchSummary, type WorkloadKey } from '../bench/compare';
 import {
   buildReport,
   REPORT_FORMAT,
@@ -16,11 +16,11 @@ import {
   type ReportData,
   type ReportError,
   type ReportSectionId,
-} from '@/shared/report/build';
-import type { ChannelConfig } from '@/shared/generated/ChannelConfig';
-import type { FirmwareType } from '@/shared/generated/FirmwareType';
-import type { GpuKind } from '@/shared/generated/GpuKind';
-import type { GpuVendor } from '@/shared/generated/GpuVendor';
+} from '../report/build';
+import type { ChannelConfig } from '../generated/ChannelConfig';
+import type { FirmwareType } from '../generated/FirmwareType';
+import type { GpuKind } from '../generated/GpuKind';
+import type { GpuVendor } from '../generated/GpuVendor';
 
 export const SHARE_SECTIONS: readonly ReportSectionId[] = [
   'os',

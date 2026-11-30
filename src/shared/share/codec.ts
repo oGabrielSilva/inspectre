@@ -10,7 +10,10 @@
 // sem querer. Não é assinatura: qualquer pessoa pode montar um link falso, e a
 // página precisa dizer que o relatório é autodeclarado.
 
-/** Página da landing page que abre o link (entra com a landing page). */
+/**
+ * Página da landing page que abre o link (`site/app/pages/r.vue`). Ela importa este módulo,
+ * então os imports aqui e nos módulos que ele usa precisam ser relativos (sem `@/`).
+ */
 export const VIEWER_URL = 'https://ogabrielsilva.github.io/inspectre/r/';
 
 /** Versão do formato do link; muda só se a codificação mudar. */
@@ -92,7 +95,8 @@ async function pipeThrough(
 ): Promise<Uint8Array> {
   const writer = transform.writable.getWriter();
   // Erros de escrita reaparecem na leitura; aqui só evitam rejeição solta.
-  writer.write(input).catch(() => undefined);
+  // A cópia garante um ArrayBuffer comum, que o TypeScript 6 da landing page exige.
+  writer.write(new Uint8Array(input)).catch(() => undefined);
   writer.close().catch(() => undefined);
 
   const reader = transform.readable.getReader();

@@ -1,5 +1,5 @@
-import type { ChipsetDevice } from '@/shared/generated/ChipsetDevice';
-import type { HybridInfo } from '@/shared/generated/HybridInfo';
+import type { ChipsetDevice } from './generated/ChipsetDevice';
+import type { HybridInfo } from './generated/HybridInfo';
 
 export function formatHex(value: number): string {
   return `0x${value.toString(16).toUpperCase().padStart(2, '0')}`;

@@ -1,10 +1,10 @@
-import type { BenchHistoryEntry } from '@/shared/generated/BenchHistoryEntry';
-import type { BenchResult } from '@/shared/generated/BenchResult';
-import type { CpuInfo } from '@/shared/generated/CpuInfo';
-import type { GraphicsInfo } from '@/shared/generated/GraphicsInfo';
-import type { MainboardInfo } from '@/shared/generated/MainboardInfo';
-import type { MemoryInfo } from '@/shared/generated/MemoryInfo';
-import type { OsInfo } from '@/shared/generated/OsInfo';
+import type { BenchHistoryEntry } from '../../generated/BenchHistoryEntry';
+import type { BenchResult } from '../../generated/BenchResult';
+import type { CpuInfo } from '../../generated/CpuInfo';
+import type { GraphicsInfo } from '../../generated/GraphicsInfo';
+import type { MainboardInfo } from '../../generated/MainboardInfo';
+import type { MemoryInfo } from '../../generated/MemoryInfo';
+import type { OsInfo } from '../../generated/OsInfo';
 
 export const BOARD_SERIAL = 'MB-SERIAL-123456';
 export const DIMM_SERIAL = 'DIMM-SERIAL-ABCDEF';
