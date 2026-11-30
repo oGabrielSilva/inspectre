@@ -5,6 +5,10 @@
     "releases": {
       "title": "Inspectre releases: notes, downloads and SHA-256",
       "description": "Every Inspectre release with its date, what changed in each one and the installers for Windows x64, Windows ARM64 and Linux, with the SHA-256 of each file."
+    },
+    "report": {
+      "title": "Shared report | Inspectre",
+      "description": "Hardware report made in Inspectre and read only in your browser, from the link."
     }
   },
   "nav": {
@@ -123,10 +127,6 @@
         "title": "Memory timings on Intel",
         "text": "The timings in use only show on AMD Zen for now. On Intel, advanced mode shows temperature, voltage and BCLK, but not the timings."
       },
-      "viewer": {
-        "title": "Opening a link in the browser",
-        "text": "The share link is already generated, and Inspectre reads a pasted link in the Bench tab. The page that shows the report in the browser, for people without the app, is not online yet."
-      },
       "macos": {
         "title": "macOS",
         "text": "There is no macOS version. The installers are for Windows 10 and 11 (x64 and ARM64) and Linux x64."
@@ -227,7 +227,7 @@
       },
       "share": {
         "q": "How do I send my PC's details to someone?",
-        "a": "With the report button, which exports TXT, HTML or JSON, or with \"Share report\", which generates a link with the report inside it. The preview shows exactly what goes out, serial numbers and identifiers are hidden by default, and anyone with the link sees everything you left selected."
+        "a": "With the report button, which exports TXT, HTML or JSON, or with \"Share report\", which generates a link with the report inside it. Whoever gets it opens the link in any browser, with nothing to install, and sees the report marked as self-reported. The preview shows exactly what goes out, serial numbers and identifiers are hidden by default, and anyone with the link sees everything you left selected. The report goes after the #, which the browser never sends to the server."
       },
       "contribute": {
         "q": "How can I help?",
@@ -254,5 +254,49 @@
     "emptyTitle": "I could not read the releases",
     "emptyText": "The list comes from the GitHub API when the site is built, and this time it did not answer. The releases are still on GitHub.",
     "emptyButton": "Open the releases on GitHub"
+  },
+  "report": {
+    "title": "Hardware report",
+    "lead": "Someone made this report in Inspectre and sent you the link.",
+    "selfReported": "Self-reported, not verified",
+    "selfReportedText": "Whoever made the link may have edited its content. Use it to look and compare, not as proof.",
+    "loading": "Reading the link…",
+    "noscript": "This page needs JavaScript to read the link. The report lives in the link itself and is read only in your browser.",
+    "privacy": "The report comes inside the link, after the #. That part never reaches the server: I receive nothing, and it is read only here, in your browser.",
+    "generated": "Made on {date} by Inspectre {version}.",
+    "identifiersHidden": "Whoever made it left serials and identifiers out.",
+    "identifiersIncluded": "Whoever made it included serials and identifiers.",
+    "cta": "Want to see yours? Inspectre is free and open source.",
+    "download": "Download Inspectre",
+    "errors": {
+      "empty": {
+        "title": "No report in this link",
+        "text": "The full link ends with a long part after the #. Open the link you got again, whole; some apps cut that part."
+      },
+      "format": {
+        "title": "This is not an Inspectre report link",
+        "text": "Check that the link was copied whole, the way the app made it."
+      },
+      "version": {
+        "title": "Link from a newer version of Inspectre",
+        "text": "This page cannot read that format yet. Try again later, once the site is updated."
+      },
+      "corrupt": {
+        "title": "Link cut off or corrupted",
+        "text": "Part of the link got lost on the way. Ask for it again, ideally pasted as text."
+      },
+      "tooLarge": {
+        "title": "Link too large",
+        "text": "Inspectre never makes links this size, so this page will not open it."
+      },
+      "invalid": {
+        "title": "The link content is not a valid report",
+        "text": "The link opened, but what is inside does not match the Inspectre format."
+      },
+      "unsupported": {
+        "title": "Your browser cannot read the link",
+        "text": "It lacks a decompression feature current browsers have. Update the browser and open the link again."
+      }
+    }
   }
 }

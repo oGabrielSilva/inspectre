@@ -57,25 +57,21 @@ O link só acrescenta duas coisas:
 - A comparação é a mesma da v0.4 (`compareBench` em `src/shared/bench/compare.ts`): por carga e modo, com resumo pela média geométrica, e avisa quando as versões do bench diferem.
 - Não existe ranking agregado: isso exigiria um backend, com custo, LGPD e moderação.
 
-## Página `/r/` da landing page (pendente)
+## Página `/r/` da landing page
 
-A landing page já está na `main` (Nuxt 4, em `site/`). Este trabalho não inclui a página `/r/`, que fica para um PR próprio, com estes requisitos:
+A página que abre o link fica na landing page, em `site/app/pages/r.vue` (`/r/` e `/en/r/`). O link do app usa `/r/`; a troca de idioma no cabeçalho leva o mesmo link para `/en/r/`.
 
-1. Criar `site/app/pages/r/index.vue`, só no cliente (`<ClientOnly>` ou `ssr: false` na rota), porque o fragmento só existe no navegador.
-2. Ler `location.hash` e chamar `openReportLink` de `src/shared/share/view.ts`. Em caso de erro, mostrar `share.errors.<código>`.
-3. Renderizar com `describeReport` (mesma lógica do `ReportView.vue` do app), com o selo "Autodeclarado, não verificado" sempre visível.
-4. Campo "comparar com outro link" usando `compareBench` e a tabela de referência.
-5. `noindex` na rota, para buscadores não indexarem relatórios.
-6. Nenhum script de terceiros nem analytics nessa rota.
-7. CSP estrita na página: só `'self'` para scripts, sem `unsafe-inline` nem `unsafe-eval`, `connect-src 'none'` (a página não precisa de rede para ler o link).
-8. Renderizar só pelo `describeReport`, com interpolação de texto; nunca `v-html` nem `innerHTML`.
-9. Reusar as chaves `share.*` do app nos textos (pt-BR e en).
-
-Até a página existir, o link aponta para uma rota que não existe. O painel avisa isso.
+- **Mesmo código do app:** a página importa `openReportLink` e `describeReport` de `src/shared/share/` (por `site/app/utils/report-viewer.ts`), com os mesmos limites e a mesma validação. Os rótulos das linhas vêm das traduções do app (`share.json` e `bench.json`). Por isso os módulos de `src/shared/` que a página usa só têm imports relativos, sem `@/`.
+- **Só no navegador:** a página é pré-renderizada vazia; o fragmento é lido depois de montar, e também quando ele muda.
+- **Só texto:** todo valor do link é interpolado como texto, nunca `v-html`.
+- **Selo "Autodeclarado, não verificado"** no topo, sempre visível.
+- **Mensagens próprias** para link vazio, que não é do Inspectre, de versão mais nova, cortado, grande demais, com conteúdo inválido e navegador sem `DecompressionStream`.
+- **`noindex, nofollow`**, `referrer: no-referrer`, fora do sitemap e sem link para ela no site.
+- **CSP estrita por `<meta>`** (o GitHub Pages não envia cabeçalhos), adicionada ao HTML na pré-renderização por `site/shared/utils/report-csp.ts`: `default-src 'none'`, `script-src 'self'` com o hash SHA-256 exato de cada script inline do Nuxt (sem `unsafe-inline` nem `unsafe-eval`), `connect-src 'self'` (o Nuxt pode ler o próprio payload), `base-uri`, `form-action` e `object-src` em `'none'`. Os estilos usam `'unsafe-inline'`, porque o Nuxt UI escreve estilos inline e estilo não executa código.
+- Não há campo "comparar com outro link" na página; a comparação continua na aba Bench do app.
 
 ## Pendências
 
-- Página `/r/` (acima).
 - Se IDs PCI, dados da tela e a hora exata devem sair do link é uma decisão sobre o formato da exportação, em `relatorio-json.md`.
 
 ## Código
@@ -88,3 +84,4 @@ Até a página existir, o link aponta para uma rota que não existe. O painel av
 | `src/composables/useShareReport.ts`                  | estado do painel (reusa `collectReportData` da exportação)          |
 | `src/components/features/share/`                     | painel e visualização                                               |
 | `src/components/features/bench/BenchCompareCard.vue` | comparação do bench, com o link colado como base                    |
+| `site/app/pages/r.vue`                               | página que abre o link no navegador                                 |

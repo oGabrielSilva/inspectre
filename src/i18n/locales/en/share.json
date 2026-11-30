@@ -34,7 +34,7 @@
     "copied": "Link copied. Nothing was sent.",
     "copyFailed": "Could not copy. Select the link and copy it by hand.",
     "tooLarge": "The report is too large for a link. Uncheck a section.",
-    "viewerPending": "The page that opens the link ships with the landing page.",
+    "viewerPending": "Whoever gets it opens the link in any browser, with nothing to install.",
     "unsupported": "This system lacks the compression feature links use (CompressionStream). Update the WebView to create links."
   },
   "compare": {

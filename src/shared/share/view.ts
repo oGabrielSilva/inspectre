@@ -5,9 +5,9 @@
 // Tudo aqui é texto puro para o template; nada vira HTML, então conteúdo
 // malicioso num link aparece como texto e não executa.
 
-import { WORKLOADS } from '@/shared/bench/compare';
-import { formatBytes, formatCacheSize, formatMhz, formatThroughput } from '@/shared/format';
-import type { ReportSectionId } from '@/shared/report/build';
+import { WORKLOADS } from '../bench/compare';
+import { formatBytes, formatCacheSize, formatMhz, formatThroughput } from '../format';
+import type { ReportSectionId } from '../report/build';
 
 import {
   decodeReportPayload,

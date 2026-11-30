@@ -1,4 +1,4 @@
-import type { BenchReport } from '@/shared/generated/BenchReport';
+import type { BenchReport } from '../generated/BenchReport';
 
 export const WORKLOADS = ['sha256', 'aes256', 'prime'] as const;
 
