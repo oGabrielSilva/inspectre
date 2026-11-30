@@ -4,6 +4,16 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 
 ## [Não lançado]
 
+### Adicionado
+
+- No pé do menu lateral, a versão do app (lida em runtime) e o botão "Buscar atualização", que consulta a última release no GitHub e diz se você está na versão mais recente ou se há versão nova, com um botão que abre a página da release no navegador. O app só avisa: não baixa nem instala nada.
+- Checagem automática ao abrir, no máximo uma vez por dia, que só aparece no menu lateral quando há versão nova (sem modal; com o menu recolhido, um ponto no ícone). Dá para desligar no mesmo lugar; a escolha fica salva.
+
+### Alterado
+
+- A Content Security Policy libera `https://api.github.com` só para conexões (`connect-src`), e a webview se identifica apenas como `Inspectre/<versão>`. A consulta é um GET anônimo, sem cookies, referrer nem dados do PC.
+- Landing page e `llms.txt`: o texto de privacidade diz que a única conexão que o app faz por conta própria é perguntar ao GitHub, uma vez por dia, se há versão nova, e que isso pode ser desligado.
+
 ## [0.3.1] - 2026-11-30
 
 ### Adicionado

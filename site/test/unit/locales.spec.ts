@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { siteMessages } from '../support/locales'
+import { message, siteMessages } from '../support/locales'
 import { dottedKeys, localeKeys, localeValues } from '~~/shared/utils/locale-keys'
 
 const languages = ['pt-BR', 'en'] as const
@@ -29,10 +29,14 @@ describe('site texts', () => {
     expect(localeValues(siteMessages(code)).some(text => text.includes('winget install --id namazso.PawnIO --exact'))).toBe(true)
   })
 
-  it.each(languages)('%s says the app downloads nothing when it opens (since 0.3.1)', (code) => {
+  it.each(languages)('%s says the app only asks GitHub for a new version, once a day, and that it can be turned off', (code) => {
     const texts = localeValues(siteMessages(code))
     expect(texts.filter(text => /google fonts|iconify/i.test(text))).toEqual([])
-    expect(texts.some(text => text.includes('0.3.1'))).toBe(true)
+    const privacy = message(code, 'faq.items.privacy.a') ?? ''
+    expect(privacy).toMatch(/GitHub/)
+    expect(privacy).toMatch(code === 'en' ? /once a day/ : /uma vez por dia/)
+    expect(privacy).toMatch(code === 'en' ? /turn [a-z ]*off/ : /desligar/)
+    expect(privacy).not.toMatch(code === 'en' ? /downloads nothing|no network request/ : /não baixa nada/)
   })
 
   it.each(languages)('%s keeps internal paths and build terms out of the copy', (code) => {
