@@ -27,5 +27,24 @@
     "description": "Free and open-source hardware inspector, under the MIT license.",
     "licenses": "Third-party licenses",
     "loadFailed": "Could not load the license notices."
+  },
+  "version": "App version",
+  "update": {
+    "check": "Check for updates",
+    "title": "Updates",
+    "checking": "Looking for the latest version…",
+    "upToDate": "You are on the latest version ({version}).",
+    "available": "Version {version} is available.",
+    "availableBadge": "New version {version}",
+    "open": "Open release page",
+    "checkAgain": "Check again",
+    "auto": "Check on startup",
+    "autoHint": "Once a day. It only asks GitHub whether there is a new version; nothing is sent.",
+    "error": {
+      "offline": "Could not reach GitHub. Try again later.",
+      "rateLimited": "GitHub is limiting requests right now. Try again later.",
+      "unavailable": "Could not check for versions right now.",
+      "invalid": "GitHub sent an unexpected answer. Try again later."
+    }
   }
 }

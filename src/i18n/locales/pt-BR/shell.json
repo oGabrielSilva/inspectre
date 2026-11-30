@@ -27,5 +27,24 @@
     "licenses": "Licenças de terceiros",
     "loadFailed": "Não foi possível carregar os avisos de licença."
   },
-  "language": "Idioma"
+  "language": "Idioma",
+  "version": "Versão do app",
+  "update": {
+    "check": "Buscar atualização",
+    "title": "Atualizações",
+    "checking": "Buscando a versão mais recente…",
+    "upToDate": "Você está na versão mais recente ({version}).",
+    "available": "Versão {version} disponível.",
+    "availableBadge": "Nova versão {version}",
+    "open": "Abrir página da versão",
+    "checkAgain": "Buscar de novo",
+    "auto": "Verificar ao abrir",
+    "autoHint": "Uma vez por dia. Só consulta o GitHub para saber se há versão nova; nada é enviado.",
+    "error": {
+      "offline": "Sem conexão com o GitHub. Tente de novo mais tarde.",
+      "rateLimited": "O GitHub limitou as consultas por agora. Tente de novo mais tarde.",
+      "unavailable": "Não foi possível consultar as versões agora.",
+      "invalid": "O GitHub respondeu algo inesperado. Tente de novo mais tarde."
+    }
+  }
 }

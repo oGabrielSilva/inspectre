@@ -53,6 +53,7 @@ pub fn run() {
             commands::report::open_last_report,
             commands::report::os_info,
             commands::report::save_report,
+            commands::update::open_release_page,
         ])
         .run(tauri::generate_context!())
         .expect("falha ao iniciar Tauri");

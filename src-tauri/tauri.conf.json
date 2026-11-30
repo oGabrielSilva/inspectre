@@ -16,7 +16,8 @@
         "width": 1024,
         "height": 600,
         "minWidth": 1024,
-        "minHeight": 600
+        "minHeight": 600,
+        "userAgent": "Inspectre/0.3.1"
       }
     ],
     "security": {
@@ -26,7 +27,7 @@
         "style-src": "'self' 'unsafe-inline'",
         "font-src": "'self' data:",
         "img-src": "'self' data: blob:",
-        "connect-src": "'self' ipc: http://ipc.localhost",
+        "connect-src": "'self' ipc: http://ipc.localhost https://api.github.com",
         "object-src": "'none'",
         "base-uri": "'self'",
         "frame-ancestors": "'none'"

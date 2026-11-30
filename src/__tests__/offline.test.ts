@@ -11,13 +11,31 @@ describe('o app abre sem internet', () => {
     expect(readFileSync(root('index.html'), 'utf8')).not.toMatch(FORBIDDEN);
   });
 
-  it('a CSP só libera o próprio app e o IPC do Tauri', () => {
+  it('a CSP só libera o próprio app, o IPC do Tauri e a API do GitHub para buscar atualização', () => {
     const conf = JSON.parse(readFileSync(root('src-tauri/tauri.conf.json'), 'utf8'));
     const csp: Record<string, string> = conf.app.security.csp;
-    for (const value of Object.values(csp)) {
-      expect(value).not.toMatch(/https?:\/\/(?!ipc\.localhost)/);
+    for (const [directive, value] of Object.entries(csp)) {
+      const allowed =
+        directive === 'connect-src'
+          ? /^(http:\/\/ipc\.localhost|https:\/\/api\.github\.com)$/
+          : /^http:\/\/ipc\.localhost$/;
+      const external = value.match(/https?:\/\/[^\s]+/g) ?? [];
+      expect(
+        external.filter((url) => !allowed.test(url)),
+        directive,
+      ).toEqual([]);
     }
-    expect(csp['connect-src']).toBe("'self' ipc: http://ipc.localhost");
+    // Exatamente um host externo, e só para conexões: nada de script, estilo, fonte ou imagem de fora.
+    expect(csp['connect-src']).toBe("'self' ipc: http://ipc.localhost https://api.github.com");
+  });
+
+  it('a webview se identifica só como Inspectre/<versão>, sem sistema nem navegador', () => {
+    const conf = JSON.parse(readFileSync(root('src-tauri/tauri.conf.json'), 'utf8'));
+    const pkg = JSON.parse(readFileSync(root('package.json'), 'utf8'));
+    expect(conf.version).toBe(pkg.version);
+    for (const window of conf.app.windows) {
+      expect(window.userAgent).toBe(`Inspectre/${conf.version}`);
+    }
   });
 
   it('as fontes vêm de pacotes empacotados no build', () => {
