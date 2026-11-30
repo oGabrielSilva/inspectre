@@ -91,6 +91,7 @@ describe('sitemap, robots and llms.txt', () => {
     const text = llmsTxt('https://example.test/setup.exe', '0.2.0')
     expect(text).toContain('Latest version: 0.2.0.')
     expect(text).not.toMatch(/cpu-?z|cpuid\s+inc|inspired/i)
+    expect(text).not.toMatch(/google fonts|iconify/i)
     expect(text).toContain('N/A')
     expect(text).not.toMatch(/\S+@\S+\.\S+/)
   })

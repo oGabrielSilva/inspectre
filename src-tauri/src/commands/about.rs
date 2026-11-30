@@ -44,4 +44,29 @@ mod tests {
             assert!(text.contains(clause), "faltou: {clause}");
         }
     }
+
+    #[test]
+    fn avisos_trazem_as_fontes_empacotadas_e_a_ofl_completa() {
+        let text = third_party_notices();
+        assert!(text.contains("Google Sans Flex"));
+        assert!(text.contains("Copyright 2015 Google LLC. All Rights Reserved."));
+        assert!(text.contains("Google Sans Code"));
+        assert!(text.contains("Copyright 2025 The Google Sans Code Project Authors"));
+        for clause in [
+            "SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007",
+            "PERMISSION & CONDITIONS",
+            "TERMINATION",
+            "DISCLAIMER",
+        ] {
+            assert!(text.contains(clause), "faltou: {clause}");
+        }
+    }
+
+    #[test]
+    fn avisos_trazem_os_icones_do_lucide_e_a_isc() {
+        let text = third_party_notices();
+        assert!(text.contains("Lucide"));
+        assert!(text.contains("ISC License"));
+        assert!(text.contains("Permission to use, copy, modify, and/or distribute this software"));
+    }
 }

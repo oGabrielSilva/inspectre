@@ -223,7 +223,7 @@
       },
       "privacy": {
         "q": "Does it send my data anywhere?",
-        "a": "No. There is no account and no telemetry, and the report and the link are generated on your PC. Nothing leaves it until you copy the link or the file and send it to someone. The interface still downloads fonts from Google Fonts and icons from Iconify when it opens; bundling them into the app is planned."
+        "a": "No. There is no account and no telemetry, and the report and the link are generated on your PC. Nothing leaves it until you copy the link or the file and send it to someone. Since 0.3.1, the app also downloads nothing when it opens: fonts and icons ship inside it."
       },
       "share": {
         "q": "How do I send my PC's details to someone?",
