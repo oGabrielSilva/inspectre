@@ -10,6 +10,13 @@ on:
     paths:
       - 'site/**'
       - '.github/workflows/pages.yml'
+      # The share-link page (/r/) imports the app's link decoder and its labels.
+      - 'src/shared/share/**'
+      - 'src/shared/report/**'
+      - 'src/shared/bench/**'
+      - 'src/shared/format.ts'
+      - 'src/shared/generated/**'
+      - 'src/i18n/locales/**'
   workflow_dispatch:
 
 permissions:

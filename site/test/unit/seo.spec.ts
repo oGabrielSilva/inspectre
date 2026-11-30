@@ -83,6 +83,11 @@ describe('sitemap, robots and llms.txt', () => {
     })
   })
 
+  it('keeps the share-link page out of the sitemap', () => {
+    const xml = sitemapXml(SITE_PAGES)
+    expect(xml).not.toMatch(/\/r\/?[<"]/)
+  })
+
   it('robots.txt names the sitemap', () => {
     expect(robotsTxt()).toContain(`Sitemap: ${base}sitemap.xml`)
   })

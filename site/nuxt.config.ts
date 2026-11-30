@@ -4,6 +4,7 @@
 // Explicit import (instead of the auto-import) so tests can load this file outside Nuxt.
 import { defineNuxtConfig } from 'nuxt/config'
 import { defaultLocale, siteLocales } from './i18n/site-locales'
+import { isReportRoute, withReportCsp } from './shared/utils/report-csp'
 import { BASE_PATH, SITE_URL } from './shared/utils/site'
 
 export default defineNuxtConfig({
@@ -49,7 +50,23 @@ export default defineNuxtConfig({
   nitro: {
     prerender: {
       crawlLinks: true,
-      routes: ['/', '/en', '/versoes', '/en/releases', '/sitemap.xml', '/robots.txt', '/llms.txt'],
+      // /r and /en/r open share links; they are linked from nowhere and stay out of the sitemap.
+      routes: ['/', '/en', '/versoes', '/en/releases', '/r', '/en/r', '/sitemap.xml', '/robots.txt', '/llms.txt'],
+    },
+    hooks: {
+      // The share-link page gets a strict Content-Security-Policy in a <meta> tag (GitHub Pages sends no headers).
+      'prerender:generate'(route) {
+        if (isReportRoute(route.route) && typeof route.contents === 'string') {
+          route.contents = withReportCsp(route.contents)
+        }
+      },
+    },
+  },
+
+  // The share-link page imports the desktop app's link decoder from ../src (see app/utils/report-viewer.ts).
+  vite: {
+    server: {
+      fs: { allow: ['.', '../src/shared', '../src/i18n/locales'] },
     },
   },
 
