@@ -4,6 +4,14 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 
 ## [Não lançado]
 
+### Adicionado
+
+- Landing page: a página `/r/` (e `/en/r/`) abre o link compartilhável no navegador, sem instalar nada. O relatório é lido só no navegador, com o mesmo código do app, aparece como texto e com o selo "Autodeclarado, não verificado". A página tem `noindex`, fica fora do sitemap e carrega uma Content-Security-Policy estrita. Como o site é publicado à parte, os links gerados pela 0.3.0 passam a abrir sem uma versão nova do app.
+
+### Alterado
+
+- O painel "Compartilhar relatório" diz que quem recebe o link abre em qualquer navegador, em vez de avisar que a página ainda não existe.
+
 ## [0.3.0] - 2026-11-29
 
 ### Adicionado
