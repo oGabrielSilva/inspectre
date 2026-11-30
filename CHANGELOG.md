@@ -4,6 +4,8 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 
 ## [Não lançado]
 
+## [0.3.1] - 2026-11-30
+
 ### Adicionado
 
 - Landing page: a página `/r/` (e `/en/r/`) abre o link compartilhável no navegador, sem instalar nada. O relatório é lido só no navegador, com o mesmo código do app, aparece como texto e com o selo "Autodeclarado, não verificado". A página tem `noindex`, fica fora do sitemap e carrega uma Content-Security-Policy estrita. Como o site é publicado à parte, os links gerados pela 0.3.0 passam a abrir sem uma versão nova do app.
@@ -93,6 +95,7 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 
 Primeira versão pública: abas CPU, placa-mãe, memória, gráficos e bench, captura de tela integrada e instaladores para Windows x64, Windows ARM64 e Linux.
 
+[0.3.1]: https://github.com/oGabrielSilva/inspectre/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/oGabrielSilva/inspectre/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/oGabrielSilva/inspectre/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/oGabrielSilva/inspectre/releases/tag/v0.1.0
