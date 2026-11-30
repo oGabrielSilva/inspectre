@@ -5,9 +5,9 @@ import { computed, defineAsyncComponent, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import AboutDialog from '@/components/features/about/AboutDialog.vue';
-import AppFooter from '@/components/features/footer/AppFooter.vue';
 import ReportExportModal from '@/components/features/report/ReportExportModal.vue';
 import SectionPlaceholder from '@/components/features/SectionPlaceholder.vue';
+import SidebarUpdate from '@/components/features/update/SidebarUpdate.vue';
 import { useAppLocale } from '@/composables/useAppLocale';
 import { useFeedback } from '@/composables/useFeedback';
 import { logger } from '@/utils/logger';
@@ -186,6 +186,10 @@ const navItems = computed<NavigationMenuItem[]>(() => {
         />
 
         <UNavigationMenu :items="navItems" orientation="vertical" tooltip />
+
+        <template #footer>
+          <SidebarUpdate :collapsed="!open" />
+        </template>
       </USidebar>
 
       <div
@@ -238,7 +242,6 @@ const navItems = computed<NavigationMenuItem[]>(() => {
         <main class="flex-1 overflow-auto">
           <component :is="sectionComponent" />
         </main>
-        <AppFooter />
         <ReportExportModal v-model:open="exportOpen" />
       </div>
     </div>

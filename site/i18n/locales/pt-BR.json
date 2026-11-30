@@ -223,7 +223,7 @@
       },
       "privacy": {
         "q": "Ele envia meus dados para algum lugar?",
-        "a": "Não. Não tem conta nem telemetria, e o relatório e o link são gerados no seu PC. Nada sai dele até você copiar o link ou o arquivo e mandar para alguém. Fontes e ícones vêm dentro do app. A única coisa que ele faz na internet por conta própria é perguntar ao GitHub, uma vez por dia, se saiu versão nova, sem mandar nenhum dado seu. Dá para desligar essa checagem no rodapé do app."
+        "a": "Não. Não tem conta nem telemetria, e o relatório e o link são gerados no seu PC. Nada sai dele até você copiar o link ou o arquivo e mandar para alguém. Fontes e ícones vêm dentro do app. A única coisa que ele faz na internet por conta própria é perguntar ao GitHub, uma vez por dia, se saiu versão nova, sem mandar nenhum dado seu. Dá para desligar essa checagem no pé do menu lateral do app."
       },
       "share": {
         "q": "Como eu mando os dados do meu PC para alguém?",

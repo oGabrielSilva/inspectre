@@ -6,8 +6,8 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 
 ### Adicionado
 
-- Rodapé com a versão do app (lida em runtime) e o botão "Buscar atualização", que consulta a última release no GitHub e diz se você está na versão mais recente ou se há versão nova, com um botão que abre a página da release no navegador. O app só avisa: não baixa nem instala nada.
-- Checagem automática ao abrir, no máximo uma vez por dia, que só aparece no rodapé quando há versão nova (sem modal). Dá para desligar no próprio rodapé; a escolha fica salva.
+- No pé do menu lateral, a versão do app (lida em runtime) e o botão "Buscar atualização", que consulta a última release no GitHub e diz se você está na versão mais recente ou se há versão nova, com um botão que abre a página da release no navegador. O app só avisa: não baixa nem instala nada.
+- Checagem automática ao abrir, no máximo uma vez por dia, que só aparece no menu lateral quando há versão nova (sem modal; com o menu recolhido, um ponto no ícone). Dá para desligar no mesmo lugar; a escolha fica salva.
 
 ### Alterado
 

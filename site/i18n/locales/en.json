@@ -223,7 +223,7 @@
       },
       "privacy": {
         "q": "Does it send my data anywhere?",
-        "a": "No. There is no account and no telemetry, and the report and the link are generated on your PC. Nothing leaves it until you copy the link or the file and send it to someone. Fonts and icons ship inside the app. The only thing it does online on its own is ask GitHub, once a day, whether a new version is out, without sending any of your data. You can turn that check off in the app's footer."
+        "a": "No. There is no account and no telemetry, and the report and the link are generated on your PC. Nothing leaves it until you copy the link or the file and send it to someone. Fonts and icons ship inside the app. The only thing it does online on its own is ask GitHub, once a day, whether a new version is out, without sending any of your data. You can turn that check off at the bottom of the app's side menu."
       },
       "share": {
         "q": "How do I send my PC's details to someone?",

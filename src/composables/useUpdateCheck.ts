@@ -69,7 +69,7 @@ export function useUpdateCheck(options: { now?: () => number } = {}) {
       })
     ) {
       const outcome = await run();
-      // Em silêncio: só a versão nova aparece, no rodapé.
+      // Em silêncio: só a versão nova aparece, no menu lateral.
       if (outcome?.kind === 'available') result.value = outcome;
     }
   }
