@@ -11,6 +11,13 @@ Todas as mudanças relevantes do Inspectre. O formato segue o [Keep a Changelog]
 ### Alterado
 
 - O painel "Compartilhar relatório" diz que quem recebe o link abre em qualquer navegador, em vez de avisar que a página ainda não existe.
+- O app não busca mais nada na internet ao abrir. As fontes Google Sans Flex e Google Sans Code vêm empacotadas no app (OFL-1.1), e os ícones também (coleção Lucide, ISC), em vez de virem do Google Fonts e da API do Iconify.
+- A Content Security Policy fechou: sem domínios do Google e do Iconify, só o próprio app e o IPC do Tauri.
+- O aviso de terceiros, no diálogo "Sobre" e no instalador, traz as licenças das fontes e dos ícones.
+
+### Infra
+
+- O CI falha se o `index.html`, a CSP ou o bundle voltarem a citar o Google Fonts ou a API do Iconify.
 
 ## [0.3.0] - 2026-11-29
 

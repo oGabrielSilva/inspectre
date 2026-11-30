@@ -2,8 +2,8 @@
 @import '@nuxt/ui';
 
 @theme {
-  --font-sans: 'Google Sans Flex', 'Raleway', sans-serif;
-  --font-mono: 'Google Sans Code', ui-monospace, SFMono-Regular, monospace;
+  --font-sans: 'Google Sans Flex Variable', 'Raleway', sans-serif;
+  --font-mono: 'Google Sans Code Variable', ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {

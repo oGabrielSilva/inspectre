@@ -29,6 +29,12 @@ describe('site texts', () => {
     expect(localeValues(siteMessages(code)).some(text => text.includes('winget install --id namazso.PawnIO --exact'))).toBe(true)
   })
 
+  it.each(languages)('%s says the app downloads nothing when it opens (since 0.3.1)', (code) => {
+    const texts = localeValues(siteMessages(code))
+    expect(texts.filter(text => /google fonts|iconify/i.test(text))).toEqual([])
+    expect(texts.some(text => text.includes('0.3.1'))).toBe(true)
+  })
+
   it.each(languages)('%s keeps internal paths and build terms out of the copy', (code) => {
     expect(localeValues(siteMessages(code)).filter(text => /docs\/|src\/|\.md\b|buildReport|IDENTIFIER_KEYS|pnpm|vitest/i.test(text))).toEqual([])
   })

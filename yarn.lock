@@ -298,6 +298,16 @@
     "@floating-ui/dom" "^1.8.0"
     "@floating-ui/utils" "^0.2.12"
 
+"@fontsource-variable/google-sans-code@^5.3.2":
+  version "5.3.2"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/google-sans-code/-/google-sans-code-5.3.2.tgz#214aa953f0934e2379bb063c56c7faa0f7e9ebd4"
+  integrity sha512-kW4RcfoTTObtUWAhlh6hzs8LCDsBNLwVRPqjUIKMkEiabfR3SRGP0Y6erFKd9k1yaRppTSCLSVkxhPKpEW3QPg==
+
+"@fontsource-variable/google-sans-flex@^5.3.2":
+  version "5.3.2"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/google-sans-flex/-/google-sans-flex-5.3.2.tgz#db0f5c22d1f1699b0f75eb6e5fa7cdcd4519b121"
+  integrity sha512-y7k6vuO6ib6GdOns4Da7NungIK7W5PXblS+ObXyaHPcKNKNSmJrEFMzsMsIL2SINGjV3+knXzyGnyfcj4X44qw==
+
 "@humanfs/core@^0.19.2":
   version "0.19.2"
   resolved "https://registry.yarnpkg.com/@humanfs/core/-/core-0.19.2.tgz#a8272ca03b2acf492670222b2320b6c421bfde60"
@@ -328,6 +338,13 @@
   version "0.4.3"
   resolved "https://registry.yarnpkg.com/@humanwhocodes/retry/-/retry-0.4.3.tgz#c2b9d2e374ee62c586d3adbea87199b1d7a7a6ba"
   integrity sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==
+
+"@iconify-json/lucide@^1.2.162":
+  version "1.2.162"
+  resolved "https://registry.yarnpkg.com/@iconify-json/lucide/-/lucide-1.2.162.tgz#4dd4c7607691c1860f633d36aebc888527c14ace"
+  integrity sha512-j3aI5VOvgf/qzKHDG8/UVnQSl9Id6FhZ/PoN8DpYAiRQwUM7r3z69lJCpniRivsz1LAoWYJVI5OIBmw9GmHNrQ==
+  dependencies:
+    "@iconify/types" "*"
 
 "@iconify/collections@^1.0.765":
   version "1.0.771"

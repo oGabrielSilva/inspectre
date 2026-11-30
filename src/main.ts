@@ -1,3 +1,6 @@
+// Fontes empacotadas no build: o app não busca nada no Google Fonts ao abrir.
+import '@fontsource-variable/google-sans-flex/opsz.css';
+import '@fontsource-variable/google-sans-code';
 import '@/assets/css/main.css';
 
 import { createApp } from 'vue';
