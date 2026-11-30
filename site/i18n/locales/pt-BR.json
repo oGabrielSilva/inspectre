@@ -5,6 +5,10 @@
     "releases": {
       "title": "Versões do Inspectre: notas, downloads e SHA-256",
       "description": "Todas as versões do Inspectre com data, o que mudou em cada uma e os instaladores para Windows x64, Windows ARM64 e Linux, com o SHA-256 de cada arquivo."
+    },
+    "report": {
+      "title": "Relatório compartilhado | Inspectre",
+      "description": "Relatório de hardware gerado no Inspectre e lido só no seu navegador, a partir do link."
     }
   },
   "nav": {
@@ -123,10 +127,6 @@
         "title": "Timings da memória na Intel",
         "text": "Os timings em uso aparecem só no AMD Zen por enquanto. Na Intel, o modo avançado mostra temperatura, tensão e BCLK, mas não os timings."
       },
-      "viewer": {
-        "title": "Abrir um link no navegador",
-        "text": "O link compartilhável já é gerado, e o Inspectre lê um link colado na aba Bench. A página que mostra o relatório no navegador, para quem não tem o app, ainda não está no ar."
-      },
       "macos": {
         "title": "macOS",
         "text": "Não existe versão para macOS. Os instaladores são para Windows 10 e 11 (x64 e ARM64) e Linux x64."
@@ -227,7 +227,7 @@
       },
       "share": {
         "q": "Como eu mando os dados do meu PC para alguém?",
-        "a": "Pelo botão de relatório, que exporta em TXT, HTML ou JSON, ou por \"Compartilhar relatório\", que gera um link com o relatório dentro dele. A prévia mostra exatamente o que vai, seriais e identificadores saem ocultos por padrão, e quem tem o link vê tudo o que você deixou marcado."
+        "a": "Pelo botão de relatório, que exporta em TXT, HTML ou JSON, ou por \"Compartilhar relatório\", que gera um link com o relatório dentro dele. Quem recebe abre o link em qualquer navegador, sem instalar nada, e vê o relatório com o aviso de que ele é autodeclarado. A prévia mostra exatamente o que vai, seriais e identificadores saem ocultos por padrão, e quem tem o link vê tudo o que você deixou marcado. O relatório vai depois do #, que o navegador não manda ao servidor."
       },
       "contribute": {
         "q": "Como eu ajudo?",
@@ -254,5 +254,49 @@
     "emptyTitle": "Não consegui ler as versões",
     "emptyText": "A lista vem da API do GitHub quando o site é gerado, e dessa vez ela não respondeu. As versões continuam no GitHub.",
     "emptyButton": "Abrir as releases no GitHub"
+  },
+  "report": {
+    "title": "Relatório de hardware",
+    "lead": "Alguém gerou este relatório no Inspectre e mandou o link para você.",
+    "selfReported": "Autodeclarado, não verificado",
+    "selfReportedText": "Quem gerou o link pode ter editado o conteúdo. Use para ver e comparar, não como prova.",
+    "loading": "Lendo o link…",
+    "noscript": "Esta página precisa de JavaScript para ler o link. O relatório fica no próprio link e é lido só no seu navegador.",
+    "privacy": "O relatório vem dentro do link, depois do #. Essa parte não chega ao servidor: eu não recebo nada, ele é lido só aqui, no seu navegador.",
+    "generated": "Gerado em {date} pelo Inspectre {version}.",
+    "identifiersHidden": "Quem gerou deixou seriais e identificadores de fora.",
+    "identifiersIncluded": "Quem gerou incluiu seriais e identificadores.",
+    "cta": "Quer ver o seu? O Inspectre é gratuito e de código aberto.",
+    "download": "Baixar o Inspectre",
+    "errors": {
+      "empty": {
+        "title": "Nenhum relatório neste link",
+        "text": "O link completo termina com uma parte longa depois do #. Abra de novo o link que você recebeu, inteiro; alguns apps cortam essa parte."
+      },
+      "format": {
+        "title": "Isso não é um link de relatório do Inspectre",
+        "text": "Confira se o link foi copiado inteiro, do jeito que o app gerou."
+      },
+      "version": {
+        "title": "Link de uma versão mais nova do Inspectre",
+        "text": "Esta página ainda não sabe ler esse formato. Tente de novo mais tarde, quando o site for atualizado."
+      },
+      "corrupt": {
+        "title": "Link cortado ou corrompido",
+        "text": "Parte do link se perdeu no caminho. Peça para mandarem de novo, de preferência colado como texto."
+      },
+      "tooLarge": {
+        "title": "Link grande demais",
+        "text": "O Inspectre não gera links desse tamanho, então esta página não abre."
+      },
+      "invalid": {
+        "title": "O conteúdo do link não é um relatório válido",
+        "text": "O link abriu, mas o que tem dentro não bate com o formato do Inspectre."
+      },
+      "unsupported": {
+        "title": "Seu navegador não consegue ler o link",
+        "text": "Falta um recurso de descompressão que os navegadores atuais têm. Atualize o navegador e abra o link de novo."
+      }
+    }
   }
 }

@@ -5,7 +5,6 @@ const LIMITS = [
   { id: 'signing', icon: 'i-material-symbols-gpp-maybe-outline-rounded' },
   { id: 'spd', icon: 'i-material-symbols-memory-alt-outline-rounded' },
   { id: 'intelTimings', icon: 'i-material-symbols-timer-outline-rounded' },
-  { id: 'viewer', icon: 'i-material-symbols-link-rounded' },
   { id: 'macos', icon: 'i-material-symbols-laptop-mac-outline-rounded' },
 ] as const
 </script>

@@ -52,7 +52,7 @@ describe('home page', () => {
 
   it('lists what the app still lacks in 0.3.0, not what 0.3.0 already does', async () => {
     const page = await mountSuspended(Home)
-    expect(page.findAll('[data-limit]').map(item => item.attributes('data-limit'))).toEqual(['signing', 'spd', 'intelTimings', 'viewer', 'macos'])
+    expect(page.findAll('[data-limit]').map(item => item.attributes('data-limit'))).toEqual(['signing', 'spd', 'intelTimings', 'macos'])
   })
 
   it('shows the report, the share link and the advanced mode among the features', async () => {
