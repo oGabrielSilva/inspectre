@@ -22,7 +22,7 @@ ${version ? `Latest version: ${version}.` : 'See the releases page for the lates
 - Without advanced mode, CPU temperature on Windows usually shows N/A. On Linux it comes from hwmon without root.
 - Platforms: Windows 10 and 11 on x64 and ARM64 (.exe or .msi installer) and Linux x64 (.deb, .rpm, AppImage). No macOS version.
 - Nothing is code-signed: Windows SmartScreen warns on first run.
-- No account, no telemetry. Since 0.3.1 the app makes no network request when it opens: its fonts and icons are bundled.
+- No account, no telemetry. Fonts and icons are bundled. The only request the app makes on its own: it asks GitHub once a day whether a new version exists, sending no data, and only links to the release page (nothing is downloaded or installed). The user can turn this check off.
 - Interface in Brazilian Portuguese and English.
 - Licence: MIT.
 
